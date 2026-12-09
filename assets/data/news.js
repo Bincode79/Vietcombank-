@@ -1,4 +1,5 @@
-// Vietcombank News & Promotions Data
+// Vietcombank News & Promotions Data (DEMO)
+// Today: 2026-12-10. All promos dated before 2026 are archived.
 
 const NEWS_DATA = [
   {
@@ -9,7 +10,8 @@ const NEWS_DATA = [
     image: 'assets/images/news/news-visa-infinite-launch.svg',
     date: '2025-01-15',
     link: '/pages/news/tin-tuc/vcb-ra-mat-visa-infinite.html',
-    tag: 'Mới'
+    tag: 'Mới',
+    archived: false
   },
   {
     id: 'news-2',
@@ -19,7 +21,9 @@ const NEWS_DATA = [
     image: 'assets/images/news/promo-applepay-phuclong.svg',
     date: '2025-01-10',
     link: '/pages/news/uu-dai/applepay-phuclong.html',
-    tag: 'Hot'
+    tag: 'Hot',
+    archived: true,
+    endDate: '2025-03-31'
   },
   {
     id: 'news-3',
@@ -29,7 +33,8 @@ const NEWS_DATA = [
     image: 'assets/images/news/news-digibank-5.svg',
     date: '2025-01-08',
     link: '/pages/news/tin-tuc/digibank-5.0.html',
-    tag: 'Cập nhật'
+    tag: 'Cập nhật',
+    archived: false
   },
   {
     id: 'news-4',
@@ -39,7 +44,9 @@ const NEWS_DATA = [
     image: 'assets/images/news/promo-tripcom.svg',
     date: '2025-01-05',
     link: '/pages/news/uu-dai/tripcom-travel.html',
-    tag: 'Du lịch'
+    tag: 'Du lịch',
+    archived: true,
+    endDate: '2025-03-31'
   },
   {
     id: 'news-5',
@@ -49,7 +56,8 @@ const NEWS_DATA = [
     image: 'assets/images/news/event-investment.svg',
     date: '2025-01-03',
     link: '/pages/news/su-kien/hoi-thao-dau-tu-2025.html',
-    tag: 'Sự kiện'
+    tag: 'Sự kiện',
+    archived: false
   },
   {
     id: 'news-6',
@@ -59,7 +67,8 @@ const NEWS_DATA = [
     image: 'assets/images/news/news-brand-finance.svg',
     date: '2024-12-28',
     link: '/pages/news/tin-tuc/vcb-top3-brand-finance.html',
-    tag: 'Thành tích'
+    tag: 'Thành tích',
+    archived: false
   },
   {
     id: 'news-7',
@@ -69,7 +78,9 @@ const NEWS_DATA = [
     image: 'assets/images/news/promo-open-account.svg',
     date: '2024-12-25',
     link: '/pages/news/uu-dai/mo-tk-online.html',
-    tag: 'Mở tài khoản'
+    tag: 'Mở tài khoản',
+    archived: true,
+    endDate: '2025-03-31'
   },
   {
     id: 'news-8',
@@ -79,7 +90,8 @@ const NEWS_DATA = [
     image: 'assets/images/news/news-green-loan.svg',
     date: '2024-12-20',
     link: '/pages/news/tin-tuc/vcb-green-loan.html',
-    tag: 'Vay xanh'
+    tag: 'Vay xanh',
+    archived: false
   }
 ];
 
