@@ -8,8 +8,7 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "db:migrate": "node database/migrate.js",
-    "db:seed": "node database/seed.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+    "db:seed": "node database/seed.js"
   },
   "dependencies": {
     "express": "^4.19.2",
