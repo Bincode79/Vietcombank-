@@ -19,7 +19,8 @@ const NEWS_DATA = [
     image: 'assets/images/news/promo-applepay-phuclong.svg',
     date: '2025-01-10',
     link: '/pages/news/uu-dai/applepay-phuclong.html',
-    tag: 'Hot'
+    tag: 'Hot',
+    ended: true
   },
   {
     id: 'news-3',
@@ -39,7 +40,8 @@ const NEWS_DATA = [
     image: 'assets/images/news/promo-tripcom.svg',
     date: '2025-01-05',
     link: '/pages/news/uu-dai/tripcom-travel.html',
-    tag: 'Du lịch'
+    tag: 'Du lịch',
+    ended: true
   },
   {
     id: 'news-5',
@@ -49,7 +51,8 @@ const NEWS_DATA = [
     image: 'assets/images/news/event-investment.svg',
     date: '2025-01-03',
     link: '/pages/news/su-kien/hoi-thao-dau-tu-2025.html',
-    tag: 'Sự kiện'
+    tag: 'Sự kiện',
+    ended: true
   },
   {
     id: 'news-6',
@@ -64,12 +67,13 @@ const NEWS_DATA = [
   {
     id: 'news-7',
     title: 'Mở tài khoản online 3 phút - Tặng 200.000 VNĐ cho khách hàng mới',
-    summary: 'Đăng ký qua VCB Digibank, eKYC 3 phút, nhận ngay 200k nạp vào tài khoản. Áp dụng till 31/03/2025.',
+    summary: 'Đăng ký qua VCB Digibank, eKYC 3 phút, nhận ngay 200k nạp vào tài khoản. Áp dụng đến 31/03/2025.',
     category: 'promo',
     image: 'assets/images/news/promo-open-account.svg',
     date: '2024-12-25',
     link: '/pages/news/uu-dai/mo-tk-online.html',
-    tag: 'Mở tài khoản'
+    tag: 'Mở tài khoản',
+    ended: true
   },
   {
     id: 'news-8',

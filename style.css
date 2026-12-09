@@ -1946,6 +1946,36 @@ footer .component-content {
   color: #fff;
 }
 
+.news-tag--ended {
+  top: auto;
+  right: 12px;
+  bottom: 12px;
+  left: auto;
+  background: #475569;
+}
+
+.news-item--ended .news-image img {
+  filter: grayscale(35%);
+  opacity: .8;
+}
+
+.news-ended-notice {
+  margin: 0 0 1.25rem;
+  padding: .85rem 1rem;
+  border: 1px solid #f59e0b;
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: .92rem;
+  line-height: 1.55;
+}
+
+.news-ended-notice strong {
+  display: block;
+  margin-bottom: .15rem;
+}
+
 .news-content {
   padding: 16px;
   display: flex;
