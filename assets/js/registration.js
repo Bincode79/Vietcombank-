@@ -16,6 +16,17 @@
     'Kết quả'
   ];
 
+  const OCCUPATION_LABELS = {
+    employee: 'Nhân viên văn phòng',
+    manager: 'Quản lý/Trưởng phòng',
+    director: 'Giám đốc/CEO',
+    business_owner: 'Doanh nhân/Tự do',
+    professional: 'Kế toán/Luật sư/Bác sĩ/Kỹ sư',
+    teacher: 'Giáo viên/Giảng viên',
+    officer: 'Cán bộ/Công chức/Viên chức',
+    other: 'Khác'
+  };
+
   const CHECK_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
   const form = document.getElementById('registrationForm');
@@ -626,6 +637,23 @@
     return isValid;
   }
 
+  function normalizePhoneForApi(phone) {
+    let normalized = String(phone || '').replace(/[\s().-]/g, '');
+    if (normalized.startsWith('+84')) normalized = '0' + normalized.slice(3);
+    return normalized;
+  }
+
+  function buildEmploymentInfo(formData) {
+    const occupation = formData.get('occupation') || '';
+    const occupationLabel = OCCUPATION_LABELS[occupation] || occupation;
+    const parts = [
+      occupationLabel,
+      String(formData.get('companyName') || '').trim(),
+      String(formData.get('companyPhone') || '').trim()
+    ].filter(Boolean);
+    return parts.length ? parts.join(' - ').slice(0, 500) : '';
+  }
+
   function parseIsoDate(str) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
     const [y, m, d] = str.split('-').map(Number);
@@ -728,16 +756,7 @@
       divorced: 'Đã ly hôn',
       widowed: 'Khác'
     };
-    const occupationLabels = {
-      employee: 'Nhân viên văn phòng',
-      manager: 'Quản lý/Trưởng phòng',
-      director: 'Giám đốc/CEO',
-      business_owner: 'Doanh nhân/Tự do',
-      professional: 'Kế toán/Luật sư/Bác sĩ/Kỹ sư',
-      teacher: 'Giáo viên/Giảng viên',
-      officer: 'Cán bộ/Công chức/Viên chức',
-      other: 'Khác'
-    };
+    const occupationLabels = OCCUPATION_LABELS;
 
     const branchSelectEl = document.getElementById('branchSelect');
     const selectedBranchLabel = branchSelectEl && branchSelectEl.selectedIndex > 0
@@ -880,6 +899,13 @@
       return;
     }
 
+    // Card application requires an authenticated session
+    if (window.VCB && window.VCB.api && window.VCB.api.isLoggedIn && !window.VCB.api.isLoggedIn()) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.href = `/pages/auth/login.html?next=${next}`;
+      return;
+    }
+
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Đang gửi...';
@@ -900,18 +926,25 @@
       // Use API client for real backend submission
       try {
         const formData = new FormData(form);
+        const incomeRaw = String(formData.get('monthlyIncome') || '').trim();
         const payload = {
-          cardId: formData.get('cardId'),
-          cardName: formData.get('cardName'),
+          cardProductId: currentProduct?.id || formData.get('cardId'),
           fullName: formData.get('fullName'),
-          dateOfBirth: formData.get('dateOfBirth'),
-          cccd: formData.get('cccd'),
-          phone: formData.get('phone'),
+          dateOfBirth: formData.get('dob'),
+          cccd: String(formData.get('idNumber') || '').replace(/\s/g, ''),
+          phone: normalizePhoneForApi(formData.get('phone')),
           email: formData.get('email'),
-          address: formData.get('address'),
-          income: formData.get('income') ? parseInt(formData.get('income'), 10) : undefined,
-          branch: formData.get('branch')
+          address: formData.get('address')
         };
+        if (incomeRaw !== '') {
+          const incomeNum = Number(incomeRaw);
+          if (Number.isFinite(incomeNum)) payload.monthlyIncome = incomeNum;
+        }
+        const employmentInfo = buildEmploymentInfo(formData);
+        if (employmentInfo) payload.employmentInfo = employmentInfo;
+        if (formData.get('deliveryOption') === 'branch' && formData.get('branchSelect')) {
+          payload.branchCode = formData.get('branchSelect');
+        }
 
         const response = await window.VCB.api.cards.applyForCard(payload);
         if (response.success) {
