@@ -9,18 +9,53 @@
   const NEWS_DATA = window.NEWS_DATA || [];
   let apiNewsData = [];
 
+  const CATEGORY_DIRS = {
+    news: 'tin-tuc',
+    promo: 'uu-dai',
+    promotion: 'uu-dai',
+    event: 'su-kien'
+  };
+
   const state = {
     currentCategory: 'all',
     displayedCount: 4,
     itemsPerLoad: 4
   };
 
+  function normalizeCategory(category) {
+    return category === 'promotion' ? 'promo' : (category || 'news');
+  }
+
+  function normalizeNewsArticle(article) {
+    const category = normalizeCategory(article.category);
+    const slug = article.slug || article.id;
+    return {
+      id: article.id || slug,
+      title: article.title || '',
+      summary: article.summary || '',
+      category,
+      image: article.image || article.thumbnail || 'assets/images/news/placeholder.svg',
+      date: article.date || article.published_at || article.publishedAt || '',
+      link: article.link || `/pages/news/${CATEGORY_DIRS[category] || 'tin-tuc'}/${slug}.html`,
+      tag: article.tag || ''
+    };
+  }
+
+  function esc(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   async function loadNewsFromAPI() {
     if (window.VCB && window.VCB.api && window.VCB.api.news) {
       try {
-        const response = await window.VCB.api.news.getArticles();
+        const response = await window.VCB.api.news.getArticles({ limit: 100 });
         if (response.success) {
-          apiNewsData = response.data.articles;
+          apiNewsData = (response.data.articles || []).map(normalizeNewsArticle);
           return true;
         }
       } catch (error) {
@@ -79,16 +114,16 @@
     const totalFiltered = getFilteredNews().length;
 
     grid.innerHTML = news.map(item => `
-      <article class="news-item" role="listitem" data-category="${item.category}">
-        <a href="${item.link}" class="news-link">
+      <article class="news-item" role="listitem" data-category="${esc(item.category)}">
+        <a href="${esc(item.link)}" class="news-link">
           <div class="news-image">
-            <img src="${item.image}" alt="${item.title}" loading="lazy" onerror="this.src='assets/images/news/placeholder.svg'">
-            ${item.tag ? `<span class="news-tag">${item.tag}</span>` : ''}
+            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" onerror="this.src='assets/images/news/placeholder.svg'">
+            ${item.tag ? `<span class="news-tag">${esc(item.tag)}</span>` : ''}
           </div>
           <div class="news-content">
-            <time class="news-date" datetime="${item.date}">${formatDate(item.date)}</time>
-            <h3 class="news-title">${item.title}</h3>
-            <p class="news-summary">${item.summary}</p>
+            <time class="news-date" datetime="${esc(item.date)}">${formatDate(item.date)}</time>
+            <h3 class="news-title">${esc(item.title)}</h3>
+            <p class="news-summary">${esc(item.summary)}</p>
           </div>
         </a>
       </article>
@@ -102,6 +137,7 @@
 
   function formatDate(dateStr) {
     const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return '';
     return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
@@ -134,7 +170,7 @@
       viewAllBtn.addEventListener('click', function(e) {
         e.preventDefault();
         state.currentCategory = 'all';
-        state.displayedCount = NEWS_DATA.length || 12;
+        state.displayedCount = getNewsData().length || 12;
         document.querySelectorAll('.news-tab').forEach(b => {
           const isAll = b.dataset.category === 'all';
           b.classList.toggle('active', isAll);

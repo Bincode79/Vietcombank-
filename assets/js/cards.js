@@ -37,6 +37,15 @@
     return apiCardsData.length > 0 ? apiCardsData : CARDS_DATA;
   }
 
+  function esc(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   async function init() {
     const apiLoaded = await loadCardsFromAPI();
     if (apiLoaded) {
@@ -68,10 +77,10 @@
       else if (state.currentFeeRange === '1m-plus') feeMatch = feeValue >= 1000000;
 
       const queryMatch = !q ||
-        card.name.toLowerCase().includes(q) ||
-        card.shortDesc.toLowerCase().includes(q) ||
-        card.annualFee.toLowerCase().includes(q) ||
-        card.benefits.some(b => b.toLowerCase().includes(q));
+        String(card.name || '').toLowerCase().includes(q) ||
+        String(card.shortDesc || '').toLowerCase().includes(q) ||
+        String(card.annualFee || '').toLowerCase().includes(q) ||
+        (card.benefits || []).some(b => String(b).toLowerCase().includes(q));
       return typeMatch && tierMatch && feeMatch && queryMatch;
     });
   }
@@ -87,8 +96,9 @@
       { value: 'prepaid', label: 'Trả trước', icon: 'assets/images/icons/prepaid-card.svg' }
     ];
 
-    const counts = { all: CARDS_DATA.length };
-    CARDS_DATA.forEach(c => {
+    const allCards = getCardsData();
+    const counts = { all: allCards.length };
+    allCards.forEach(c => {
       counts[c.type] = (counts[c.type] || 0) + 1;
     });
 
@@ -122,7 +132,7 @@
     const cards = getFilteredCards();
 
     if (metaEl) {
-      metaEl.textContent = `Hiển thị ${cards.length} / ${CARDS_DATA.length} sản phẩm thẻ`;
+      metaEl.textContent = `Hiển thị ${cards.length} / ${getCardsData().length} sản phẩm thẻ`;
     }
 
     if (!cards.length) {
@@ -136,48 +146,48 @@
     const checkSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
     carousel.innerHTML = cards.map(card => `
-      <article class="card-item" role="listitem" data-type="${card.type}" data-tier="${card.tier}" data-id="${card.id}">
+      <article class="card-item" role="listitem" data-type="${esc(card.type)}" data-tier="${esc(card.tier)}" data-id="${esc(card.id)}">
         <div class="card-inner">
-          ${card.badge ? `<div class="card-badge" data-badge="${card.badge}">${card.badge}</div>` : ''}
-          <div class="card-visual card-visual--clickable" data-action="detail" data-card-id="${card.id}" role="button" tabindex="0" aria-label="Xem chi tiết ${card.name}">
-            <img src="${card.image}" alt="${card.name}" loading="lazy">
-            <div class="card-network"><img src="assets/images/icons/${card.type}-logo.svg" alt="${card.type}"></div>
-            <div class="card-tier-indicator ${card.tier}"></div>
+          ${card.badge ? `<div class="card-badge" data-badge="${esc(card.badge)}">${esc(card.badge)}</div>` : ''}
+          <div class="card-visual card-visual--clickable" data-action="detail" data-card-id="${esc(card.id)}" role="button" tabindex="0" aria-label="Xem chi tiết ${esc(card.name)}">
+            <img src="${esc(card.image)}" alt="${esc(card.name)}" loading="lazy">
+            <div class="card-network"><img src="assets/images/icons/${esc(card.type)}-logo.svg" alt="${esc(card.type)}"></div>
+            <div class="card-tier-indicator ${esc(card.tier)}"></div>
           </div>
           <div class="card-info">
-            <h3 class="card-name card-name--clickable" data-action="detail" data-card-id="${card.id}">${card.name}</h3>
-            <p class="card-desc">${card.shortDesc}</p>
+            <h3 class="card-name card-name--clickable" data-action="detail" data-card-id="${esc(card.id)}">${esc(card.name)}</h3>
+            <p class="card-desc">${esc(card.shortDesc)}</p>
             <ul class="card-benefits">
-              ${card.benefits.slice(0, 3).map(b => `<li><span class="icon-check">${checkSvg}</span> ${b}</li>`).join('')}
+              ${(card.benefits || []).slice(0, 3).map(b => `<li><span class="icon-check">${checkSvg}</span> ${esc(b)}</li>`).join('')}
             </ul>
-            <button type="button" class="card-detail-trigger" data-action="detail" data-card-id="${card.id}">
+            <button type="button" class="card-detail-trigger" data-action="detail" data-card-id="${esc(card.id)}">
               Xem chi tiết quyền lợi
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             <div class="card-meta">
               <div class="card-fee">
                 <span class="fee-label">Phí năm</span>
-                <span class="fee-value">${card.annualFee}</span>
+                <span class="fee-value">${esc(card.annualFee)}</span>
               </div>
-              <div class="card-promo">${card.promo}</div>
+              <div class="card-promo">${esc(card.promo)}</div>
             </div>
             <!-- 3 hành động chính -->
             <div class="card-actions">
-              <a href="${card.ctaLink}" class="card-cta btn btn-primary" data-action="open">
+              <a href="${esc(card.ctaLink)}" class="card-cta btn btn-primary" data-action="open">
                 <svg class="icon-plus-card" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <rect x="1" y="4" width="18" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
                   <path d="M10 6v8M6 10h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
-                Mở thẻ
+                ${esc(card.ctaText || 'Mở thẻ')}
               </a>
-              <button type="button" class="card-cta btn btn-secondary" data-action="upgrade" data-card-id="${card.id}">
+              <button type="button" class="card-cta btn btn-secondary" data-action="upgrade" data-card-id="${esc(card.id)}">
                 <svg class="icon-upgrade" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M10 3v14M4 10h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                   <path d="M6 6l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 Nâng thẻ
               </button>
-              <button type="button" class="card-cta btn btn-outline" data-action="cancel" data-card-id="${card.id}">
+              <button type="button" class="card-cta btn btn-outline" data-action="cancel" data-card-id="${esc(card.id)}">
                 <svg class="icon-close-card" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <rect x="1" y="4" width="18" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
                   <path d="M6 10h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -254,25 +264,25 @@
   }
 
   function openDetailModal(cardId) {
-    const card = CARDS_DATA.find(c => c.id === cardId);
+    const card = getCardsData().find(c => c.id === cardId);
     if (!card) return;
 
     const modalHtml = `
       <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
         <div class="modal-container">
           <header class="modal-header">
-            <h2 id="detailTitle">Chi tiết ${card.name}</h2>
+            <h2 id="detailTitle">Chi tiết ${esc(card.name)}</h2>
             <button type="button" class="modal-close" aria-label="Đóng">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             </button>
           </header>
           <div class="modal-body">
             <div class="card-detail-hero">
-              <img src="${card.image}" alt="${card.name}" width="160" height="100">
+              <img src="${esc(card.image)}" alt="${esc(card.name)}" width="160" height="100">
               <div>
-                <span class="option-tier ${card.tier}">${getTierLabel(card.tier)}</span>
-                <h3 style="margin:6px 0 4px;color:#074C31;">${card.name}</h3>
-                <p style="font-size:13px;color:#555;margin:0;">${card.shortDesc}</p>
+                <span class="option-tier ${esc(card.tier)}">${getTierLabel(card.tier)}</span>
+                <h3 style="margin:6px 0 4px;color:#074C31;">${esc(card.name)}</h3>
+                <p style="font-size:13px;color:#555;margin:0;">${esc(card.shortDesc)}</p>
               </div>
             </div>
             <div class="card-detail-meta">
@@ -282,11 +292,11 @@
               </div>
               <div class="card-detail-meta-box">
                 <span>Phí thường niên</span>
-                <strong>${card.annualFee}</strong>
+                <strong>${esc(card.annualFee)}</strong>
               </div>
               <div class="card-detail-meta-box">
                 <span>Ưu đãi mở thẻ</span>
-                <strong>${card.promo}</strong>
+                <strong>${esc(card.promo)}</strong>
               </div>
               <div class="card-detail-meta-box">
                 <span>Đăng ký online</span>
@@ -295,12 +305,12 @@
             </div>
             <h4 style="margin:12px 0 8px;color:#074C31;">Quyền lợi nổi bật</h4>
             <ul class="card-detail-benefits">
-              ${card.benefits.map(b => `<li>${b}</li>`).join('')}
+              ${(card.benefits || []).map(b => `<li>${esc(b)}</li>`).join('')}
             </ul>
           </div>
           <footer class="modal-footer">
             <button type="button" class="btn btn-secondary modal-close-btn">Đóng</button>
-            <a href="${card.ctaLink}" class="btn btn-primary">${card.ctaText || 'Đăng ký ngay'}</a>
+            <a href="${esc(card.ctaLink)}" class="btn btn-primary">${esc(card.ctaText || 'Đăng ký ngay')}</a>
           </footer>
         </div>
       </div>
@@ -311,13 +321,13 @@
   }
 
   function openUpgradeModal(cardId) {
-    const card = CARDS_DATA.find(c => c.id === cardId);
+    const card = getCardsData().find(c => c.id === cardId);
     if (!card) return;
 
     const tierOrder = ['basic', 'standard', 'premium'];
     const currentTierIndex = tierOrder.indexOf(card.tier);
     const higherTiers = tierOrder.slice(currentTierIndex + 1);
-    const upgradeOptions = CARDS_DATA.filter(c =>
+    const upgradeOptions = getCardsData().filter(c =>
       c.type === 'credit' && higherTiers.includes(c.tier)
     );
 
@@ -327,7 +337,7 @@
       <div class="modal-overlay" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle">
         <div class="modal-container">
           <header class="modal-header">
-            <h2 id="upgradeTitle">Nâng cấp thẻ ${card.name}</h2>
+            <h2 id="upgradeTitle">Nâng cấp thẻ ${esc(card.name)}</h2>
             <button type="button" class="modal-close" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
           </header>
           <div class="modal-body">
@@ -335,22 +345,22 @@
               <p class="modal-notice">Chọn thẻ cấp cao hơn để nâng cấp. Phí năm đầu miễn phí cho thẻ mới.</p>
               <div class="upgrade-options">
                 ${upgradeOptions.map((opt, idx) => `
-                  <label class="upgrade-option" data-target-id="${opt.id}">
-                    <input type="radio" name="upgradeTarget" value="${opt.id}" ${idx === 0 ? 'checked' : ''}>
+                  <label class="upgrade-option" data-target-id="${esc(opt.id)}">
+                    <input type="radio" name="upgradeTarget" value="${esc(opt.id)}" ${idx === 0 ? 'checked' : ''}>
                     <div class="option-visual">
-                      <img src="${opt.image}" alt="${opt.name}" width="60" height="38">
+                      <img src="${esc(opt.image)}" alt="${esc(opt.name)}" width="60" height="38">
                     </div>
                     <div class="option-info">
-                      <strong>${opt.name}</strong>
-                      <span class="option-tier ${opt.tier}">${getTierLabel(opt.tier)}</span>
-                      <div class="option-benefits">${opt.benefits.slice(0, 2).join(', ')}</div>
+                      <strong>${esc(opt.name)}</strong>
+                      <span class="option-tier ${esc(opt.tier)}">${getTierLabel(opt.tier)}</span>
+                      <div class="option-benefits">${(opt.benefits || []).slice(0, 2).map(esc).join(', ')}</div>
                     </div>
-                    <div class="option-fee">Phí năm: ${opt.annualFee}</div>
+                    <div class="option-fee">Phí năm: ${esc(opt.annualFee)}</div>
                   </label>
                 `).join('')}
               </div>
             ` : `
-              <p class="modal-notice"><strong>${card.name}</strong> hiện đang thuộc hạng thẻ cao cấp nhất của Vietcombank. Bạn có thể liên hệ hotline 1900 54 54 13 để được tư vấn đặc quyền riêng.</p>
+              <p class="modal-notice"><strong>${esc(card.name)}</strong> hiện đang thuộc hạng thẻ cao cấp nhất của Vietcombank. Bạn có thể liên hệ hotline 1900 54 54 13 để được tư vấn đặc quyền riêng.</p>
             `}
             <div class="upgrade-conditions">
               <h4>Điều kiện nâng cấp:</h4>
@@ -378,14 +388,14 @@
   }
 
   function openCancelModal(cardId) {
-    const card = CARDS_DATA.find(c => c.id === cardId);
+    const card = getCardsData().find(c => c.id === cardId);
     if (!card) return;
 
     const modalHtml = `
       <div class="modal-overlay" id="cancelModal" role="dialog" aria-modal="true" aria-labelledby="cancelTitle">
         <div class="modal-container">
           <header class="modal-header">
-            <h2 id="cancelTitle">Huỷ thẻ ${card.name}</h2>
+            <h2 id="cancelTitle">Huỷ thẻ ${esc(card.name)}</h2>
             <button type="button" class="modal-close" aria-label="Đóng"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
           </header>
           <div class="modal-body">
@@ -481,9 +491,9 @@
   }
 
   function confirmUpgrade(cardId, targetCardId) {
-    const target = CARDS_DATA.find(c => c.id === targetCardId);
+    const target = getCardsData().find(c => c.id === targetCardId);
     const label = target ? ` lên ${target.name}` : '';
-    showToast(`Đã gửi yêu cầu nâng cấp thẻ${label}. Chuyên viên sẽ liên hệ trong 24h.`, 'success');
+    showToast(`Đã gửi yêu cầu nâng cấp thẻ${esc(label)}. Chuyên viên sẽ liên hệ trong 24h.`, 'success');
     console.log('[Cards] Upgrade requested:', cardId, targetCardId);
   }
 
