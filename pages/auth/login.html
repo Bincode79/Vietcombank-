@@ -25,7 +25,7 @@
         </div>
         <div class="top-bar__right">
           <a href="/" class="btn btn--ghost btn--sm">Trang chủ</a>
-          <a href="/pages/cards/dang-ky-the/visa-classic.html" class="btn btn--primary btn--sm">Mở thẻ</a>
+          <a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener" class="btn btn--primary btn--sm">Mở thẻ</a>
         </div>
       </div>
     </div>
@@ -40,7 +40,7 @@
           <ul class="main-nav__menu" role="menubar">
             <li role="none"><a href="/#cardsSection" role="menuitem" class="main-nav__link">Thẻ</a></li>
             <li role="none"><a href="/#newsSection" role="menuitem" class="main-nav__link">Tin tức &amp; Ưu đãi</a></li>
-            <li role="none"><a href="/pages/cards/dang-ky-the/visa-classic.html" role="menuitem" class="main-nav__link">Đăng ký thẻ</a></li>
+            <li role="none"><a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener" role="menuitem" class="main-nav__link">Đăng ký thẻ</a></li>
             <li role="none"><a href="/" role="menuitem" class="main-nav__link">Trang chủ</a></li>
           </ul>
 
@@ -69,10 +69,10 @@
         <li><a href="/" class="mobile-menu__link">Trang chủ</a></li>
         <li><a href="/#cardsSection" class="mobile-menu__link">Thẻ</a></li>
         <li><a href="/#newsSection" class="mobile-menu__link">Tin tức &amp; Ưu đãi</a></li>
-        <li><a href="/pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link">Đăng ký thẻ</a></li>
+        <li><a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener" class="mobile-menu__link">Đăng ký thẻ</a></li>
         <li class="mobile-menu__divider"></li>
         <li><a href="tel:1900545413" class="mobile-menu__link">Hotline 1900 54 54 13</a></li>
-        <li><a href="/pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link mobile-menu__link--primary">Mở thẻ ngay</a></li>
+        <li><a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener" class="mobile-menu__link mobile-menu__link--primary">Mở thẻ ngay</a></li>
       </ul>
     </div>
     <div class="mobile-menu__overlay" id="mobileMenuOverlay" hidden></div>
@@ -88,13 +88,13 @@
         </div>
 
         <h1 id="loginTitle" class="page-title">VCB Digibank</h1>
-        <p class="page-subtitle">Đăng nhập vào ngân hàng số Vietcombank</p>
+        <p class="page-subtitle">Đăng nhập demo — Không dùng thông tin thật</p>
         <span class="demo-badge">DỮ LIỆU DEMO</span>
 
         <form id="loginForm" class="login-form" novalidate>
           <div class="form-group">
             <label for="user" class="form-label">
-              Tên đăng nhập / SĐT / Email <span class="required" aria-hidden="true">*</span>
+              Tên đăng nhập demo / SĐT / Email <span class="required" aria-hidden="true">*</span>
             </label>
             <input
               type="text"
@@ -111,7 +111,7 @@
 
           <div class="form-group">
             <label for="pass" class="form-label">
-              Mật khẩu <span class="required" aria-hidden="true">*</span>
+              Mật khẩu demo <span class="required" aria-hidden="true">*</span>
             </label>
             <div class="password-input-wrapper">
               <input
@@ -119,7 +119,7 @@
                 id="pass"
                 name="pass"
                 class="form-input"
-                placeholder="Nhập tối thiểu 4 ký tự"
+                placeholder="VD: demo1234 (tối thiểu 4 ký tự)"
                 required
                 minlength="4"
                 aria-required="true"
@@ -151,7 +151,7 @@
             </label>
             <a href="tel:1900545413" class="forgot-link">Cần hỗ trợ? 1900 54 54 13</a>
           </div>
-
+          <button type="button" class="btn btn--ghost btn--sm" id="fillDemoBtn">Điền thông tin demo</button>
           <button type="submit" class="btn btn--primary btn--lg btn-login" id="btnLogin">
             <span class="btn-text">Đăng nhập</span>
             <span class="btn-loading hidden"><span class="spinner" aria-hidden="true"></span> Đang xử lý...</span>
@@ -161,8 +161,8 @@
         </form>
 
         <div class="login-footer">
-          <p>Chưa có thẻ Vietcombank? <a href="/pages/cards/dang-ky-the/debit-visa.html">Mở thẻ ghi nợ trực tuyến</a></p>
-          <p>Hoặc <a href="/pages/cards/dang-ky-the/visa-classic.html">đăng ký Visa Classic</a> miễn phí năm đầu.</p>
+          <p>Chưa có thẻ Vietcombank? <a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener">Mở thẻ ghi nợ trực tuyến</a></p>
+          <p>Hoặc <a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener">đăng ký Visa Classic</a> miễn phí năm đầu.</p>
         </div>
       </div>
 
@@ -174,10 +174,36 @@
 
   <!-- Simple bottom nav for login page -->
   <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
-    <a href="/" class="mobile-bottom-nav__link" aria-current="page"><span aria-hidden="true">⌂</span><span>Trang chủ</span></a>
-    <a href="/#cardsSection" class="mobile-bottom-nav__link"><span aria-hidden="true">▣</span><span>Sản phẩm thẻ</span></a>
-    <a href="/#newsSection" class="mobile-bottom-nav__link"><span aria-hidden="true">▤</span><span>Tin tức</span></a>
-    <a href="/pages/auth/login.html" class="mobile-bottom-nav__link"><span aria-hidden="true">→</span><span>Đăng nhập</span></a>
+    <a href="/" class="mobile-bottom-nav__link" aria-current="page">
+      <svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/>
+        <path d="M5 9.5V21h14V9.5"/>
+      </svg>
+      <span>Trang chủ</span>
+    </a>
+    <a href="/#cardsSection" class="mobile-bottom-nav__link">
+      <svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span>Sản phẩm thẻ</span>
+    </a>
+    <a href="/#newsSection" class="mobile-bottom-nav__link">
+      <svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <span>Tin tức</span>
+    </a>
+    <a href="/pages/auth/login.html" class="mobile-bottom-nav__link">
+      <svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"/>
+        <polyline points="13 6 19 12 13 18"/>
+      </svg>
+      <span>Đăng nhập</span>
+    </a>
   </nav>
 
   <!-- Footer -->
@@ -202,7 +228,7 @@
           <h3 class="footer__title">Hỗ trợ &amp; Nội bộ</h3>
           <ul class="footer__links">
             <li><a href="tel:1900545413">Hotline: 1900 54 54 13</a></li>
-            <li><a href="/pages/cards/dang-ky-the/visa-classic.html">Đăng ký mở thẻ</a></li>
+            <li><a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener">Đăng ký mở thẻ</a></li>
           </ul>
         </div>
       </div>
