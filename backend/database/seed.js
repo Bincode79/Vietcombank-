@@ -33,7 +33,7 @@ async function seed() {
   await db.run(`
     INSERT INTO users (id, username, email, phone, password_hash, full_name, date_of_birth, cccd, address, role, status, last_login_at, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'customer', 'active', ?, ?, ?)
-  `, demoUserId, DEMO_USERNAME, 'demo.vcb@vcb.demo', '0901234567', demoPasswordHash,
+  `, demoUserId, DEMO_USERNAME, 'demo.vcb@vcb.demo', '0912345678', demoPasswordHash,
     'Nguyễn Văn Demo', '1990-05-15', '079200001234', '123 Nguyễn Huệ, Quận 1, TP.HCM', daysAgo(1), daysAgo(30), daysAgo(30));
 
   await db.run(`
@@ -151,13 +151,13 @@ async function seed() {
   const referenceId = 'VCB-SEED' + Date.now().toString().slice(-4);
   await db.run(`
     INSERT INTO card_applications (id, user_id, card_product_id, card_product_name, full_name, date_of_birth, cccd, phone, email, address, monthly_income, employment_info, status, reference_id, submitted_at)
-    VALUES (?, ?, 'vcb-visa-classic', 'Visa Classic', ?, '1990-05-15', '079200001234', '0901234567', 'demo.vcb@vcb.demo', '123 Nguyễn Huệ, Quận 1, TP.HCM', 35000000, 'Nhân viên văn phòng', 'under_review', ?, ?)
+    VALUES (?, ?, 'vcb-visa-classic', 'Visa Classic', ?, '1990-05-15', '079200001234', '0912345678', 'demo.vcb@vcb.demo', '123 Nguyễn Huệ, Quận 1, TP.HCM', 35000000, 'Nhân viên văn phòng', 'under_review', ?, ?)
   `, applicationId, demoUserId, 'Nguyễn Văn Demo', referenceId, daysAgo(2));
 
   const caseId = crypto.randomUUID();
   await db.run(`
     INSERT INTO card_ops_cases (id, application_id, customer_name, customer_phone, customer_cccd, card_product, status, priority, created_at, updated_at)
-    VALUES (?, ?, 'Nguyễn Văn Demo', '0901234567', '079200001234', 'Visa Classic', 'under_review', 1, ?, ?)
+    VALUES (?, ?, 'Nguyễn Văn Demo', '0912345678', '079200001234', 'Visa Classic', 'under_review', 1, ?, ?)
   `, caseId, applicationId, daysAgo(2), daysAgo(1));
 
   await db.run(`
