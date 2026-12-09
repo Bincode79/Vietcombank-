@@ -46,7 +46,38 @@
       .replace(/'/g, '&#39;');
   }
 
+  function injectCatalogStyles() {
+    if (document.getElementById('cardsCatalogStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'cardsCatalogStyles';
+    style.textContent = `
+      .tier-pills { margin-bottom: 16px; }
+      @media (max-width: 768px) {
+        #cardsSection .filter-tab,
+        #cardsSection .tier-pill,
+        #cardsSection .card-detail-trigger,
+        #cardsSection .card-actions .card-cta {
+          min-height: 44px;
+        }
+        #cardsSection .card-detail-trigger {
+          display: inline-flex;
+          align-items: center;
+        }
+        #cardsSection .carousel-dot {
+          position: relative;
+        }
+        #cardsSection .carousel-dot::after {
+          content: '';
+          position: absolute;
+          inset: -17px;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   async function init() {
+    injectCatalogStyles();
     const apiLoaded = await loadCardsFromAPI();
     if (apiLoaded) {
       console.log('Loaded cards from API');
@@ -111,7 +142,19 @@
     `).join('');
   }
 
+  function ensureTierPillsContainer() {
+    if (document.querySelector('.tier-pills')) return;
+    const controls = document.querySelector('.cards-controls-row');
+    if (!controls) return;
+    const pills = document.createElement('div');
+    pills.className = 'tier-pills';
+    pills.setAttribute('role', 'group');
+    pills.setAttribute('aria-label', 'Lọc theo cấp thẻ');
+    controls.parentNode.insertBefore(pills, controls);
+  }
+
   function renderTierFilter() {
+    ensureTierPillsContainer();
     const pills = document.querySelector('.tier-pills');
     if (pills) {
       pills.innerHTML = `
@@ -132,7 +175,7 @@
     const cards = getFilteredCards();
 
     if (metaEl) {
-      metaEl.textContent = `Hiển thị ${cards.length} / ${getCardsData().length} sản phẩm thẻ`;
+      metaEl.textContent = `Hiển thị ${cards.length} / ${getCardsData().length} sản phẩm thẻ • Biểu phí & ưu đãi mang tính tham khảo (Demo)`;
     }
 
     if (!cards.length) {
@@ -166,7 +209,7 @@
             </button>
             <div class="card-meta">
               <div class="card-fee">
-                <span class="fee-label">Phí năm</span>
+                <span class="fee-label">Phí năm (tham khảo)</span>
                 <span class="fee-value">${esc(card.annualFee)}</span>
               </div>
               <div class="card-promo">${esc(card.promo)}</div>
@@ -291,7 +334,7 @@
                 <strong>${getTypeLabel(card.type)}</strong>
               </div>
               <div class="card-detail-meta-box">
-                <span>Phí thường niên</span>
+                <span>Phí thường niên (tham khảo)</span>
                 <strong>${esc(card.annualFee)}</strong>
               </div>
               <div class="card-detail-meta-box">
@@ -342,7 +385,7 @@
           </header>
           <div class="modal-body">
             ${hasOptions ? `
-              <p class="modal-notice">Chọn thẻ cấp cao hơn để nâng cấp. Phí năm đầu miễn phí cho thẻ mới.</p>
+              <p class="modal-notice">Chọn thẻ cấp cao hơn để nâng cấp. Phí năm đầu có thể được miễn theo chương trình ưu đãi (demo).</p>
               <div class="upgrade-options">
                 ${upgradeOptions.map((opt, idx) => `
                   <label class="upgrade-option" data-target-id="${esc(opt.id)}">
@@ -355,7 +398,7 @@
                       <span class="option-tier ${esc(opt.tier)}">${getTierLabel(opt.tier)}</span>
                       <div class="option-benefits">${(opt.benefits || []).slice(0, 2).map(esc).join(', ')}</div>
                     </div>
-                    <div class="option-fee">Phí năm: ${esc(opt.annualFee)}</div>
+                    <div class="option-fee">Phí năm (tham khảo): ${esc(opt.annualFee)}</div>
                   </label>
                 `).join('')}
               </div>

@@ -10,7 +10,7 @@ const CARDS_DATA = [
     type: 'credit',
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
-    tierLabel: 'Thượng hạng',
+    tierLabel: 'Cao cấp',
     image: 'assets/images/cards/visa-infinite.svg',
     shortDesc: 'Thẻ tín dụng cao cấp nhất với đặc quyền sân bay, bảo hiểm du lịch và hoàn tiền.',
     benefits: [
@@ -18,7 +18,7 @@ const CARDS_DATA = [
       'Bảo hiểm du lịch quốc tế mức tham khảo tới 500 triệu VNĐ',
       'Hoàn tiền chi tiêu thẻ tới 5% theo thể lệ demo'
     ],
-    annualFee: '4.000.000 VNĐ/năm (tham khảo)',
+    annualFee: '4.000.000 VNĐ/năm',
     promo: 'Miễn phí năm đầu (Demo)',
     minAge: 21,
     requireIncome: true,
@@ -52,7 +52,7 @@ const CARDS_DATA = [
       'Bảo hiểm du lịch mức tham khảo 300 triệu VNĐ',
       'Hoàn tiền giao dịch quốc tế tới 3% (tham khảo demo)'
     ],
-    annualFee: '2.500.000 VNĐ/năm (tham khảo)',
+    annualFee: '2.500.000 VNĐ/năm',
     promo: 'Miễn phí năm đầu (Demo)',
     minAge: 21,
     requireIncome: true,
@@ -86,7 +86,7 @@ const CARDS_DATA = [
       'Bảo hiểm du lịch mức tham khảo 200 triệu VNĐ',
       'Tích điểm / hoàn tiền tới 2% (tham khảo demo)'
     ],
-    annualFee: '1.200.000 VNĐ/năm (tham khảo)',
+    annualFee: '1.200.000 VNĐ/năm',
     promo: 'Quà tặng điểm thưởng (Demo)',
     minAge: 18,
     requireIncome: true,
@@ -120,7 +120,7 @@ const CARDS_DATA = [
       'Bảo hiểm giao dịch thẻ mức tham khảo 100 triệu VNĐ',
       'Hoàn tiền chi tiêu tới 1.5% (tham khảo demo)'
     ],
-    annualFee: '600.000 VNĐ/năm (tham khảo)',
+    annualFee: '600.000 VNĐ/năm',
     promo: 'Miễn phí năm đầu (Demo)',
     minAge: 18,
     requireIncome: true,
@@ -154,7 +154,7 @@ const CARDS_DATA = [
       'Quản lý hạn mức và khóa/mở thẻ trên VCB Digibank',
       'Thanh toán linh hoạt trong nước và quốc tế'
     ],
-    annualFee: '300.000 VNĐ/năm (tham khảo)',
+    annualFee: '300.000 VNĐ/năm',
     promo: 'Ưu đãi phí năm đầu (Demo)',
     minAge: 18,
     requireIncome: true,
@@ -188,7 +188,7 @@ const CARDS_DATA = [
       'Rút tiền và thanh toán quốc tế qua mạng lưới Mastercard',
       'Không yêu cầu chứng minh thu nhập'
     ],
-    annualFee: 'Miễn phí (tham khảo)',
+    annualFee: 'Miễn phí',
     promo: 'Quà mở thẻ lần đầu (Demo)',
     minAge: 18,
     requireIncome: false,
@@ -222,7 +222,7 @@ const CARDS_DATA = [
       'Quản lý giao dịch và cài đặt hạn mức ngày qua ứng dụng',
       'Không yêu cầu chứng minh thu nhập'
     ],
-    annualFee: 'Miễn phí (tham khảo)',
+    annualFee: 'Miễn phí',
     promo: 'Ưu đãi giao dịch online (Demo)',
     minAge: 18,
     requireIncome: false,
@@ -256,7 +256,7 @@ const CARDS_DATA = [
       'Chi tiêu giới hạn trong số tiền đã nạp vào thẻ',
       'Phù hợp thanh toán học phí, mua sách và dịch vụ trực tuyến'
     ],
-    annualFee: '50.000 VNĐ/năm (tham khảo)',
+    annualFee: '50.000 VNĐ/năm',
     promo: 'Ưu đãi dành cho sinh viên (Demo)',
     minAge: 18,
     requireIncome: false,
