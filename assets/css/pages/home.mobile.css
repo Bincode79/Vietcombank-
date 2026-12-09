@@ -1,0 +1,78 @@
+/* Homepage-only responsive rules. Shared mobile components remain in style.css. */
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden; }
+  body.has-bottom-nav { padding-bottom: 72px; }
+  .home-page main, .home-page .site-footer { min-width: 0; }
+  .home-page .container { width: 100%; min-width: 0; padding-left: 16px; padding-right: 16px; }
+  .main-nav__wrapper { min-width: 0; gap: 8px; }
+  .main-nav__logo img { width: 104px; height: auto; }
+  .demo-badge { flex: 0 0 auto; white-space: nowrap; font-size: 9px; padding: 4px 6px; }
+
+  .hero-mobile .hero__slide { min-height: 220px; }
+  .hero-mobile .hero__image { height: 240px; object-fit: cover; }
+  .hero-mobile .hero__content { padding: 24px 16px 44px; justify-content: center; }
+  .hero-mobile .hero__title { max-width: 100%; font-size: clamp(22px, 6vw, 30px); line-height: 1.18; margin-bottom: 8px; }
+  .hero-mobile .hero__subtitle { max-width: 100%; font-size: 14px; line-height: 1.4; margin-bottom: 14px; }
+  .hero-mobile .hero__content .btn { width: 100%; min-height: 44px; justify-content: center; }
+  .hero-mobile .hero__controls { bottom: 8px; }
+
+  .suggestion-bar { padding: 12px 0; }
+  .suggestion-bar__wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .suggestion-bar__item { min-width: 0; min-height: 64px; padding: 10px; gap: 8px; font-size: 13px; }
+  .suggestion-bar__text { overflow-wrap: anywhere; }
+  .suggestion-bar__icon img { width: 40px; height: 40px; }
+
+  .section__header { gap: 10px; align-items: flex-start; }
+  .section__subtitle { overflow-wrap: anywhere; }
+  .cards-filter-scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+  .cards-filter-scroll::-webkit-scrollbar, .news-tabs::-webkit-scrollbar { display: none; }
+  .cards-filter { width: max-content; min-width: 100%; }
+  .cards-controls-row { display: flex; flex-direction: column; gap: 12px; }
+  .cards-tier-filter { flex-wrap: wrap; }
+  .cards-inline-search { width: 100%; }
+  .cards-carousel-wrapper { margin-left: -16px; margin-right: -16px; overflow: hidden; }
+  .cards-carousel { overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 18px; }
+  .cards-carousel .card-item { flex: 0 0 min(280px, calc(100vw - 40px)); min-width: 0; scroll-snap-align: start; }
+  .card-actions { flex-wrap: wrap; }
+  .card-actions .card-cta { min-height: 44px; flex: 1 1 100%; }
+  .cards-cta-banner { flex-direction: column; align-items: stretch; gap: 12px; }
+  .cards-cta-banner .btn { min-height: 44px; width: 100%; }
+
+  .news-tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; }
+  .news-tab { flex: 0 0 auto; min-height: 44px; }
+  .news-grid { grid-template-columns: 1fr; gap: 16px; }
+  .news-image { aspect-ratio: 16 / 9; }
+  .news-image img { width: 100%; height: 100%; object-fit: cover; }
+  .news-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .footer__grid { grid-template-columns: 1fr; gap: 24px; }
+  .footer__bottom { min-width: 0; }
+  .footer__legal, .footer__links-inline { overflow-wrap: anywhere; }
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal-container { width: 100%; max-width: 100%; max-height: 100dvh; border-radius: 16px 16px 0 0; display: flex; flex-direction: column; }
+  .modal-body { overflow-y: auto; }
+  .modal-footer { position: sticky; bottom: 0; z-index: 1; background: #fff; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 480px) {
+  .home-page .container { padding-left: 12px; padding-right: 12px; }
+  .main-nav__logo img { width: 96px; }
+  .demo-badge { font-size: 8px; }
+  .suggestion-bar__wrapper { gap: 8px; }
+  .suggestion-bar__item { min-height: 72px; align-items: flex-start; }
+  .hero-mobile .hero__image { height: 220px; }
+  .hero-mobile .hero__content { padding-left: 14px; padding-right: 14px; }
+  .hero-mobile .hero__title { font-size: 22px; }
+  .hero-mobile .hero__subtitle { font-size: 13px; }
+  .cards-carousel .card-item { flex-basis: min(270px, calc(100vw - 32px)); }
+  .footer__col { min-width: 0; }
+  .footer__links a { overflow-wrap: anywhere; }
+}
+
+@media (min-width: 430px) and (max-width: 768px) {
+  .suggestion-bar__wrapper { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .suggestion-bar__item { flex-direction: column; align-items: center; text-align: center; }
+}
+
+@media (min-width: 769px) {
+  .mobile-bottom-nav { display: none; }
+}

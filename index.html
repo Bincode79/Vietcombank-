@@ -17,13 +17,14 @@
 
   <!-- Local CSS -->
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/css/pages/home.mobile.css">
   <link rel="shortcut icon" href="assets/images/vcb-logo.png" type="image/png">
 
   <!-- Local Data -->
   <script src="assets/data/cards.js"></script>
   <script src="assets/data/news.js"></script>
 </head>
-<body class="home-page">
+<body class="home-page has-bottom-nav">
 
   <!-- =========================================
        HEADER & MEGA MENU
@@ -68,6 +69,7 @@
           <a href="/" class="main-nav__logo" aria-label="Vietcombank - Trang chủ">
             <img src="assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="120" height="40">
           </a>
+          <span class="demo-badge">DỮ LIỆU DEMO</span>
 
           <!-- Desktop Menu -->
           <ul class="main-nav__menu" role="menubar">
@@ -123,7 +125,7 @@
   <main id="mainContent">
 
     <!-- Hero Banner -->
-    <section class="hero" aria-labelledby="heroTitle">
+    <section class="hero hero-mobile" aria-labelledby="heroTitle">
       <div class="hero__slider" id="heroSlider" role="region" aria-label="Banner quảng cáo">
         <div class="hero__slides">
           <div class="hero__slide active">
@@ -249,6 +251,7 @@
         </header>
 
         <!-- Filter Tabs -->
+        <div class="cards-filter-scroll" role="presentation">
         <div class="cards-filter" role="tablist" aria-label="Lọc loại thẻ">
           <button role="tab" class="filter-tab active" data-type="all" aria-selected="true">
             <img src="assets/images/icons/all-cards.svg" alt="" width="20" height="20">
@@ -269,6 +272,7 @@
             <span>Trả trước</span>
             <span class="filter-count">1</span>
           </button>
+        </div>
         </div>
 
         <!-- Tier, Fee & Search Filters -->
@@ -494,6 +498,14 @@
        MODAL CONTAINERS (for Cards actions)
        ========================================= -->
   <div id="modalContainer"></div>
+
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+    <a href="/" class="mobile-bottom-nav__link is-active" aria-current="page"><span aria-hidden="true">⌂</span><span>Trang chủ</span></a>
+    <a href="#cardsSection" class="mobile-bottom-nav__link"><span aria-hidden="true">▣</span><span>Sản phẩm thẻ</span></a>
+    <a href="/pages/cards/dang-ky-the/visa-classic.html" class="mobile-bottom-nav__link"><span aria-hidden="true">＋</span><span>Đăng ký thẻ</span></a>
+    <a href="#newsSection" class="mobile-bottom-nav__link"><span aria-hidden="true">▤</span><span>Tin tức</span></a>
+    <a href="/pages/auth/login.html" class="mobile-bottom-nav__link"><span aria-hidden="true">→</span><span>Đăng nhập</span></a>
+  </nav>
 
   <!-- =========================================
        LOCAL JAVASCRIPT
