@@ -64,7 +64,15 @@ export const cardValidators = {
     handleValidationErrors
   ],
   getById: [
-    param('id').isUUID().withMessage('ID thẻ không hợp lệ'),
+    param('id').trim().notEmpty().isLength({ max: 100 }).withMessage('ID thẻ không hợp lệ'),
+    handleValidationErrors
+  ],
+  toggleStatus: [
+    param('cardId').isUUID().withMessage('ID thẻ không hợp lệ'),
+    body('action').optional().isIn(['block', 'unblock']).withMessage('Hành động phải là block hoặc unblock'),
+    body('status').optional().isIn(['active', 'blocked', 'pending']).withMessage('Trạng thái phải là active, blocked hoặc pending'),
+    body().custom((_, { req }) => req.body.action || req.body.status)
+      .withMessage('Phải cung cấp action (block/unblock) hoặc status (active/blocked/pending)'),
     handleValidationErrors
   ]
 };
@@ -136,6 +144,12 @@ export const cardOpsValidators = {
 };
 
 export const notificationValidators = {
+  list: [
+    query('is_read').optional().isIn(['true', 'false', '1', '0']).withMessage('is_read phải là true/false'),
+    query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+    handleValidationErrors
+  ],
   markRead: [
     param('id').isUUID().withMessage('ID thông báo không hợp lệ'),
     handleValidationErrors

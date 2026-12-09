@@ -12,6 +12,7 @@ import savingsRoutes from './routes/savings.js';
 import loansRoutes from './routes/loans.js';
 import cardOpsRoutes from './routes/cardOps.js';
 import newsRoutes from './routes/news.js';
+import notificationsRoutes from './routes/notifications.js';
 
 const app = express();
 
@@ -81,6 +82,7 @@ app.use('/api/savings', savingsRoutes);
 app.use('/api/loans', loansRoutes);
 app.use('/api/card-ops', cardOpsRoutes);
 app.use('/api/news', newsRoutes);
+app.use('/api/notifications', notificationsRoutes);
 
 // 404 handler
 app.use((req, res) => {

@@ -22,7 +22,7 @@ router.get('/:id', cardValidators.getById, getCardById);
 router.post('/apply', authenticateToken, attachUser, cardValidators.apply, applyForCard);
 router.get('/my/applications', authenticateToken, attachUser, getUserApplications);
 router.get('/my/cards', authenticateToken, attachUser, getUserCards);
-router.put('/my/cards/:cardId/status', authenticateToken, attachUser, toggleCardStatus);
+router.put('/my/cards/:cardId/status', authenticateToken, attachUser, cardValidators.toggleStatus, toggleCardStatus);
 router.put('/my/cards/:cardId/limits', authenticateToken, attachUser, setCardLimit);
 router.post('/my/cards/:cardId/repay', authenticateToken, attachUser, repayCreditCard);
 

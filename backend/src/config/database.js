@@ -78,6 +78,7 @@ export async function initDb() {
       status TEXT DEFAULT 'active' CHECK (status IN ('active', 'frozen', 'closed')),
       opened_at TEXT DEFAULT (datetime('now')),
       closed_at TEXT,
+      updated_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )
   `);
@@ -104,6 +105,7 @@ export async function initDb() {
       issued_at TEXT DEFAULT (datetime('now')),
       activated_at TEXT,
       expires_at TEXT,
+      updated_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
     )
@@ -184,6 +186,7 @@ export async function initDb() {
       status TEXT DEFAULT 'active' CHECK (status IN ('active', 'matured', 'closed', 'early_withdrawn')),
       auto_renewal INTEGER DEFAULT 0,
       created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
     )
@@ -205,6 +208,7 @@ export async function initDb() {
       next_due_date TEXT NOT NULL,
       status TEXT DEFAULT 'active' CHECK (status IN ('active', 'paid_off', 'defaulted', 'restructured')),
       created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
     )
@@ -338,6 +342,14 @@ export async function initDb() {
     CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
   `);
+
+  // Idempotent migrations for existing databases
+  for (const table of ['accounts', 'cards', 'savings_accounts', 'loans']) {
+    const columns = await database.all(`PRAGMA table_info(${table})`);
+    if (!columns.some(c => c.name === 'updated_at')) {
+      await database.exec(`ALTER TABLE ${table} ADD COLUMN updated_at TEXT`);
+    }
+  }
 
   console.log('Database initialized successfully');
   return database;

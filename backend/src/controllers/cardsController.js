@@ -561,7 +561,7 @@ export async function toggleCardStatus(req, res) {
     }
 
     const { cardId } = req.params;
-    const { action } = req.body; // 'block' | 'unblock'
+    const { action, status } = req.body; // action: 'block' | 'unblock'; status: 'active' | 'blocked' | 'pending'
     const db = await getDb();
 
     const card = await db.get('SELECT * FROM cards WHERE id = ? AND user_id = ?', cardId, req.currentUser.id);
@@ -573,7 +573,7 @@ export async function toggleCardStatus(req, res) {
       });
     }
 
-    const newStatus = action === 'block' ? 'blocked' : 'active';
+    const newStatus = status || (action === 'block' ? 'blocked' : 'active');
     if (card.status === newStatus) {
       return res.status(400).json({
         success: false,
