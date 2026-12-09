@@ -4324,6 +4324,7 @@ footer .component-content {
 .badge--new { background: #dcfce7; color: #15803d; }
 .badge--bestseller { background: #fef3c7; color: #b45309; }
 .badge--free { background: #e7f3ec; color: #074C31; }
+.badge--expired { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 .badge--student { background: #e0e7ff; color: #4338ca; }
 
 .card-summary__promo {

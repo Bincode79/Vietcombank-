@@ -20,7 +20,8 @@ const NEWS_DATA = [
     date: '2025-01-10',
     link: '/pages/news/uu-dai/applepay-phuclong.html',
     tag: 'Hot',
-    ended: true
+    ended: true,
+    endDate: '2025-03-31'
   },
   {
     id: 'news-3',
@@ -41,7 +42,8 @@ const NEWS_DATA = [
     date: '2025-01-05',
     link: '/pages/news/uu-dai/tripcom-travel.html',
     tag: 'Du lịch',
-    ended: true
+    ended: true,
+    endDate: '2025-03-31'
   },
   {
     id: 'news-5',
@@ -52,7 +54,8 @@ const NEWS_DATA = [
     date: '2025-01-03',
     link: '/pages/news/su-kien/hoi-thao-dau-tu-2025.html',
     tag: 'Sự kiện',
-    ended: true
+    ended: true,
+    endDate: '2025-01-20'
   },
   {
     id: 'news-6',
@@ -73,7 +76,8 @@ const NEWS_DATA = [
     date: '2024-12-25',
     link: '/pages/news/uu-dai/mo-tk-online.html',
     tag: 'Mở tài khoản',
-    ended: true
+    ended: true,
+    endDate: '2025-03-31'
   },
   {
     id: 'news-8',
