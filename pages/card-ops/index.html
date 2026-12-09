@@ -30,20 +30,29 @@
 
       <div class="card-ops-header__meta">
         <a href="/" class="card-ops-header__link">Trang chủ</a>
-        <a href="/pages/auth/login.html" class="card-ops-header__link">VCB Digibank</a>
         <span>Hotline: <strong>1900 54 54 13</strong></span>
-        <span class="card-ops-operator">
+        <span class="card-ops-operator" id="operator-badge">
           <span class="card-ops-operator__dot" aria-hidden="true"></span>
-          Điều phối viên: Nguyễn Minh Đức
+          <span id="operator-name">Đang tải...</span>
         </span>
+        <button type="button" id="logoutBtn" class="card-ops-header__link card-ops-logout" style="background:none;border:none;cursor:pointer;font:inherit;padding:0;">
+          Đăng xuất
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="card-ops-main">
+  <!-- Access Denied (shown for non staff/admin users) -->
+  <section id="access-denied" class="card-ops-card hidden" style="margin:48px auto;max-width:640px;text-align:center;padding:56px 32px;">
+    <h1 style="font-size:22px;margin-bottom:8px;">Bạn không có quyền truy cập</h1>
+    <p style="color:#64748b;margin-bottom:24px;">Trang Card Ops chỉ dành cho nhân viên điều phối (staff/admin) của Vietcombank.</p>
+    <button type="button" id="deniedLogoutBtn" class="btn-card-ops">Đăng xuất</button>
+  </section>
 
-    <!-- 4 Status KPI Cards -->
+  <!-- Main Workspace -->
+  <main class="card-ops-main" id="card-ops-main">
+
+    <!-- 5 Status KPI Cards -->
     <section class="card-ops-kpi-grid" id="kpi-grid" aria-label="Thống kê trạng thái hồ sơ"></section>
 
     <!-- Filter & Search Bar -->
@@ -86,6 +95,7 @@
           </thead>
           <tbody id="applications-tbody"></tbody>
         </table>
+        <div id="pagination-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;"></div>
       </div>
     </section>
 
@@ -124,18 +134,55 @@
     </div>
   </div>
 
+  <script src="/assets/js/api-client.js"></script>
   <script>
     (function() {
       'use strict';
 
-      const icons = {
+      var api = window.VCB && window.VCB.api;
+
+      function redirectToLogin() {
+        window.location.href = '/pages/auth/login.html?next=' + encodeURIComponent('/pages/card-ops/');
+      }
+
+      if (!api || typeof api.isLoggedIn !== 'function' || !api.isLoggedIn()) {
+        redirectToLogin();
+        return;
+      }
+
+      var currentUser = (typeof api.getCurrentUser === 'function') ? api.getCurrentUser() : null;
+      var operatorNameEl = document.getElementById('operator-name');
+      if (operatorNameEl) {
+        operatorNameEl.textContent = 'Điều phối viên: ' + ((currentUser && (currentUser.full_name || currentUser.username)) || 'Nhân viên VCB');
+      }
+
+      function showDenied() {
+        var main = document.getElementById('card-ops-main');
+        var denied = document.getElementById('access-denied');
+        if (main) main.classList.add('hidden');
+        if (denied) denied.classList.remove('hidden');
+      }
+
+      var canAccess = (typeof api.hasRole === 'function') ? api.hasRole('staff', 'admin') : false;
+      if (!canAccess) {
+        showDenied();
+        return;
+      }
+
+      var icons = {
         inbox: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9-3-9H2"></path></svg>',
         clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
         'alert-triangle': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
-        'x-circle': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>'
+        'x-circle': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+        check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
       };
 
-      const STATUS_META = {
+      var APPROVED_STYLE = 'background:#dcfce7;color:#166534;border:1px solid #bbf7d0;';
+      var APPROVED_DOT_STYLE = 'background:#22c55e;';
+
+      var STATUS_ORDER = ['RECEIVED', 'UNDER_REVIEW', 'SUPPLEMENT_REQUIRED', 'REJECTED', 'APPROVED'];
+
+      var STATUS_META = {
         RECEIVED: {
           label: 'Đã Tiếp Nhận',
           badge: 'status-received',
@@ -159,85 +206,31 @@
           badge: 'status-rejected',
           dotClass: 'card-ops-kpi__dot--rejected',
           icon: icons['x-circle']
+        },
+        APPROVED: {
+          label: 'Đã Phê Duyệt',
+          badge: 'status-approved',
+          badgeStyle: APPROVED_STYLE,
+          dotClass: 'card-ops-kpi__dot--received',
+          dotStyle: APPROVED_DOT_STYLE,
+          icon: icons.check
         }
       };
 
-      let currentFilter = 'ALL';
-      let selectedAppId = null;
-
-      const applications = [
-        {
-          id: 'VCB-202601',
-          customer: 'Trần Minh Quân',
-          phone: '0901112233',
-          cccd: '079092004512',
-          cardName: 'Vietcombank Visa Platinum',
-          linkedSource: 'TKTT VCB •••• 6666',
-          status: 'RECEIVED',
-          updatedAt: '09/12/2026 09:16',
-          missingDocs: [],
-          deadline: '14/12/2026',
-          note: 'Hệ thống đã tiếp nhận hồ sơ đăng ký mở thẻ tín dụng của Quý khách.',
-          logs: [
-            { time: '09/12/2026 09:16', actor: 'Hệ thống', text: 'Khởi tạo hồ sơ ở trạng thái Đã Tiếp Nhận.' }
-          ]
-        },
-        {
-          id: 'VCB-202602',
-          customer: 'Lê Thị Thu Hà',
-          phone: '0988776655',
-          cccd: '001194008821',
-          cardName: 'Vietcombank Mastercard World',
-          linkedSource: 'Thẻ NAPAS •••• 3019',
-          status: 'UNDER_REVIEW',
-          updatedAt: '09/12/2026 10:05',
-          missingDocs: [],
-          deadline: '15/12/2026',
-          note: 'Hồ sơ đang được bộ phận thẩm định kiểm tra thông tin và đánh giá tín dụng.',
-          logs: [
-            { time: '08/12/2026 14:20', actor: 'Hệ thống', text: 'Trạng thái: Đã Tiếp Nhận.' },
-            { time: '09/12/2026 10:05', actor: 'Nguyễn Minh Đức', text: 'Chuyển sang trạng thái Chờ Thẩm Định.' }
-          ]
-        },
-        {
-          id: 'VCB-202603',
-          customer: 'Phạm Hoàng Nam',
-          phone: '0912345678',
-          cccd: '031091009934',
-          cardName: 'Vietcombank Visa Infinite',
-          linkedSource: 'TKTT VCB •••• 8890',
-          status: 'SUPPLEMENT_REQUIRED',
-          updatedAt: '09/12/2026 11:30',
-          missingDocs: ['Sao kê lương 3 tháng gần nhất', 'Ảnh chụp mặt sau CCCD rõ nét'],
-          deadline: '14/12/2026',
-          note: 'Vui lòng bổ sung chứng từ còn thiếu trước hạn chót để tiếp tục thẩm định hồ sơ.',
-          logs: [
-            { time: '07/12/2026 16:40', actor: 'Hệ thống', text: 'Trạng thái: Đã Tiếp Nhận.' },
-            { time: '08/12/2026 09:10', actor: 'Nguyễn Minh Đức', text: 'Chuyển sang Chờ Thẩm Định.' },
-            { time: '09/12/2026 11:30', actor: 'Nguyễn Minh Đức', text: 'Chuyển sang Yêu Cầu Bổ Sung (hạn 14/12/2026).' }
-          ]
-        },
-        {
-          id: 'VCB-202604',
-          customer: 'Đỗ Quốc Bảo',
-          phone: '0933445566',
-          cccd: '048096001122',
-          cardName: 'Vietcombank Visa Classic',
-          linkedSource: 'TKTT VCB •••• 1120',
-          status: 'REJECTED',
-          updatedAt: '08/12/2026 15:45',
-          missingDocs: [],
-          deadline: '',
-          note: 'Hồ sơ chưa đáp ứng điều kiện phê duyệt tín dụng tại thời điểm xét duyệt hiện tại.',
-          logs: [
-            { time: '06/12/2026 10:00', actor: 'Hệ thống', text: 'Trạng thái: Đã Tiếp Nhận.' },
-            { time: '08/12/2026 15:45', actor: 'Hệ thống Thẩm định', text: 'Cập nhật trạng thái Từ Chối.' }
-          ]
-        }
-      ];
+      var state = {
+        filter: 'ALL',
+        page: 1,
+        perPage: 10,
+        cases: [],
+        stats: {},
+        total: 0,
+        totalPages: 1,
+        selectedCase: null,
+        searchTimer: null
+      };
 
       function escapeHtml(str) {
-        return String(str ?? '')
+        return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -246,226 +239,484 @@
       }
 
       function maskCCCD(cccd) {
-        if (!cccd || cccd.length < 6) return '******';
-        return cccd.slice(0, 3) + '******' + cccd.slice(-3);
+        if (!cccd || String(cccd).length < 6) return '******';
+        var s = String(cccd);
+        return s.slice(0, 3) + '******' + s.slice(-3);
+      }
+
+      function fmtDateTime(value) {
+        if (!value) return '—';
+        var d = new Date(value);
+        if (isNaN(d.getTime())) return String(value);
+        return d.toLocaleString('vi-VN', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      }
+
+      function unwrap(payload) {
+        if (payload && typeof payload === 'object' && payload.data !== undefined) {
+          return payload.data;
+        }
+        return payload;
+      }
+
+      function pickArray(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (payload && typeof payload === 'object') {
+          var keys = ['cases', 'items', 'results', 'applications', 'data'];
+          for (var i = 0; i < keys.length; i++) {
+            if (Array.isArray(payload[keys[i]])) return payload[keys[i]];
+          }
+        }
+        return [];
+      }
+
+      function normalizeStatus(value) {
+        return String(value || 'received').toUpperCase().replace(/-/g, '_').replace(/\s+/g, '_');
+      }
+
+      function normalizeLog(log) {
+        log = log || {};
+        return {
+          time: fmtDateTime(log.created_at || log.createdAt || log.time || log.timestamp),
+          actor: log.actor || log.author || log.user_name || log.userName || 'Hệ thống',
+          text: log.note || log.text || log.message || log.content || ''
+        };
+      }
+
+      function normalizeCase(raw) {
+        raw = raw || {};
+        var missingDocs = raw.missing_docs || raw.missingDocuments || [];
+        if (!Array.isArray(missingDocs)) missingDocs = missingDocs ? [missingDocs] : [];
+        return {
+          id: raw.id || raw.code || raw.case_id || raw.caseId || raw.application_id || '',
+          customer: raw.customer_name || raw.customerName || raw.customer || raw.full_name || raw.name || '—',
+          phone: raw.phone || raw.phone_number || raw.phoneNumber || raw.customer_phone || '',
+          cccd: raw.cccd || raw.id_number || raw.idNumber || raw.customer_cccd || '',
+          cardName: raw.card_name || raw.cardName || raw.product_name || raw.card || '—',
+          linkedSource: raw.linked_source || raw.linkedSource || raw.source || raw.linked_account || '—',
+          status: normalizeStatus(raw.status || raw.state),
+          priority: raw.priority || 'normal',
+          updatedAt: fmtDateTime(raw.updated_at || raw.updatedAt || raw.created_at || raw.createdAt),
+          deadline: raw.deadline || '',
+          note: raw.note || raw.customer_note || raw.customerNote || '',
+          missingDocs: missingDocs,
+          logs: (Array.isArray(raw.logs) ? raw.logs : []).map(normalizeLog)
+        };
+      }
+
+      function normalizeStats(payload) {
+        payload = unwrap(payload);
+        var source = payload;
+        if (source && typeof source === 'object') {
+          if (source.stats && typeof source.stats === 'object') source = source.stats;
+          else if (source.counts && typeof source.counts === 'object') source = source.counts;
+        }
+        var stats = {};
+        if (source && typeof source === 'object') {
+          Object.keys(source).forEach(function(key) {
+            stats[normalizeStatus(key)] = Number(source[key]) || 0;
+          });
+        }
+        return stats;
+      }
+
+      function statCountFor(statusKey) {
+        if (state.stats && state.stats[statusKey] !== undefined) {
+          return state.stats[statusKey];
+        }
+        return state.cases.filter(function(c) { return c.status === statusKey; }).length;
+      }
+
+      function metaFor(statusKey) {
+        return STATUS_META[statusKey] || {
+          label: statusKey,
+          badge: 'status-received',
+          dotClass: 'card-ops-kpi__dot--received',
+          icon: icons.inbox
+        };
       }
 
       function renderKPIs() {
-        const order = ['RECEIVED', 'UNDER_REVIEW', 'SUPPLEMENT_REQUIRED', 'REJECTED'];
-        const grid = document.getElementById('kpi-grid');
-        grid.innerHTML = order.map(key => {
-          const count = applications.filter(a => a.status === key).length;
-          const meta = STATUS_META[key];
-          const active = currentFilter === key ? 'active' : '';
-          return `
-            <button type="button" data-filter-key="${key}" class="kpi-card ${active}">
-              <div class="card-ops-kpi__top">
-                <span class="card-ops-kpi__label">${meta.label}</span>
-                <span class="card-ops-kpi__dot ${meta.dotClass}"></span>
-              </div>
-              <p class="card-ops-kpi__value">${count} <span class="card-ops-kpi__unit">hồ sơ</span></p>
-            </button>
-          `;
+        var grid = document.getElementById('kpi-grid');
+        if (!grid) return;
+        grid.innerHTML = STATUS_ORDER.map(function(key) {
+          var meta = metaFor(key);
+          var count = statCountFor(key);
+          var active = state.filter === key ? 'active' : '';
+          var dotStyle = meta.dotStyle ? ' style="' + meta.dotStyle + '"' : '';
+          return '' +
+            '<button type="button" data-filter-key="' + key + '" class="kpi-card ' + active + '">' +
+              '<div class="card-ops-kpi__top">' +
+                '<span class="card-ops-kpi__label">' + meta.label + '</span>' +
+                '<span class="card-ops-kpi__dot ' + meta.dotClass + '"' + dotStyle + '></span>' +
+              '</div>' +
+              '<p class="card-ops-kpi__value">' + count + ' <span class="card-ops-kpi__unit">hồ sơ</span></p>' +
+            '</button>';
         }).join('');
 
-        grid.querySelectorAll('[data-filter-key]').forEach(btn => {
-          btn.addEventListener('click', () => setFilter(btn.dataset.filterKey));
+        grid.querySelectorAll('[data-filter-key]').forEach(function(btn) {
+          btn.addEventListener('click', function() { setFilter(btn.dataset.filterKey); });
         });
       }
 
       function renderFilterPills() {
-        const pills = [
-          { key: 'ALL', label: 'Tất cả' },
-          { key: 'RECEIVED', label: 'Đã Tiếp Nhận' },
-          { key: 'UNDER_REVIEW', label: 'Chờ Thẩm Định' },
-          { key: 'SUPPLEMENT_REQUIRED', label: 'Yêu Cầu Bổ Sung' },
-          { key: 'REJECTED', label: 'Từ Chối' }
-        ];
-        const container = document.getElementById('status-filter-pills');
-        container.innerHTML = pills.map(p => {
-          const isActive = currentFilter === p.key;
-          return `<button type="button" role="tab" aria-selected="${isActive}" data-filter-pill="${p.key}" class="filter-pill ${isActive ? 'active' : ''}">${p.label}</button>`;
+        var pills = [{ key: 'ALL', label: 'Tất cả' }].concat(STATUS_ORDER.map(function(key) {
+          return { key: key, label: metaFor(key).label };
+        }));
+        var container = document.getElementById('status-filter-pills');
+        if (!container) return;
+        container.innerHTML = pills.map(function(p) {
+          var isActive = state.filter === p.key;
+          return '<button type="button" role="tab" aria-selected="' + isActive + '" data-filter-pill="' + p.key + '" class="filter-pill ' + (isActive ? 'active' : '') + '">' + p.label + '</button>';
         }).join('');
 
-        container.querySelectorAll('[data-filter-pill]').forEach(btn => {
-          btn.addEventListener('click', () => setFilter(btn.dataset.filterPill));
+        container.querySelectorAll('[data-filter-pill]').forEach(function(btn) {
+          btn.addEventListener('click', function() { setFilter(btn.dataset.filterPill); });
         });
       }
 
       function setFilter(key) {
-        currentFilter = key;
+        state.filter = key;
+        state.page = 1;
         renderKPIs();
         renderFilterPills();
-        renderTable();
+        loadCases();
+      }
+
+      function renderPagination() {
+        var bar = document.getElementById('pagination-bar');
+        if (!bar) return;
+        if (state.totalPages <= 1) {
+          bar.innerHTML = '';
+          return;
+        }
+        var html = '<span class="card-ops-count" style="margin-right:8px;">Trang ' + state.page + '/' + state.totalPages + '</span>';
+        html += '<button type="button" class="btn-secondary-card-ops" data-page="' + (state.page - 1) + '"' + (state.page <= 1 ? ' disabled' : '') + '>Trước</button>';
+        html += '<button type="button" class="btn-secondary-card-ops" data-page="' + (state.page + 1) + '"' + (state.page >= state.totalPages ? ' disabled' : '') + '>Sau</button>';
+        bar.innerHTML = html;
+        bar.querySelectorAll('[data-page]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var p = parseInt(btn.dataset.page, 10);
+            if (p >= 1 && p <= state.totalPages) {
+              state.page = p;
+              loadCases();
+            }
+          });
+        });
       }
 
       function renderTable() {
-        const q = document.getElementById('search-box').value.trim().toLowerCase();
-        const filtered = applications.filter(app => {
-          const matchStatus = currentFilter === 'ALL' || app.status === currentFilter;
-          const matchQuery = !q ||
-            app.id.toLowerCase().includes(q) ||
-            app.customer.toLowerCase().includes(q) ||
-            app.phone.includes(q) ||
-            app.cccd.includes(q);
-          return matchStatus && matchQuery;
-        });
+        var tbody = document.getElementById('applications-tbody');
+        if (!tbody) return;
+        var countEl = document.getElementById('result-count');
+        if (countEl) countEl.textContent = state.total + ' hồ sơ';
 
-        document.getElementById('result-count').textContent = `${filtered.length} hồ sơ`;
-        const tbody = document.getElementById('applications-tbody');
-
-        if (!filtered.length) {
+        if (!state.cases.length) {
           tbody.innerHTML = '<tr><td colspan="7" class="card-ops-empty">Không tìm thấy hồ sơ phù hợp.</td></tr>';
+          renderPagination();
           return;
         }
 
-        tbody.innerHTML = filtered.map(app => {
-          const meta = STATUS_META[app.status];
-          return `
-            <tr class="table-row">
-              <td class="table-cell card-ops-mono card-ops-id">${escapeHtml(app.id)}</td>
-              <td class="table-cell">
-                <p class="card-ops-customer-name">${escapeHtml(app.customer)}</p>
-                <p class="card-ops-customer-meta">${escapeHtml(app.phone)} • CCCD ${escapeHtml(maskCCCD(app.cccd))}</p>
-              </td>
-              <td class="table-cell">${escapeHtml(app.cardName)}</td>
-              <td class="table-cell">${escapeHtml(app.linkedSource)}</td>
-              <td class="table-cell">
-                <span class="status-badge ${meta.badge}">
-                  ${meta.icon}
-                  ${meta.label}
-                </span>
-              </td>
-              <td class="table-cell card-ops-mono">${escapeHtml(app.updatedAt)}</td>
-              <td class="table-cell text-right">
-                <button type="button" data-open-drawer="${escapeHtml(app.id)}" class="card-ops-action-btn">
-                  Điều phối
-                </button>
-              </td>
-            </tr>
-          `;
+        tbody.innerHTML = state.cases.map(function(app) {
+          var meta = metaFor(app.status);
+          var badgeStyle = meta.badgeStyle ? ' style="' + meta.badgeStyle + '"' : '';
+          return '' +
+            '<tr class="table-row">' +
+              '<td class="table-cell card-ops-mono card-ops-id">' + escapeHtml(app.id) + '</td>' +
+              '<td class="table-cell">' +
+                '<p class="card-ops-customer-name">' + escapeHtml(app.customer) + '</p>' +
+                '<p class="card-ops-customer-meta">' + escapeHtml(app.phone) + ' • CCCD ' + escapeHtml(maskCCCD(app.cccd)) + '</p>' +
+              '</td>' +
+              '<td class="table-cell">' + escapeHtml(app.cardName) + '</td>' +
+              '<td class="table-cell">' + escapeHtml(app.linkedSource) + '</td>' +
+              '<td class="table-cell">' +
+                '<span class="status-badge ' + meta.badge + '"' + badgeStyle + '>' + meta.icon + meta.label + '</span>' +
+              '</td>' +
+              '<td class="table-cell card-ops-mono">' + escapeHtml(app.updatedAt) + '</td>' +
+              '<td class="table-cell text-right">' +
+                '<button type="button" data-open-drawer="' + escapeHtml(app.id) + '" class="card-ops-action-btn">Điều phối</button>' +
+              '</td>' +
+            '</tr>';
         }).join('');
 
-        tbody.querySelectorAll('[data-open-drawer]').forEach(btn => {
-          btn.addEventListener('click', () => openDrawer(btn.dataset.openDrawer));
+        tbody.querySelectorAll('[data-open-drawer]').forEach(function(btn) {
+          btn.addEventListener('click', function() { openDrawer(btn.dataset.openDrawer); });
         });
+        renderPagination();
+      }
+
+      function loadStats() {
+        return api.cardOps.getStats().then(function(resp) {
+          state.stats = normalizeStats(resp);
+          renderKPIs();
+        }).catch(function(err) {
+          console.warn('Card ops stats unavailable:', err);
+        });
+      }
+
+      function loadCases() {
+        var tbody = document.getElementById('applications-tbody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="card-ops-empty">Đang tải dữ liệu...</td></tr>';
+
+        var params = { page: state.page, limit: state.perPage };
+        if (state.filter !== 'ALL') params.status = state.filter.toLowerCase();
+        var q = document.getElementById('search-box').value.trim();
+        if (q) params.search = q;
+
+        return api.cardOps.getCases(params).then(function(resp) {
+          var payload = unwrap(resp);
+          var listPayload = payload;
+          var pagination = {};
+          if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+            if (Array.isArray(payload.cases) || Array.isArray(payload.items) || Array.isArray(payload.results)) {
+              listPayload = payload;
+            } else {
+              listPayload = payload;
+            }
+            pagination = payload.pagination || payload;
+          }
+          state.cases = pickArray(listPayload).map(normalizeCase);
+          state.total = Number(pagination.total != null ? pagination.total : (payload && payload.total) || state.cases.length) || state.cases.length;
+          var tp = Number(pagination.totalPages || pagination.total_pages || (payload && payload.totalPages));
+          state.totalPages = tp > 0 ? tp : Math.max(1, Math.ceil(state.total / state.perPage));
+          state.page = Number(pagination.page || state.page) || state.page;
+          renderTable();
+        }).catch(function(err) {
+          console.error('Failed to load card ops cases:', err);
+          if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="7" class="card-ops-empty">Không thể tải dữ liệu từ máy chủ. Vui lòng kiểm tra kết nối và thử lại.</td></tr>';
+          }
+          var countEl = document.getElementById('result-count');
+          if (countEl) countEl.textContent = 'Lỗi tải dữ liệu';
+        });
+      }
+
+      function loadAll() {
+        renderKPIs();
+        renderFilterPills();
+        loadStats();
+        loadCases();
       }
 
       function openDrawer(id) {
-        const app = applications.find(a => a.id === id);
+        var app = state.cases.find(function(c) { return String(c.id) === String(id); });
         if (!app) return;
-        selectedAppId = id;
+        state.selectedCase = app;
 
-        document.getElementById('drawer-title').textContent = `${app.id} — ${app.customer}`;
-        document.getElementById('drawer-body').innerHTML = `
-          <div class="card-ops-summary-grid">
-            <div><span>Sản phẩm thẻ:</span><strong>${escapeHtml(app.cardName)}</strong></div>
-            <div><span>Liên kết nguồn:</span><strong>${escapeHtml(app.linkedSource)}</strong></div>
-            <div><span>Số điện thoại:</span><strong class="card-ops-mono">${escapeHtml(app.phone)}</strong></div>
-            <div><span>CCCD:</span><strong class="card-ops-mono">${escapeHtml(maskCCCD(app.cccd))}</strong></div>
-          </div>
+        document.getElementById('drawer-title').textContent = app.id + ' — ' + app.customer;
+        var missingHtml = (app.missingDocs && app.missingDocs.length)
+          ? app.missingDocs.map(function(d) { return '<li>' + escapeHtml(d) + '</li>'; }).join('')
+          : '';
+        document.getElementById('drawer-body').innerHTML =
+          '<div class="card-ops-summary-grid">' +
+            '<div><span>Sản phẩm thẻ:</span><strong>' + escapeHtml(app.cardName) + '</strong></div>' +
+            '<div><span>Liên kết nguồn:</span><strong>' + escapeHtml(app.linkedSource) + '</strong></div>' +
+            '<div><span>Số điện thoại:</span><strong class="card-ops-mono">' + escapeHtml(app.phone) + '</strong></div>' +
+            '<div><span>CCCD:</span><strong class="card-ops-mono">' + escapeHtml(maskCCCD(app.cccd)) + '</strong></div>' +
+          '</div>' +
 
-          <div>
-            <label for="next-status-select" class="form-label">Chuyển sang trạng thái</label>
-            <select id="next-status-select" class="form-select">
-              <option value="RECEIVED" ${app.status === 'RECEIVED' ? 'selected' : ''}>Đã Tiếp Nhận</option>
-              <option value="UNDER_REVIEW" ${app.status === 'UNDER_REVIEW' ? 'selected' : ''}>Chờ Thẩm Định</option>
-              <option value="SUPPLEMENT_REQUIRED" ${app.status === 'SUPPLEMENT_REQUIRED' ? 'selected' : ''}>Yêu Cầu Bổ Sung</option>
-              <option value="REJECTED" ${app.status === 'REJECTED' ? 'selected' : ''}>Từ Chối</option>
-            </select>
-          </div>
+          '<div>' +
+            '<label for="next-status-select" class="form-label">Chuyển sang trạng thái</label>' +
+            '<select id="next-status-select" class="form-select">' +
+              STATUS_ORDER.map(function(key) {
+                return '<option value="' + key.toLowerCase() + '"' + (app.status === key ? ' selected' : '') + '>' + metaFor(key).label + '</option>';
+              }).join('') +
+            '</select>' +
+          '</div>' +
 
-          <div id="supplement-fields" class="card-ops-supplement-box ${app.status === 'SUPPLEMENT_REQUIRED' ? '' : 'hidden'}">
-            <p class="card-ops-supplement-box__title">Danh mục chứng từ yêu cầu bổ sung</p>
-            <label class="checkbox-label">
-              <input type="checkbox" class="doc-check" value="Sao kê lương 3 tháng gần nhất" ${app.missingDocs.includes('Sao kê lương 3 tháng gần nhất') ? 'checked' : ''}>
-              <span>Sao kê lương 3 tháng gần nhất</span>
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" class="doc-check" value="Ảnh chụp mặt sau CCCD rõ nét" ${app.missingDocs.includes('Ảnh chụp mặt sau CCCD rõ nét') ? 'checked' : ''}>
-              <span>Ảnh chụp mặt sau CCCD rõ nét</span>
-            </label>
-            <div>
-              <label for="deadline-input" class="form-label">Hạn chót bổ sung</label>
-              <input type="text" id="deadline-input" value="${escapeHtml(app.deadline || '14/12/2026')}" class="form-input">
-            </div>
-          </div>
+          '<div>' +
+            '<label for="priority-select" class="form-label">Mức ưu tiên</label>' +
+            '<select id="priority-select" class="form-select">' +
+              ['low', 'normal', 'high', 'urgent'].map(function(p) {
+                return '<option value="' + p + '"' + (String(app.priority).toLowerCase() === p ? ' selected' : '') + '>' +
+                  ({ low: 'Thấp', normal: 'Bình thường', high: 'Cao', urgent: 'Khẩn cấp' })[p] + '</option>';
+              }).join('') +
+            '</select>' +
+          '</div>' +
 
-          <div>
-            <label for="note-input" class="form-label">Thông báo hiển thị cho khách hàng</label>
-            <textarea id="note-input" rows="3" class="form-input">${escapeHtml(app.note)}</textarea>
-          </div>
+          '<div id="supplement-fields" class="card-ops-supplement-box ' + (app.status === 'SUPPLEMENT_REQUIRED' ? '' : 'hidden') + '">' +
+            '<p class="card-ops-supplement-box__title">Danh mục chứng từ yêu cầu bổ sung</p>' +
+            ['Sao kê lương 3 tháng gần nhất', 'Ảnh chụp mặt sau CCCD rõ nét', 'Xác nhận nơi cư trú', 'Hợp đồng lao động'].map(function(doc) {
+              var checked = app.missingDocs.indexOf(doc) !== -1 ? ' checked' : '';
+              return '<label class="checkbox-label"><input type="checkbox" class="doc-check" value="' + escapeHtml(doc) + '"' + checked + '><span>' + escapeHtml(doc) + '</span></label>';
+            }).join('') +
+            (missingHtml ? '<ul style="margin:8px 0 0 20px;font-size:13px;color:#92400e;">' + missingHtml + '</ul>' : '') +
+            '<div>' +
+              '<label for="deadline-input" class="form-label">Hạn chót bổ sung</label>' +
+              '<input type="text" id="deadline-input" value="' + escapeHtml(app.deadline || '') + '" class="form-input" placeholder="VD: 14/12/2026">' +
+            '</div>' +
+          '</div>' +
 
-          <div>
-            <h4 class="card-ops-logs-title">Nhật ký điều phối</h4>
-            <div class="card-ops-logs">
-              ${app.logs.map(l => `
-                <div class="card-ops-log-item">
-                  <div class="card-ops-log-item__meta card-ops-mono">
-                    <span>${escapeHtml(l.actor)}</span>
-                    <span>${escapeHtml(l.time)}</span>
-                  </div>
-                  <p class="card-ops-log-item__text">${escapeHtml(l.text)}</p>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
+          '<div>' +
+            '<label for="note-input" class="form-label">Thông báo hiển thị cho khách hàng</label>' +
+            '<textarea id="note-input" rows="3" class="form-input">' + escapeHtml(app.note) + '</textarea>' +
+          '</div>' +
+
+          '<div>' +
+            '<label for="internal-note-input" class="form-label">Ghi chú nội bộ (nhật ký điều phối)</label>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<input type="text" id="internal-note-input" class="form-input" placeholder="Nhập ghi chú rồi nhấn Thêm ghi chú">' +
+              '<button type="button" id="addLogBtn" class="btn-secondary-card-ops" style="white-space:nowrap;">Thêm ghi chú</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div>' +
+            '<h4 class="card-ops-logs-title">Nhật ký điều phối</h4>' +
+            '<div class="card-ops-logs" id="drawer-logs">' +
+              (app.logs.length
+                ? app.logs.map(function(l) {
+                    return '<div class="card-ops-log-item">' +
+                      '<div class="card-ops-log-item__meta card-ops-mono"><span>' + escapeHtml(l.actor) + '</span><span>' + escapeHtml(l.time) + '</span></div>' +
+                      '<p class="card-ops-log-item__text">' + escapeHtml(l.text) + '</p>' +
+                    '</div>';
+                  }).join('')
+                : '<p class="card-ops-empty">Chưa có nhật ký.</p>') +
+            '</div>' +
+          '</div>' +
+          '<div id="drawer-error" class="result-message error hidden" role="alert"></div>';
 
         document.getElementById('next-status-select').addEventListener('change', toggleConditionalFields);
-        const drawer = document.getElementById('orchestrate-drawer');
+        var addLogBtn = document.getElementById('addLogBtn');
+        if (addLogBtn) addLogBtn.addEventListener('click', addInternalLog);
+
+        var drawer = document.getElementById('orchestrate-drawer');
         drawer.classList.remove('hidden');
         drawer.classList.add('open');
         document.body.style.overflow = 'hidden';
+
+        refreshCaseDetail(id);
+      }
+
+      function refreshCaseDetail(id) {
+        api.cardOps.getCaseById(id).then(function(resp) {
+          var detail = normalizeCase(unwrap(resp));
+          if (detail.id) {
+            var idx = state.cases.findIndex(function(c) { return String(c.id) === String(id); });
+            if (idx !== -1) state.cases[idx] = detail;
+            state.selectedCase = detail;
+            renderDrawerLogs(detail.logs);
+          }
+        }).catch(function(err) {
+          console.warn('Failed to load case detail:', err);
+        });
+      }
+
+      function renderDrawerLogs(logs) {
+        var container = document.getElementById('drawer-logs');
+        if (!container) return;
+        container.innerHTML = (logs && logs.length)
+          ? logs.map(function(l) {
+              return '<div class="card-ops-log-item">' +
+                '<div class="card-ops-log-item__meta card-ops-mono"><span>' + escapeHtml(l.actor) + '</span><span>' + escapeHtml(l.time) + '</span></div>' +
+                '<p class="card-ops-log-item__text">' + escapeHtml(l.text) + '</p>' +
+              '</div>';
+            }).join('')
+          : '<p class="card-ops-empty">Chưa có nhật ký.</p>';
       }
 
       function toggleConditionalFields() {
-        const val = document.getElementById('next-status-select').value;
-        const box = document.getElementById('supplement-fields');
+        var val = document.getElementById('next-status-select').value;
+        var box = document.getElementById('supplement-fields');
         if (box) {
-          box.classList.toggle('hidden', val !== 'SUPPLEMENT_REQUIRED');
+          box.classList.toggle('hidden', val !== 'supplement_required');
         }
       }
 
+      function showDrawerError(message) {
+        var el = document.getElementById('drawer-error');
+        if (!el) return;
+        el.textContent = message || '';
+        el.classList.toggle('hidden', !message);
+      }
+
       function saveOrchestration() {
-        const app = applications.find(a => a.id === selectedAppId);
+        var app = state.selectedCase;
         if (!app) return;
 
-        const nextStatus = document.getElementById('next-status-select').value;
-        const nextNote = document.getElementById('note-input').value.trim();
-        const checkedDocs = Array.from(document.querySelectorAll('.doc-check:checked')).map(el => el.value);
-        const deadlineEl = document.getElementById('deadline-input');
-        const timestamp = new Date().toLocaleString('vi-VN', {
-          day: '2-digit', month: '2-digit', year: 'numeric',
-          hour: '2-digit', minute: '2-digit'
+        var nextStatus = document.getElementById('next-status-select').value;
+        var nextNote = document.getElementById('note-input').value.trim();
+        var priority = document.getElementById('priority-select').value;
+        var checkedDocs = Array.prototype.slice.call(document.querySelectorAll('.doc-check:checked')).map(function(el) { return el.value; });
+        var deadlineEl = document.getElementById('deadline-input');
+
+        var payload = {
+          status: nextStatus,
+          note: nextNote,
+          priority: priority
+        };
+        if (nextStatus === 'supplement_required') {
+          payload.missing_docs = checkedDocs;
+          if (deadlineEl) payload.deadline = deadlineEl.value.trim();
+        }
+
+        var btn = document.getElementById('saveOrchestrationBtn');
+        if (btn) btn.disabled = true;
+        showDrawerError('');
+
+        api.cardOps.updateCase(app.id, payload).then(function() {
+          closeDrawer();
+          loadStats();
+          loadCases();
+        }).catch(function(err) {
+          console.error('Failed to update case:', err);
+          showDrawerError(err.message || 'Cập nhật thất bại. Vui lòng thử lại.');
+        }).finally(function() {
+          if (btn) btn.disabled = false;
         });
+      }
 
-        app.status = nextStatus;
-        app.note = nextNote;
-        app.missingDocs = nextStatus === 'SUPPLEMENT_REQUIRED' ? checkedDocs : [];
-        if (deadlineEl) app.deadline = deadlineEl.value.trim();
-        app.updatedAt = timestamp;
+      function addInternalLog() {
+        var app = state.selectedCase;
+        if (!app) return;
+        var input = document.getElementById('internal-note-input');
+        var note = input ? input.value.trim() : '';
+        if (!note) {
+          showDrawerError('Vui lòng nhập nội dung ghi chú.');
+          return;
+        }
+        var btn = document.getElementById('addLogBtn');
+        if (btn) btn.disabled = true;
+        showDrawerError('');
 
-        app.logs.unshift({
-          time: timestamp,
-          actor: 'Nguyễn Minh Đức',
-          text: `Điều phối trạng thái thành "${STATUS_META[nextStatus].label}".`
+        api.cardOps.addLog(app.id, note).then(function() {
+          if (input) input.value = '';
+          refreshCaseDetail(app.id);
+        }).catch(function(err) {
+          console.error('Failed to add log:', err);
+          showDrawerError(err.message || 'Thêm ghi chú thất bại. Vui lòng thử lại.');
+        }).finally(function() {
+          if (btn) btn.disabled = false;
         });
-
-        closeDrawer();
-        renderKPIs();
-        renderTable();
       }
 
       function closeDrawer() {
-        const drawer = document.getElementById('orchestrate-drawer');
+        var drawer = document.getElementById('orchestrate-drawer');
         drawer.classList.remove('open');
         drawer.classList.add('hidden');
         document.body.style.overflow = '';
-        selectedAppId = null;
+        state.selectedCase = null;
       }
 
-      document.getElementById('search-box').addEventListener('input', renderTable);
+      function doLogout() {
+        api.logout().then(function() {
+          window.location.href = '/pages/auth/login.html';
+        }).catch(function() {
+          window.location.href = '/pages/auth/login.html';
+        });
+      }
+
+      var searchBox = document.getElementById('search-box');
+      if (searchBox) {
+        searchBox.addEventListener('input', function() {
+          clearTimeout(state.searchTimer);
+          state.searchTimer = setTimeout(function() {
+            state.page = 1;
+            loadCases();
+          }, 350);
+        });
+      }
       document.getElementById('closeDrawerXBtn').addEventListener('click', closeDrawer);
       document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
       document.getElementById('saveOrchestrationBtn').addEventListener('click', saveOrchestration);
@@ -473,12 +724,15 @@
         if (e.target === this) closeDrawer();
       });
       document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && selectedAppId) closeDrawer();
+        if (e.key === 'Escape' && state.selectedCase) closeDrawer();
       });
 
-      renderKPIs();
-      renderFilterPills();
-      renderTable();
+      var logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.addEventListener('click', doLogout);
+      var deniedLogoutBtn = document.getElementById('deniedLogoutBtn');
+      if (deniedLogoutBtn) deniedLogoutBtn.addEventListener('click', doLogout);
+
+      loadAll();
     })();
   </script>
 </body>

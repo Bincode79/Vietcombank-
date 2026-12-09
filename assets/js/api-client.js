@@ -6,7 +6,7 @@
 (function() {
   'use strict';
 
-  const API_BASE_URL = 'http://localhost:3000/api';
+  const API_BASE_URL = window.VCB_API_BASE || 'http://localhost:3000/api';
   const TOKEN_KEY = 'vcb_access_token';
   const REFRESH_TOKEN_KEY = 'vcb_refresh_token';
 
@@ -404,6 +404,67 @@
     }
   };
 
+  // Card Ops API (staff/admin only)
+  const cardOps = {
+    async getCases(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/card-ops${query ? '?' + query : ''}`);
+    },
+
+    async getStats() {
+      return apiFetch('/card-ops/stats');
+    },
+
+    async getCaseById(id) {
+      return apiFetch(`/card-ops/${id}`);
+    },
+
+    async updateCase(id, data) {
+      return apiFetch(`/card-ops/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
+    },
+
+    async addLog(id, note) {
+      return apiFetch(`/card-ops/${id}/logs`, {
+        method: 'POST',
+        body: JSON.stringify({ note })
+      });
+    }
+  };
+
+  // Notifications API
+  const notifications = {
+    async getNotifications(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/notifications${query ? '?' + query : ''}`);
+    },
+
+    async markRead(id) {
+      return apiFetch(`/notifications/${id}/read`, {
+        method: 'PUT'
+      });
+    },
+
+    async markAllRead() {
+      return apiFetch('/notifications/read-all', {
+        method: 'PUT'
+      });
+    },
+
+    async getUnreadCount() {
+      return apiFetch('/notifications/unread-count');
+    }
+  };
+
+  // Role helpers
+  function hasRole(...roles) {
+    const user = getCurrentUser();
+    if (!user || !user.role) return false;
+    return roles.includes(user.role);
+  }
+
   // Export API client
   window.VCB = window.VCB || {};
   window.VCB.api = {
@@ -414,8 +475,11 @@
     savings,
     loans,
     news,
+    cardOps,
+    notifications,
     isLoggedIn,
     getCurrentUser,
+    hasRole,
     logout: auth.logout
   };
 
