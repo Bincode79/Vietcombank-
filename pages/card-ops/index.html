@@ -4,11 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Hệ thống điều phối trạng thái hồ sơ mở thẻ tín dụng nội bộ Vietcombank.">
+  <meta name="robots" content="noindex,nofollow">
   <title>Vietcombank - Hệ Thống Điều Phối Trạng Thái Hồ Sơ Thẻ</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/assets/css/pages/cardops.mobile.css">
   <link rel="shortcut icon" href="/assets/images/vcb-logo.png" type="image/png">
 </head>
-<body class="card-ops-body">
+<body class="card-ops-body admin-shell">
+
+  <!-- Internal Admin Banner -->
+  <div class="card-ops-admin-banner" role="status" aria-live="polite">
+    <span class="card-ops-admin-banner__icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+    </span>
+    <span class="card-ops-admin-banner__text">CARD OPS — KHU VỰC NỘI BỘ • DỮ LIỆU DEMO</span>
+  </div>
 
   <!-- Top Header -->
   <header class="card-ops-header">
@@ -95,8 +109,11 @@
           </thead>
           <tbody id="applications-tbody"></tbody>
         </table>
-        <div id="pagination-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;"></div>
       </div>
+      <div id="pagination-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;"></div>
+
+      <!-- Mobile Case Cards (≤576px) - injected by renderTable -->
+      <div class="card-ops-case-cards" id="case-cards-mobile" aria-label="Danh sách hồ sơ dạng thẻ"></div>
     </section>
 
   </main>
@@ -407,6 +424,41 @@
         });
       }
 
+      function renderCaseCards() {
+        var wrap = document.getElementById('case-cards-mobile');
+        if (!wrap) return;
+
+        if (!state.cases.length) {
+          wrap.innerHTML = '<div class="card-ops-case-card card-ops-empty">Không tìm thấy hồ sơ phù hợp.</div>';
+          return;
+        }
+
+        wrap.innerHTML = state.cases.map(function(app) {
+          var meta = metaFor(app.status);
+          var badgeStyle = meta.badgeStyle ? ' style="' + meta.badgeStyle + '"' : '';
+          return '' +
+            '<article class="card-ops-case-card">' +
+              '<div class="card-ops-case-card__header">' +
+                '<span class="card-ops-case-card__id">' + escapeHtml(app.id) + '</span>' +
+                '<span class="card-ops-case-card__status"><span class="status-badge ' + meta.badge + '"' + badgeStyle + '>' + meta.icon + meta.label + '</span></span>' +
+              '</div>' +
+              '<div class="card-ops-case-card__body">' +
+                '<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Khách hàng</span><span class="card-ops-case-card__value">' + escapeHtml(app.customer) + ' • ' + escapeHtml(app.phone) + '</span></div>' +
+                '<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Sản phẩm</span><span class="card-ops-case-card__value">' + escapeHtml(app.cardName) + '</span></div>' +
+                '<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Liên kết</span><span class="card-ops-case-card__value">' + escapeHtml(app.linkedSource) + '</span></div>' +
+                '<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Cập nhật</span><span class="card-ops-case-card__value card-ops-mono">' + escapeHtml(app.updatedAt) + '</span></div>' +
+              '</div>' +
+              '<div class="card-ops-case-card__footer">' +
+                '<button type="button" data-open-drawer="' + escapeHtml(app.id) + '" class="card-ops-case-card__action">Điều phối</button>' +
+              '</div>' +
+            '</article>';
+        }).join('');
+
+        wrap.querySelectorAll('[data-open-drawer]').forEach(function(btn) {
+          btn.addEventListener('click', function() { openDrawer(btn.dataset.openDrawer); });
+        });
+      }
+
       function renderTable() {
         var tbody = document.getElementById('applications-tbody');
         if (!tbody) return;
@@ -415,6 +467,7 @@
 
         if (!state.cases.length) {
           tbody.innerHTML = '<tr><td colspan="7" class="card-ops-empty">Không tìm thấy hồ sơ phù hợp.</td></tr>';
+          renderCaseCards();
           renderPagination();
           return;
         }
@@ -441,9 +494,61 @@
             '</tr>';
         }).join('');
 
+        // Render mobile case cards (≤576px)
+        var mobileCards = document.getElementById('case-cards-mobile');
+        if (mobileCards) {
+          mobileCards.innerHTML = state.cases.map(function(app) {
+            var meta = metaFor(app.status);
+            var badgeStyle = meta.badgeStyle ? ' style="' + meta.badgeStyle + '"' : '';
+            return '' +
+              '<article class="card-ops-case-card" data-case-id="' + escapeHtml(app.id) + '">' +
+                '<div class="card-ops-case-card__header">' +
+                  '<span class="card-ops-case-card__id">' + escapeHtml(app.id) + '</span>' +
+                  '<span class="card-ops-case-card__status">' +
+                    '<span class="status-badge ' + meta.badge + '"' + badgeStyle + '>' + meta.icon + meta.label + '</span>' +
+                  '</span>' +
+                '</div>' +
+                '<div class="card-ops-case-card__body">' +
+                  '<div class="card-ops-case-card__row">' +
+                    '<span class="card-ops-case-card__label">Khách hàng</span>' +
+                    '<span class="card-ops-case-card__value">' + escapeHtml(app.customer) + '</span>' +
+                  '</div>' +
+                  '<div class="card-ops-case-card__row">' +
+                    '<span class="card-ops-case-card__label">SĐT</span>' +
+                    '<span class="card-ops-case-card__value card-ops-mono">' + escapeHtml(app.phone) + '</span>' +
+                  '</div>' +
+                  '<div class="card-ops-case-card__row">' +
+                    '<span class="card-ops-case-card__label">CCCD</span>' +
+                    '<span class="card-ops-case-card__value card-ops-mono">' + escapeHtml(maskCCCD(app.cccd)) + '</span>' +
+                  '</div>' +
+                  '<div class="card-ops-case-card__row">' +
+                    '<span class="card-ops-case-card__label">Sản phẩm</span>' +
+                    '<span class="card-ops-case-card__value">' + escapeHtml(app.cardName) + '</span>' +
+                  '</div>' +
+                  '<div class="card-ops-case-card__row">' +
+                    '<span class="card-ops-case-card__label">Nguồn</span>' +
+                    '<span class="card-ops-case-card__value">' + escapeHtml(app.linkedSource) + '</span>' +
+                  '</div>' +
+                  '<div class="card-ops-case-card__row">' +
+                    '<span class="card-ops-case-card__label">Cập nhật</span>' +
+                    '<span class="card-ops-case-card__value card-ops-mono">' + escapeHtml(app.updatedAt) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="card-ops-case-card__footer">' +
+                  '<button type="button" data-open-drawer="' + escapeHtml(app.id) + '" class="card-ops-case-card__action">Điều phối</button>' +
+                '</div>' +
+              '</article>';
+          }).join('');
+
+          mobileCards.querySelectorAll('[data-open-drawer]').forEach(function(btn) {
+            btn.addEventListener('click', function() { openDrawer(btn.dataset.openDrawer); });
+          });
+        }
+
         tbody.querySelectorAll('[data-open-drawer]').forEach(function(btn) {
           btn.addEventListener('click', function() { openDrawer(btn.dataset.openDrawer); });
         });
+        renderCaseCards();
         renderPagination();
       }
 

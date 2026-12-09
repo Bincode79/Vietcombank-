@@ -6,9 +6,10 @@
   <meta name="description" content="Đăng nhập VCB Digibank - Ngân hàng số Vietcombank.">
   <title>Đăng nhập | VCB Digibank</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/assets/css/pages/app.mobile.css">
   <link rel="shortcut icon" href="/assets/images/vcb-logo.png" type="image/png">
 </head>
-<body class="login-page">
+<body class="login-page has-bottom-nav">
 
   <!-- Header -->
   <header id="header" class="site-header">
@@ -90,6 +91,7 @@
 
         <h1 id="loginTitle" class="page-title">VCB Digibank</h1>
         <p class="page-subtitle">Đăng nhập vào ngân hàng số Vietcombank</p>
+        <span class="demo-badge">DỮ LIỆU DEMO</span>
 
         <form id="loginForm" class="login-form" novalidate>
           <div class="form-group">
@@ -171,6 +173,14 @@
       </div>
     </section>
   </main>
+
+  <!-- Simple bottom nav for login page -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+    <a href="/" class="mobile-bottom-nav__link" aria-current="page"><span aria-hidden="true">⌂</span><span>Trang chủ</span></a>
+    <a href="/#cardsSection" class="mobile-bottom-nav__link"><span aria-hidden="true">▣</span><span>Sản phẩm thẻ</span></a>
+    <a href="/#newsSection" class="mobile-bottom-nav__link"><span aria-hidden="true">▤</span><span>Tin tức</span></a>
+    <a href="/pages/auth/login.html" class="mobile-bottom-nav__link"><span aria-hidden="true">→</span><span>Đăng nhập</span></a>
+  </nav>
 
   <!-- Footer -->
   <footer id="footer" class="site-footer" role="contentinfo">

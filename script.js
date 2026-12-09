@@ -900,11 +900,11 @@
 
       const renderRows = rows => rows.map(t => `
         <tr>
-          <td>${escapeHtml(t.time)}</td>
-          <td>${escapeHtml(t.desc)}</td>
-          <td><span class="category ${escapeHtml(t.cat)}">${escapeHtml(t.catLabel)}</span></td>
-          <td class="text-right ${t.amount >= 0 ? 'text-income' : 'text-expense'}">${t.amount >= 0 ? '+' : '-'}${fmtVND(t.amount)}</td>
-          <td><span class="status success">${escapeHtml(t.status)}</span></td>
+          <td data-label="Ngày giờ">${escapeHtml(t.time)}</td>
+          <td data-label="Mô tả">${escapeHtml(t.desc)}</td>
+          <td data-label="Danh mục"><span class="category ${escapeHtml(t.cat)}">${escapeHtml(t.catLabel)}</span></td>
+          <td class="text-right ${t.amount >= 0 ? 'text-income' : 'text-expense'}" data-label="Số tiền">${t.amount >= 0 ? '+' : '-'}${fmtVND(t.amount)}</td>
+          <td data-label="Trạng thái"><span class="status success">${escapeHtml(t.status)}</span></td>
         </tr>
       `).join('');
 

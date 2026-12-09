@@ -1,0 +1,359 @@
+/* =========================================
+   DIGIBANK DASHBOARD — MOBILE-FIRST RESPONSIVE
+   Scoped to (max-width: 992px) and below; desktop unchanged.
+   ========================================= */
+
+/* --- Mobile Design Tokens --- */
+@media (max-width: 768px) {
+  :root {
+    /* Mobile spacing scale */
+    --m-space-1: 4px;
+    --m-space-2: 8px;
+    --m-space-3: 12px;
+    --m-space-4: 16px;
+    --m-space-5: 20px;
+    --m-space-6: 24px;
+    --m-space-8: 32px;
+
+    /* Mobile font scale */
+    --m-font-xs: 12px;
+    --m-font-sm: 13px;
+    --m-font-base: 14px;
+    --m-font-md: 15px;
+    --m-font-lg: 16px;
+    --m-font-xl: 18px;
+    --m-font-2xl: 20px;
+    --m-font-3xl: 24px;
+
+    /* Touch target size (Apple HIG: 44pt minimum) */
+    --m-touch: 44px;
+
+    /* Safe area insets for notched devices */
+    --m-safe-top: env(safe-area-inset-top, 0px);
+    --m-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --m-safe-left: env(safe-area-inset-left, 0px);
+    --m-safe-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* ===== TABLET & MOBILE (≤992px) ===== */
+@media (max-width: 992px) {
+  /* --- Sidebar: wider drawer; hide/show handled by style.css transform --- */
+  .dashboard-sidebar {
+    width: min(320px, 85vw);
+    padding-bottom: calc(72px + var(--m-safe-bottom));
+  }
+
+  /* Nav items min-height 48px */
+  .sidebar-nav .nav-item {
+    min-height: var(--m-touch);
+  }
+
+  .sidebar-nav .nav-link {
+    min-height: var(--m-touch);
+    font-size: var(--m-font-md);
+  }
+
+  /* Stacking: bottom nav (1000) < overlay (1035) < sidebar (1040) */
+  .dashboard-sidebar {
+    z-index: 1040;
+  }
+
+  .sidebar-overlay.active {
+    z-index: 1035;
+  }
+
+  /* --- Topbar: compact --- */
+  .dashboard-header {
+    padding: 0 var(--m-space-3) var(--m-space-2);
+  }
+
+  .header-left .page-title {
+    font-size: var(--m-font-md);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Notification popover: cap height, keep anchored dropdown */
+  .notification-popover {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+}
+
+/* ===== MOBILE (≤480px) ===== */
+@media (max-width: 480px) {
+  /* --- Topbar: compact --- */
+  .dashboard-header {
+    padding: 0 var(--m-space-2);
+    gap: var(--m-space-2);
+  }
+
+  .header-left {
+    min-width: 0;
+  }
+
+  .header-right {
+    gap: var(--m-space-2);
+  }
+
+  .header-notification {
+    padding: var(--m-space-1);
+  }
+
+  /* --- Overview cards: single column stack ≤768px --- */
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+    gap: var(--m-space-3);
+  }
+
+  /* Balance font clamp */
+  .total-balance {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+
+  /* --- Quick-action grid: 2-col (4-col only ≥360px if fits) --- */
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--m-space-2);
+  }
+
+  .quick-action {
+    min-height: var(--m-touch);
+    font-size: var(--m-font-sm);
+  }
+
+  /* 4-col when viewport is ≥360px within the 480px breakpoint */
+  @media (min-width: 360px) and (max-width: 480px) {
+    .quick-actions-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* --- Transactions tables: card pattern for ≤480px --- */
+  .table-cards {
+    width: 100%;
+  }
+
+  .table-cards thead {
+    display: none;
+  }
+
+  .table-cards tbody tr {
+    display: block;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: var(--m-space-2);
+    background: #fff;
+  }
+
+  .table-cards tbody tr td {
+    display: block;
+    border-bottom: 1px solid #f3f4f6;
+    padding: var(--m-space-2) var(--m-space-3);
+    font-size: var(--m-font-sm);
+  }
+
+  .table-cards tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .table-cards tbody tr td:first-child {
+    font-weight: 600;
+    color: #074C31;
+  }
+
+  .table-cards tbody tr td:last-child {
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .table-cards tbody tr td:before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #074C31;
+    display: block;
+    margin-bottom: 4px;
+    font-size: var(--m-font-xs);
+  }
+
+  /* --- Forms: single column, labels above inputs --- */
+  .form-group {
+    margin-bottom: var(--m-space-3);
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: var(--m-space-1);
+    font-size: var(--m-font-sm);
+    color: #374151;
+  }
+
+  .form-input,
+  .form-select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: var(--m-touch);
+    padding: var(--m-space-2) var(--m-space-3);
+    font-size: var(--m-font-lg);
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .form-input:focus,
+  .form-select:focus {
+    outline: none;
+    border-color: #074C31;
+    box-shadow: 0 0 0 3px rgba(7, 76, 49, 0.15);
+  }
+
+  /* Amount inputs: inputmode="numeric" */
+  input[type="number"][inputmode="numeric"] {
+    -webkit-appearance: none;
+  }
+
+  /* --- Submit buttons: full-width, ≥48px --- */
+  .btn-primary,
+  .btn-submit {
+    width: 100%;
+    min-height: var(--m-touch);
+    font-size: var(--m-font-md);
+    margin-top: var(--m-space-3);
+  }
+
+  /* --- Cards section: card visuals scale, limit bars full-width --- */
+  .card-visual img {
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1.2;
+    object-fit: contain;
+  }
+
+  .limit-progress {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .limit-progress .progress-bar {
+    height: 100%;
+    background: #074C31;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  /* --- Prevent overflow --- */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  .min-width-0 {
+    min-width: 0 !important;
+  }
+
+  .overflow-wrap-anywhere {
+    overflow-wrap: anywhere !important;
+    word-wrap: break-word;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* ===== BOTTOM NAV (shared) ===== */
+@media (max-width: 992px) {
+  body.has-bottom-nav {
+    padding-bottom: calc(72px + var(--m-safe-bottom));
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: var(--m-space-1);
+    padding: var(--m-space-2) var(--m-space-3) max(var(--m-space-3, 8px), env(safe-area-inset-bottom)) var(--m-space-3);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+  }
+
+  .mobile-bottom-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--m-space-1) var(--m-space-2);
+    color: #6b7280;
+    font-size: var(--m-font-xs);
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 8px;
+    min-height: 56px;
+    transition: background 0.2s;
+  }
+
+  .mobile-bottom-nav a[aria-current="page"],
+  .mobile-bottom-nav.is-active a {
+    color: #074C31;
+    background: #f3f4f6;
+  }
+
+  .mobile-bottom-nav__icon {
+    width: 20px;
+    height: 20px;
+    margin-bottom: var(--m-space-1);
+    font-size: 18px;
+  }
+
+  .mobile-bottom-nav a span[aria-hidden] {
+    font-size: 16px;
+  }
+}
+
+/* ===== DEMO BADGE ===== */
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff8df;
+  border: 1px solid #d7b35a;
+  color: #73550b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 6px 0;
+  white-space: nowrap;
+}
+
+/* --- Demo badge in topbar (dashboard) --- */
+.dashboard-header .demo-badge {
+  margin-left: var(--m-space-3);
+  font-size: var(--m-font-xs);
+}
+
+/* --- Demo badge in login form header --- */
+.login-page .demo-badge {
+  margin: 8px 0 12px 0;
+  display: block;
+  text-align: center;
+}
+
+/* --- body.has-bottom-nav padding: mobile only, reset at desktop --- */
+@media (min-width: 993px) {
+  body.has-bottom-nav {
+    padding-bottom: 0;
+  }
+}
