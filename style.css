@@ -4767,12 +4767,13 @@ footer .component-content {
 }
 
 .card-ops-header {
-  background: #006838;
-  color: #fff;
+  background: #fff;
+  color: #074c31;
   position: sticky;
   top: 0;
   z-index: 30;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid #dfe8e2;
+  box-shadow: 0 2px 8px rgba(7, 76, 49, 0.06);
 }
 
 .card-ops-header__inner {
@@ -4803,6 +4804,12 @@ footer .component-content {
   flex-shrink: 0;
 }
 
+.brand-logo--card-ops {
+  width: 120px;
+  height: auto;
+  flex: 0 0 auto;
+}
+
 .card-ops-brand__title {
   display: flex;
   align-items: center;
@@ -4815,13 +4822,14 @@ footer .component-content {
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.16);
+  background: #e8f3ec;
+  color: #074c31;
   font-weight: 600;
 }
 
 .card-ops-brand__sub {
   font-size: 12px;
-  color: #d1fae5;
+  color: #64756b;
   margin-top: 2px;
 }
 
@@ -4830,31 +4838,31 @@ footer .component-content {
   align-items: center;
   gap: 12px;
   font-size: 12px;
-  color: #d1fae5;
+  color: #365548;
   flex-wrap: wrap;
 }
 
 .card-ops-header__link {
-  color: #fff;
+  color: #074c31;
   padding: 6px 12px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.12);
+  background: #f2f7f4;
   font-weight: 600;
   transition: background 0.2s;
 }
 
 .card-ops-header__link:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: #e5f0e9;
 }
 
 .card-ops-operator {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.12);
+  background: #f2f7f4;
   padding: 6px 12px;
   border-radius: 9999px;
-  color: #fff;
+  color: #315342;
   font-weight: 500;
 }
 
@@ -4862,7 +4870,7 @@ footer .component-content {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #6ee7b7;
+  background: #25a65a;
 }
 
 .card-ops-main {
@@ -7010,4 +7018,43 @@ footer .component-content {
   .admin-shell .card-ops-header {
     background: #004d2a;
   }
+}
+
+/* Consistent, undistorted local brand mark sizing across site surfaces. */
+.brand-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.main-nav__logo img.brand-logo--header,
+img.brand-logo--header,
+img.header-logo-img.brand-logo--header {
+  width: 120px;
+  height: auto;
+  max-height: 41px;
+}
+
+img.brand-logo--footer {
+  width: 150px;
+  height: auto;
+}
+
+img.brand-logo--login {
+  width: min(100%, 145px);
+  height: auto;
+  margin-inline: auto;
+}
+
+@media (max-width: 600px) {
+  .main-nav__logo img.brand-logo--header,
+  img.brand-logo--header,
+  img.header-logo-img.brand-logo--header {
+    width: 108px;
+    max-height: 37px;
+  }
+
+  img.brand-logo--footer { width: 132px; }
+  img.brand-logo--login { width: min(100%, 132px); }
 }

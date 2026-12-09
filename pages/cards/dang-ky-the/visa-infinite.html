@@ -7,7 +7,7 @@
   <title>Đăng ký Visa Infinite | Vietcombank</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/assets/css/pages/content.mobile.css">
-  <link rel="shortcut icon" href="/assets/images/vcb-logo.png" type="image/png">
+  <link rel="shortcut icon" href="/assets/images/brands/vietcombank-mark.svg" type="image/svg+xml">
 </head>
 <body class="card-registration-page has-bottom-nav">
 
@@ -34,7 +34,7 @@
       <div class="container">
         <div class="main-nav__wrapper">
           <a href="/" class="main-nav__logo" aria-label="Vietcombank - Trang chủ">
-            <img src="/assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="120" height="40">
+            <img src="/assets/images/brands/vietcombank-logo.svg" alt="Vietcombank" width="120" height="41" class="brand-logo brand-logo--header">
           </a>
           <ul class="main-nav__menu" role="menubar">
             <li role="none"><a href="/#cardsSection" role="menuitem" class="main-nav__link">Thẻ</a></li>
@@ -161,13 +161,13 @@
     <!-- Registration Form -->
     <section class="registration-form-section" aria-labelledby="formMainHeading">
       <div class="container">
-        <form id="registrationForm" class="registration-form" novalidate>
+        <form id="registrationForm" class="registration-form" autocomplete="off" novalidate>
           <h2 id="formMainHeading" class="visually-hidden">Biểu mẫu đăng ký thẻ 5 bước</h2>
           <input type="hidden" name="cardId" value="vcb-visa-infinite">
           <input type="hidden" name="cardName" value="Visa Infinite">
 
           <div class="reg-demo-notice" role="note">
-            <strong>Lưu ý bảo mật &amp; chế độ Demo:</strong> Đây là website mô phỏng quy trình đăng ký chạy cục bộ, <strong>không phải kênh đăng ký chính thức của Vietcombank</strong>. Không nhập mật khẩu ngân hàng, mã PIN, CVV hoặc OTP thật. Dữ liệu chỉ dùng tạm trong phiên hiển thị hiện tại và không lưu vào <code>localStorage</code>.
+            <strong>Lưu ý bảo mật &amp; chế độ Demo:</strong> Đây là website mô phỏng quy trình đăng ký chạy cục bộ, <strong>không phải kênh đăng ký chính thức của Vietcombank</strong>. Chỉ dùng dữ liệu giả lập; không nhập CCCD, ngày sinh, địa chỉ, số điện thoại, email, thông tin tài khoản hoặc thẻ thật. Không nhập mật khẩu, PIN, CVV/CVC hay OTP. Dữ liệu chỉ dùng trong phiên trình duyệt, không lưu trữ hoặc gửi đi.
           </div>
 
           <!-- Switch Product Panel -->
@@ -245,12 +245,12 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="fullName" class="form-label">Họ và tên <span class="required" aria-hidden="true">*</span></label>
-                  <input type="text" id="fullName" name="fullName" class="form-input" placeholder="Nguyễn Văn An" required autocomplete="name" aria-required="true">
+                  <input type="text" id="fullName" class="form-input" placeholder="Người dùng thử nghiệm" required autocomplete="off" aria-required="true">
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-group">
                   <label for="dob" class="form-label">Ngày sinh <span class="required" aria-hidden="true">*</span></label>
-                  <input type="date" id="dob" name="dob" class="form-input" required aria-required="true" max="2005-12-09">
+                  <input type="date" id="dob" class="form-input" required aria-required="true" max="2005-12-09">
                   <span class="form-hint" id="dobHint">Yêu cầu tối thiểu 21 tuổi theo điều kiện sản phẩm</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
@@ -258,7 +258,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="gender" class="form-label">Giới tính <span class="required" aria-hidden="true">*</span></label>
-                  <select id="gender" name="gender" class="form-select" required aria-required="true">
+                  <select id="gender" class="form-select" required aria-required="true">
                     <option value="">Chọn giới tính</option>
                     <option value="male">Nam</option>
                     <option value="female">Nữ</option>
@@ -268,7 +268,7 @@
                 </div>
                 <div class="form-group">
                   <label for="maritalStatus" class="form-label">Tình trạng hôn nhân</label>
-                  <select id="maritalStatus" name="maritalStatus" class="form-select">
+                  <select id="maritalStatus" class="form-select">
                     <option value="single">Độc thân</option>
                     <option value="married">Đã kết hôn</option>
                     <option value="divorced">Đã ly hôn</option>
@@ -286,25 +286,25 @@
               </div>
               <div class="form-group">
                 <label for="idNumber" class="form-label">Số CCCD <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="idNumber" name="idNumber" class="form-input" inputmode="numeric" placeholder="079092004512" required aria-required="true" pattern="[0-9]{12}" maxlength="12">
+                <input type="text" id="idNumber" class="form-input" inputmode="numeric" placeholder="012345678901 (ví dụ giả lập)" required aria-required="true" pattern="[0-9]{12}" maxlength="12" autocomplete="off">
                 <span class="form-hint">12 chữ số theo CCCD gắn chip, không khoảng trắng</span>
                 <span class="form-error" aria-live="polite"></span>
               </div>
               <div class="form-row">
                 <div class="form-group">
                   <label for="idIssueDate" class="form-label">Ngày cấp <span class="required" aria-hidden="true">*</span></label>
-                  <input type="date" id="idIssueDate" name="idIssueDate" class="form-input" required aria-required="true">
+                  <input type="date" id="idIssueDate" class="form-input" required aria-required="true">
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-group">
                   <label for="idIssuePlace" class="form-label">Nơi cấp <span class="required" aria-hidden="true">*</span></label>
-                  <input type="text" id="idIssuePlace" name="idIssuePlace" class="form-input" placeholder="Cục Cảnh sát QLHC về TTXH" required aria-required="true">
+                  <input type="text" id="idIssuePlace" class="form-input" placeholder="Nơi cấp giả lập" required aria-required="true">
                   <span class="form-error" aria-live="polite"></span>
                 </div>
               </div>
               <div class="form-group">
                 <label for="address" class="form-label">Địa chỉ thường trú <span class="required" aria-hidden="true">*</span></label>
-                <textarea id="address" name="address" class="form-textarea" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required aria-required="true" rows="3"></textarea>
+                <textarea id="address" class="form-textarea" placeholder="Địa chỉ giả lập, không dùng địa chỉ thật" required aria-required="true" rows="3"></textarea>
                 <span class="form-error" aria-live="polite"></span>
               </div>
             </div>
@@ -318,7 +318,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="occupation" class="form-label">Nghề nghiệp <span class="required" aria-hidden="true">*</span></label>
-                  <select id="occupation" name="occupation" class="form-select" required aria-required="true">
+                  <select id="occupation" class="form-select" required aria-required="true">
                     <option value="">Chọn nghề nghiệp</option>
                     <option value="employee">Nhân viên văn phòng</option>
                     <option value="manager">Quản lý/Trưởng phòng</option>
@@ -333,20 +333,20 @@
                 </div>
                 <div class="form-group">
                   <label for="companyName" class="form-label">Tên công ty / Trường học / Tổ chức</label>
-                  <input type="text" id="companyName" name="companyName" class="form-input" placeholder="Công ty TNHH ABC">
+                  <input type="text" id="companyName" class="form-input" placeholder="Đơn vị thử nghiệm">
                   <span class="form-error" aria-live="polite"></span>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
                   <label for="monthlyIncome" class="form-label">Thu nhập hàng tháng (VNĐ) <span id="incomeRequiredMark" class="required" aria-hidden="true">*</span></label>
-                  <input type="number" id="monthlyIncome" name="monthlyIncome" class="form-input" inputmode="numeric" placeholder="50.000.000" required aria-required="true" min="50000000" step="500000">
+                  <input type="number" id="monthlyIncome" class="form-input" inputmode="numeric" placeholder="50.000.000" required aria-required="true" min="50000000" step="500000">
                   <span class="form-hint" id="incomeHint">Mức tham khảo cho Visa Infinite: từ 50.000.000 VNĐ/tháng</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-group">
                   <label for="companyPhone" class="form-label">Điện thoại công ty</label>
-                  <input type="tel" id="companyPhone" name="companyPhone" class="form-input" inputmode="tel" placeholder="024 3822 5454">
+                  <input type="tel" id="companyPhone" class="form-input" inputmode="tel" placeholder="0900000000 (ví dụ giả lập)">
                   <span class="form-error" aria-live="polite"></span>
                 </div>
               </div>
@@ -370,13 +370,13 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="phone" class="form-label">Số điện thoại di động <span class="required" aria-hidden="true">*</span></label>
-                <input type="tel" id="phone" name="phone" class="form-input" inputmode="tel" placeholder="0901234567" required aria-required="true" maxlength="13">
+                <input type="tel" id="phone" class="form-input" inputmode="tel" placeholder="0900000000 (ví dụ giả lập)" required aria-required="true" maxlength="13" autocomplete="off">
                 <span class="form-hint">Số di động Việt Nam (đầu số 03, 05, 07, 08, 09)</span>
                 <span class="form-error" aria-live="polite"></span>
               </div>
               <div class="form-group">
                 <label for="email" class="form-label">Email <span class="required" aria-hidden="true">*</span></label>
-                <input type="email" id="email" name="email" class="form-input" placeholder="nguyenvanan@email.com" required aria-required="true" autocomplete="email">
+                <input type="email" id="email" class="form-input" placeholder="test@example.invalid" required aria-required="true" autocomplete="off">
                 <span class="form-error" aria-live="polite"></span>
               </div>
             </div>
@@ -385,12 +385,12 @@
               <span class="form-label">Hình thức nhận thẻ <span class="required" aria-hidden="true">*</span></span>
               <div class="radio-group" role="radiogroup" aria-label="Hình thức nhận thẻ">
                 <label class="radio-label">
-                  <input type="radio" name="deliveryOption" value="home" checked>
+                  <input type="radio" data-form-name="deliveryOption" value="home" checked>
                   <span class="radio-custom" aria-hidden="true"></span>
                   <span>Giao tận nơi</span>
                 </label>
                 <label class="radio-label">
-                  <input type="radio" name="deliveryOption" value="branch">
+                  <input type="radio" data-form-name="deliveryOption" value="branch">
                   <span class="radio-custom" aria-hidden="true"></span>
                   <span>Nhận tại chi nhánh Vietcombank</span>
                 </label>
@@ -400,7 +400,7 @@
             <!-- Conditional: Home Delivery Address -->
             <div id="deliveryAddressGroup" class="form-group">
               <label for="deliveryAddress" class="form-label">Địa chỉ giao thẻ <span class="required" aria-hidden="true">*</span></label>
-              <textarea id="deliveryAddress" name="deliveryAddress" class="form-textarea" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố nhận thẻ" required aria-required="true" rows="3"></textarea>
+              <textarea id="deliveryAddress" class="form-textarea" placeholder="Địa chỉ nhận giả lập, không dùng địa chỉ thật" required aria-required="true" rows="3"></textarea>
               <button type="button" class="delivery-quick-fill" id="copyHomeAddressBtn">Dùng địa chỉ thường trú đã nhập</button>
               <span class="form-error" aria-live="polite"></span>
             </div>
@@ -408,7 +408,7 @@
             <!-- Conditional: Branch Selection -->
             <div id="branchSelectGroup" class="form-group hidden">
               <label for="branchSelect" class="form-label">Chọn chi nhánh nhận thẻ <span class="required" aria-hidden="true">*</span></label>
-              <select id="branchSelect" name="branchSelect" class="form-select" disabled>
+              <select id="branchSelect" class="form-select" disabled>
                 <option value="">Chọn chi nhánh Vietcombank</option>
                 <option value="hn001">Chi nhánh Sở Giao dịch - 11 Láng Hạ, Hà Nội</option>
                 <option value="hn002">Chi nhánh Hoàn Kiếm - 198 Trần Quang Khải, Hà Nội</option>
@@ -440,7 +440,7 @@
 
             <div class="form-group checkbox-group">
               <label class="checkbox-label" for="agreeTerms">
-                <input type="checkbox" name="agreeTerms" id="agreeTerms" required aria-required="true">
+                <input type="checkbox" id="agreeTerms" required aria-required="true">
                 <span class="checkbox-custom" aria-hidden="true"></span>
                 <span>Tôi xác nhận thông tin đã cung cấp là trung thực và đồng ý với <a href="#footer" data-open-policy="terms">Điều khoản sử dụng</a> và <a href="#footer" data-open-policy="privacy">Chính sách bảo mật dữ liệu</a> (Phiên bản Demo). <span class="required" aria-hidden="true">*</span></span>
               </label>
@@ -449,7 +449,7 @@
 
             <div class="form-group checkbox-group">
               <label class="checkbox-label" for="agreeMarketing">
-                <input type="checkbox" name="agreeMarketing" id="agreeMarketing">
+                <input type="checkbox" id="agreeMarketing">
                 <span class="checkbox-custom" aria-hidden="true"></span>
                 <span>Tôi đồng ý nhận thông tin ưu đãi, khuyến mãi qua Email/SMS (tùy chọn, không bắt buộc).</span>
               </label>
@@ -457,7 +457,7 @@
 
             <div class="form-step__actions">
               <button type="button" class="btn btn--secondary" data-prev-step="3">Quay lại</button>
-              <button type="submit" class="btn btn--primary btn--lg" id="submitBtn">Gửi đăng ký</button>
+              <button type="submit" class="btn btn--primary btn--lg" id="submitBtn">Hoàn tất thử nghiệm</button>
             </div>
           </fieldset>
 
@@ -479,19 +479,14 @@
                 Bạn đã hoàn thành quy trình thử nghiệm giao diện cho thẻ <strong id="resultCardName">Visa Infinite</strong>.
               </p>
               <div class="result-details">
-                <p><span id="resultAppIdLabel">Mã tham chiếu thử nghiệm (Demo)</span>: <strong id="applicationId">—</strong></p>
-                <p>Thời gian ghi nhận: <strong id="resultReceivedAt">—</strong></p>
-                <p><strong>Hướng dẫn theo dõi hồ sơ:</strong></p>
-                <ul class="result-tracking-list">
-                  <li>Khi kết nối backend ngân hàng chính thức, mã hồ sơ do hệ thống cấp sẽ được gửi qua SMS/Email và tra cứu tại mục <strong>Card Ops</strong> hoặc ứng dụng <strong>VCB Digibank</strong>.</li>
-                  <li>Trong bản Demo localhost này, dữ liệu cá nhân không được lưu trữ hoặc gửi tới hệ thống ngân hàng thật.</li>
-                </ul>
+                <p><span id="resultStatusLabel">Trạng thái</span>: <strong id="resultStatus">Không tạo hồ sơ</strong></p>
+                <p id="resultDataStatus">Không gửi dữ liệu</p>
+                <p>Không có hồ sơ ngân hàng nào được tạo hoặc gửi đi.</p>
               </div>
               <div class="result-actions">
                 <a href="/#cardsSection" class="btn btn--primary">Xem thẻ khác</a>
                 <a href="/pages/cards/dang-ky-the/mastercard-world.html" id="restartRegistrationBtn" class="btn btn--secondary">Đăng ký thẻ khác</a>
                 <a href="/pages/auth/login.html" class="btn btn--secondary">Đăng nhập</a>
-                <button type="button" class="btn btn--ghost" onclick="window.print()">In biên nhận</button>
                 <a href="/" class="btn btn--ghost">Về trang chủ</a>
               </div>
             </div>
@@ -505,14 +500,14 @@
                   <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
               </div>
-              <span class="result-badge result-badge--error">Chưa ghi nhận hồ sơ</span>
-              <h2>Không thể hoàn tất gửi hồ sơ</h2>
+              <span class="result-badge result-badge--error">Thử nghiệm chưa hoàn tất</span>
+              <h2>Chưa hoàn tất thử nghiệm</h2>
               <div class="result-details result-details--error">
-                <p><strong>Nguyên nhân:</strong> <span id="resultErrorReason">Hồ sơ chưa được gửi hoặc chưa có xác nhận tiếp nhận từ máy chủ.</span></p>
-                <p>Hệ thống không tạo mã hồ sơ khi chưa có xác nhận hợp lệ. Dữ liệu bạn đã nhập vẫn được giữ nguyên để bạn kiểm tra và thử lại.</p>
+                <p><strong>Nguyên nhân:</strong> <span id="resultErrorReason">Quy trình thử nghiệm chưa hoàn tất; không có dữ liệu nào được gửi.</span></p>
+                <p>Không có hồ sơ nào được tạo. Dữ liệu thử nghiệm vẫn ở trong trang để bạn kiểm tra và thử lại.</p>
               </div>
               <div class="result-actions">
-                <button type="button" class="btn btn--primary" id="retrySubmitBtn">Thử gửi lại</button>
+                <button type="button" class="btn btn--primary" id="retrySubmitBtn">Thử lại</button>
                 <button type="button" class="btn btn--secondary" id="backToConfirmBtn">Quay lại Bước xác nhận</button>
                 <a href="/" class="btn btn--ghost">Về trang chủ</a>
               </div>
@@ -576,7 +571,7 @@
       <div class="footer__grid">
         <div class="footer__col footer__col--brand">
           <a href="/" class="footer__logo" aria-label="Vietcombank - Trang chủ">
-            <img src="/assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="160" height="48">
+            <img src="/assets/images/brands/vietcombank-logo.svg" alt="Vietcombank" width="150" height="51" class="brand-logo brand-logo--footer">
           </a>
           <p class="footer__tagline">Ngân hàng TMCP Ngoại thương Việt Nam (Bản mô phỏng giao diện cục bộ)</p>
           <div class="footer__contact">

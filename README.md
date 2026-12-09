@@ -4,6 +4,8 @@ Giao diện mô phỏng website **Vietcombank** và **VCB Digibank** chạy hoà
 
 > **Lưu ý:** Đây là bản demo giao diện tĩnh dùng dữ liệu giả lập (mock data), không kết nối hệ thống ngân hàng thật. Không nhập mật khẩu, mã PIN hay OTP thật.
 
+> **Logo:** Bản vector trong `assets/images/brands/` được ghi nguồn và giấy phép trong [README tài sản](assets/images/brands/README.md). Đây là nhãn hiệu Vietcombank; giấy phép artwork không thay thế quyền sử dụng nhãn hiệu. Chỉ dùng cho demo cục bộ, cần chấp thuận bằng văn bản trước khi phát hành công khai hoặc thương mại.
+
 ## Chạy cục bộ
 
 Khởi động static server tại thư mục dự án:
@@ -45,6 +47,6 @@ Sau đó truy cập:
 ## Tính năng chính
 
 - **Trang chủ (`index.html`)**: Slider banner, gợi ý truy cập nhanh, lời chào theo giờ, tìm kiếm thẻ, carousel 8 loại thẻ với lọc theo loại/cấp độ/phí năm, modal xem chi tiết/nâng thẻ/huỷ thẻ, tin tức phân trang theo chuyên mục.
-- **Đăng ký thẻ 5 bước (`pages/cards/dang-ky-the/*.html`)**: Kiểm tra tuổi (>= 18), CCCD 12 số, SĐT 10–11 số, email, chi nhánh nhận thẻ, màn hình xác nhận thoát HTML an toàn và mã hồ sơ giả lập `VCB-xxxxxx`.
+- **Đăng ký thẻ 5 bước (`pages/cards/dang-ky-the/*.html`)**: Luồng UI thử nghiệm dùng dữ liệu giả lập, xác nhận/chỉnh sửa trước khi hoàn tất; không gửi dữ liệu cá nhân tới API và không tạo mã hồ sơ. Không nhập thông tin định danh, liên hệ, tài khoản hay thẻ thật.
 - **VCB Digibank Demo (`pages/auth/login.html` → `dashboard.html`)**: Nút điền nhanh tài khoản thử nghiệm (`demo.vcb`), quản lý tài khoản, chuyển tiền 24/7, thanh toán hóa đơn/nạp thẻ, khóa/mở & chỉnh hạn mức thẻ, mở sổ tiết kiệm, trả dư nợ thẻ, cài đặt và hộp thông báo.
 - **Card Ops (`pages/card-ops/index.html`)**: Thống kê KPI 4 trạng thái, lọc & tìm kiếm theo mã hồ sơ/tên/SĐT/CCCD, drawer cập nhật trạng thái & nhật ký điều phối.

@@ -30,6 +30,9 @@
   const CHECK_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
   const form = document.getElementById('registrationForm');
+  if (form) {
+    form.addEventListener('submit', event => event.preventDefault(), true);
+  }
   const steps = document.querySelectorAll('.form-step');
   const progressSteps = document.querySelectorAll('.progress-step');
   const submitBtn = document.getElementById('submitBtn');
@@ -39,9 +42,7 @@
   const totalSteps = 5;
   let currentProduct = null;
   let submissionState = {
-    status: 'idle', // 'idle' | 'demo_submitted' | 'backend_submitted' | 'error'
-    referenceId: '',
-    receivedAt: '',
+    status: 'idle', // 'idle' | 'demo_submitted' | 'error'
     errorReason: ''
   };
   let simulateErrorOnce = new URLSearchParams(window.location.search).get('submitMode') === 'error';
@@ -77,6 +78,7 @@
 
   function init() {
     if (!form) return;
+    assignFormFieldNames();
     currentProduct = resolveInitialProduct();
     renderCardSwitcher();
     if (currentProduct) {
@@ -86,6 +88,14 @@
     updateDeliveryUI();
     bindEvents();
     goToStep(1, false);
+  }
+
+  function assignFormFieldNames() {
+    form.querySelectorAll('input[id], select[id], textarea[id], [data-form-name]').forEach(field => {
+      if (field.type === 'hidden') return;
+      const name = field.dataset.formName || field.id;
+      if (name) field.name = name;
+    });
   }
 
   function applyProduct(product, updateUrl) {
@@ -390,12 +400,12 @@
     });
     document.getElementById('restartRegistrationBtn')?.addEventListener('click', function(e) {
       e.preventDefault();
-      submissionState = { status: 'idle', referenceId: '', receivedAt: '', errorReason: '' };
+      submissionState = { status: 'idle', errorReason: '' };
       const agreeTerms = document.getElementById('agreeTerms');
       if (agreeTerms) agreeTerms.checked = false;
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Gửi đăng ký';
+        submitBtn.innerHTML = 'Hoàn tất thử nghiệm';
       }
       goToStep(1, true);
       const panel = document.getElementById('cardSwitcherPanel');
@@ -539,7 +549,7 @@
       const normalizedPhone = rawValue.replace(/[\s.-]/g, '');
       if (!/^(0|\+84)(3|5|7|8|9)[0-9]{8}$/.test(normalizedPhone)) {
         isValid = false;
-        errorMessage = 'Số điện thoại di động Việt Nam không hợp lệ (VD: 0901234567 hoặc +84901234567).';
+        errorMessage = 'Số điện thoại di động Việt Nam không hợp lệ (VD giả lập: 0900000000).';
       }
     }
 
@@ -637,23 +647,6 @@
     return isValid;
   }
 
-  function normalizePhoneForApi(phone) {
-    let normalized = String(phone || '').replace(/[\s().-]/g, '');
-    if (normalized.startsWith('+84')) normalized = '0' + normalized.slice(3);
-    return normalized;
-  }
-
-  function buildEmploymentInfo(formData) {
-    const occupation = formData.get('occupation') || '';
-    const occupationLabel = OCCUPATION_LABELS[occupation] || occupation;
-    const parts = [
-      occupationLabel,
-      String(formData.get('companyName') || '').trim(),
-      String(formData.get('companyPhone') || '').trim()
-    ].filter(Boolean);
-    return parts.length ? parts.join(' - ').slice(0, 500) : '';
-  }
-
   function parseIsoDate(str) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
     const [y, m, d] = str.split('-').map(Number);
@@ -726,7 +719,7 @@
 
     progressSteps.forEach((stepEl, index) => {
       const stepNum = index + 1;
-      const isCompleted = stepNum < currentStep || (currentStep === 5 && (submissionState.status === 'demo_submitted' || submissionState.status === 'backend_submitted'));
+      const isCompleted = stepNum < currentStep || (currentStep === 5 && submissionState.status === 'demo_submitted');
       const isActive = stepNum === currentStep;
       const numEl = stepEl.querySelector('.progress-step__number');
 
@@ -899,86 +892,31 @@
       return;
     }
 
-    // Card application requires an authenticated session
-    if (window.VCB && window.VCB.api && window.VCB.api.isLoggedIn && !window.VCB.api.isLoggedIn()) {
-      const next = encodeURIComponent(window.location.pathname + window.location.search);
-      window.location.href = `/pages/auth/login.html?next=${next}`;
-      return;
-    }
-
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Đang gửi...';
+      submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Đang xử lý thử nghiệm...';
     }
 
-    const endpoint = (form.dataset.apiEndpoint || '').trim();
     const cardName = currentProduct?.name || form.querySelector('input[name="cardName"]')?.value || 'Thẻ Vietcombank';
 
     if (simulateErrorOnce) {
       await new Promise(resolve => setTimeout(resolve, 400));
       submissionState = {
         status: 'error',
-        referenceId: '',
-        receivedAt: '',
-        errorReason: 'Không thể kết nối máy chủ tiếp nhận hồ sơ (mô phỏng trạng thái lỗi gửi).'
+        errorReason: 'Trạng thái lỗi thử nghiệm được bật; không có dữ liệu nào được gửi.'
       };
-    } else if (window.VCB && window.VCB.api && window.VCB.api.cards) {
-      // Use API client for real backend submission
-      try {
-        const formData = new FormData(form);
-        const incomeRaw = String(formData.get('monthlyIncome') || '').trim();
-        const payload = {
-          cardProductId: currentProduct?.id || formData.get('cardId'),
-          fullName: formData.get('fullName'),
-          dateOfBirth: formData.get('dob'),
-          cccd: String(formData.get('idNumber') || '').replace(/\s/g, ''),
-          phone: normalizePhoneForApi(formData.get('phone')),
-          email: formData.get('email'),
-          address: formData.get('address')
-        };
-        if (incomeRaw !== '') {
-          const incomeNum = Number(incomeRaw);
-          if (Number.isFinite(incomeNum)) payload.monthlyIncome = incomeNum;
-        }
-        const employmentInfo = buildEmploymentInfo(formData);
-        if (employmentInfo) payload.employmentInfo = employmentInfo;
-        if (formData.get('deliveryOption') === 'branch' && formData.get('branchSelect')) {
-          payload.branchCode = formData.get('branchSelect');
-        }
-
-        const response = await window.VCB.api.cards.applyForCard(payload);
-        if (response.success) {
-          submissionState = {
-            status: 'backend_submitted',
-            referenceId: response.data.referenceId || response.data.applicationId,
-            receivedAt: new Date().toLocaleString('vi-VN'),
-            errorReason: ''
-          };
-        } else {
-          throw new Error(response.message || 'Đăng ký thẻ thất bại');
-        }
-      } catch (err) {
-        submissionState = {
-          status: 'error',
-          referenceId: '',
-          receivedAt: '',
-          errorReason: err && err.message ? err.message : 'Không thể kết nối máy chủ tiếp nhận hồ sơ.'
-        };
-      }
     } else {
-      // Demo fallback when API not available
+      // Keep this public demo local; never submit personal data.
       await new Promise(resolve => setTimeout(resolve, 600));
       submissionState = {
         status: 'demo_submitted',
-        referenceId: 'DEMO-SIM-' + Date.now().toString().slice(-6),
-        receivedAt: new Date().toLocaleString('vi-VN'),
         errorReason: ''
       };
     }
 
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = 'Gửi đăng ký';
+      submitBtn.innerHTML = 'Hoàn tất thử nghiệm';
     }
 
     goToStep(5, true);
@@ -992,30 +930,15 @@
     const badgeEl = document.getElementById('resultModeBadge');
     const titleEl = document.getElementById('resultSuccessTitle');
     const leadEl = document.getElementById('resultSuccessLead');
-    const appIdLabelEl = document.getElementById('resultAppIdLabel');
-    const appIdEl = document.getElementById('applicationId');
-    const receivedAtEl = document.getElementById('resultReceivedAt');
+    const appIdLabelEl = document.getElementById('resultStatusLabel');
+    const appIdEl = document.getElementById('resultStatus');
+    const resultDataStatusEl = document.getElementById('resultDataStatus');
     const cardNameEl = document.getElementById('resultCardName');
     const errorReasonEl = document.getElementById('resultErrorReason');
     const retryBtn = document.getElementById('retrySubmitBtn');
 
     const cardName = currentProduct?.name || form.querySelector('input[name="cardName"]')?.value || 'Thẻ Vietcombank';
     if (cardNameEl) cardNameEl.textContent = cardName;
-
-    if (submissionState.status === 'backend_submitted') {
-      successEl?.classList.remove('hidden');
-      errorEl?.classList.add('hidden');
-      if (badgeEl) {
-        badgeEl.className = 'result-badge result-badge--verified';
-        badgeEl.textContent = 'Đã tiếp nhận từ hệ thống xử lý';
-      }
-      if (titleEl) titleEl.textContent = 'Hồ sơ đã được tiếp nhận!';
-      if (leadEl) leadEl.innerHTML = `Yêu cầu mở thẻ <strong id="resultCardName">${escapeHtml(cardName)}</strong> đã được ghi nhận.`;
-      if (appIdLabelEl) appIdLabelEl.textContent = 'Mã hồ sơ';
-      if (appIdEl) appIdEl.textContent = submissionState.referenceId;
-      if (receivedAtEl) receivedAtEl.textContent = submissionState.receivedAt;
-      return;
-    }
 
     if (submissionState.status === 'demo_submitted') {
       successEl?.classList.remove('hidden');
@@ -1028,9 +951,9 @@
       if (leadEl) {
         leadEl.innerHTML = `Bạn đã hoàn thành quy trình thử nghiệm giao diện cho thẻ <strong id="resultCardName">${escapeHtml(cardName)}</strong>. Đây là bản mô phỏng chạy cục bộ, <strong>không phải hồ sơ đăng ký ngân hàng thật</strong>.`;
       }
-      if (appIdLabelEl) appIdLabelEl.textContent = 'Mã tham chiếu thử nghiệm (Demo)';
-      if (appIdEl) appIdEl.textContent = submissionState.referenceId;
-      if (receivedAtEl) receivedAtEl.textContent = submissionState.receivedAt;
+      if (appIdLabelEl) appIdLabelEl.textContent = 'Trạng thái';
+      if (appIdEl) appIdEl.textContent = 'Không tạo hồ sơ';
+      if (resultDataStatusEl) resultDataStatusEl.textContent = 'Không gửi dữ liệu';
       return;
     }
 
@@ -1040,7 +963,7 @@
     if (errorReasonEl) {
       errorReasonEl.textContent = submissionState.status === 'error'
         ? submissionState.errorReason
-        : 'Hồ sơ chưa được gửi hoặc chưa có xác nhận tiếp nhận từ máy chủ.';
+        : 'Quy trình thử nghiệm chưa hoàn tất; không có dữ liệu nào được gửi.';
     }
     if (retryBtn) {
       retryBtn.classList.toggle('hidden', submissionState.status !== 'error');
