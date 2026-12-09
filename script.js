@@ -333,6 +333,15 @@
       }
     });
 
+    function getLoginRedirectTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get('next');
+      if (next && next.startsWith('/') && !next.startsWith('//')) {
+        return next;
+      }
+      return '/dashboard.html';
+    }
+
     loginForm.addEventListener('submit', function(e) {
       e.preventDefault();
       if (isSubmitting) return;
@@ -350,14 +359,9 @@
       }
 
       const userVal = userInput.value.trim();
+      const passVal = passInput.value;
       isSubmitting = true;
       setButtonState(true, false);
-
-      if (result) {
-        result.textContent = 'Đang khởi tạo phiên đăng nhập thử nghiệm...';
-        result.className = 'result-message info';
-        result.classList.remove('hidden');
-      }
 
       // Demo Remember-Me: store ONLY non-sensitive demo username (never password/PIN/OTP)
       try {
@@ -372,6 +376,48 @@
         // Ignore storage restrictions
       }
 
+      const api = window.VCB && window.VCB.api;
+
+      if (api && typeof api.auth.login === 'function') {
+        // Real API login flow
+        if (result) {
+          result.textContent = 'Đang xác thực thông tin đăng nhập...';
+          result.className = 'result-message info';
+          result.classList.remove('hidden');
+        }
+
+        api.auth.login(userVal, passVal).then(function(response) {
+          if (response && response.success) {
+            if (result) {
+              result.textContent = 'Đăng nhập thành công! Đang chuyển hướng...';
+              result.className = 'result-message success';
+            }
+            setButtonState(false, false);
+            setTimeout(function() {
+              window.location.href = getLoginRedirectTarget();
+            }, 500);
+          } else {
+            throw new Error((response && response.message) || 'Đăng nhập thất bại');
+          }
+        }).catch(function(error) {
+          if (result) {
+            result.textContent = error.message || 'Lỗi kết nối máy chủ. Vui lòng thử lại.';
+            result.className = 'result-message error';
+            result.classList.remove('hidden');
+          }
+          setButtonState(false, true);
+          isSubmitting = false;
+        });
+        return;
+      }
+
+      // Fallback: Demo Mode (API client unavailable)
+      if (result) {
+        result.textContent = 'Đang khởi tạo phiên đăng nhập thử nghiệm...';
+        result.className = 'result-message info';
+        result.classList.remove('hidden');
+      }
+
       setTimeout(function() {
         sessionStorage.setItem('vcb_logged_in', 'true');
         sessionStorage.setItem('vcb_demo_mode', 'true');
@@ -384,7 +430,7 @@
         setButtonState(false, false);
 
         setTimeout(function() {
-          window.location.href = '/dashboard.html';
+          window.location.href = getLoginRedirectTarget();
         }, 500);
       }, 600);
     });

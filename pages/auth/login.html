@@ -210,70 +210,13 @@
     (function() {
       'use strict';
 
-      const loginForm = document.getElementById('loginForm');
-      const result = document.getElementById('result');
-      const btnLogin = document.getElementById('btnLogin');
-      const userErrorEl = document.getElementById('userError');
-      const passErrorEl = document.getElementById('passError');
+      // Form submission is handled by script.js (single real-API flow).
 
-      if (loginForm) {
-        loginForm.addEventListener('submit', async function(e) {
-          e.preventDefault();
-          
-          const user = document.getElementById('user').value.trim();
-          const pass = document.getElementById('pass').value;
-
-          // Clear previous errors
-          userErrorEl.textContent = '';
-          passErrorEl.textContent = '';
-          result.classList.add('hidden');
-
-          // Validation
-          if (!user) {
-            userErrorEl.textContent = 'Vui lòng nhập tên đăng nhập';
-            return;
-          }
-          if (!pass) {
-            passErrorEl.textContent = 'Vui lòng nhập mật khẩu';
-            return;
-          }
-
-          // Show loading
-          btnLogin.disabled = true;
-          btnLogin.querySelector('.btn-text').classList.add('hidden');
-          btnLogin.querySelector('.btn-loading').classList.remove('hidden');
-
-          try {
-            const response = await window.VCB.api.auth.login(user, pass);
-            
-            if (response.success) {
-              result.textContent = 'Đăng nhập thành công! Đang chuyển hướng...';
-              result.className = 'result-message success';
-              result.classList.remove('hidden');
-              
-              setTimeout(() => {
-                window.location.href = '/dashboard.html';
-              }, 1000);
-            } else {
-              result.textContent = response.message || 'Đăng nhập thất bại';
-              result.className = 'result-message error';
-              result.classList.remove('hidden');
-            }
-          } catch (error) {
-            result.textContent = error.message || 'Lỗi kết nối máy chủ';
-            result.className = 'result-message error';
-            result.classList.remove('hidden');
-          } finally {
-            btnLogin.disabled = false;
-            btnLogin.querySelector('.btn-text').classList.remove('hidden');
-            btnLogin.querySelector('.btn-loading').classList.add('hidden');
-          }
-        });
-      }
-
-      // Check if already logged in
-      if (window.VCB.api.isLoggedIn()) {
-        window.location.href = '/dashboard.html';
+      // Check if already logged in -> redirect (honor safe ?next= paths)
+      if (window.VCB && window.VCB.api && window.VCB.api.isLoggedIn && window.VCB.api.isLoggedIn()) {
+        var next = new URLSearchParams(window.location.search).get('next');
+        var target = (next && next.charAt(0) === '/' && next.charAt(1) !== '/') ? next : '/dashboard.html';
+        window.location.href = target;
       }
     })();
   </script>
