@@ -75,6 +75,11 @@
     text-overflow: ellipsis;
   }
 
+  /* Let the title shrink so header contents fit 320px */
+  .dashboard-header .header-left {
+    min-width: 0;
+  }
+
   /* Notification popover: cap height, keep anchored dropdown */
   .notification-popover {
     max-height: 70vh;
@@ -98,8 +103,43 @@
     gap: var(--m-space-2);
   }
 
+  /* "Về trang chủ" is redundant with bottom nav on small screens */
+  .dashboard-header .header-right .btn {
+    display: none;
+  }
+
   .header-notification {
     padding: var(--m-space-1);
+  }
+
+  /* Tightest screens: drop demo badge to keep header on one row */
+  @media (max-width: 360px) {
+    .dashboard-header .demo-badge {
+      display: none;
+    }
+  }
+
+  /* --- Welcome banner: allow actions to wrap/shrink --- */
+  .welcome-banner {
+    padding: 20px 16px;
+    gap: var(--m-space-3);
+  }
+
+  .welcome-content {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .welcome-actions {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .welcome-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
   }
 
   /* --- Overview cards: single column stack ≤768px --- */
@@ -270,7 +310,7 @@
 /* ===== BOTTOM NAV (shared) ===== */
 @media (max-width: 992px) {
   body.has-bottom-nav {
-    padding-bottom: calc(72px + var(--m-safe-bottom));
+    padding-bottom: calc(80px + var(--m-safe-bottom));
   }
 
   .mobile-bottom-nav {
@@ -281,19 +321,21 @@
     z-index: 1000;
     background: #fff;
     border-top: 1px solid #e5e7eb;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    display: flex;
+    align-items: stretch;
     gap: var(--m-space-1);
     padding: var(--m-space-2) var(--m-space-3) max(var(--m-space-3, 8px), env(safe-area-inset-bottom)) var(--m-space-3);
     box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
   }
 
   .mobile-bottom-nav a {
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: var(--m-space-1) var(--m-space-2);
+    padding: var(--m-space-1) var(--m-space-1);
     color: #6b7280;
     font-size: var(--m-font-xs);
     font-weight: 500;
