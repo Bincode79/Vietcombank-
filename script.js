@@ -461,75 +461,190 @@
 
     const dashState = {
       displayName: window.VCB.api.getCurrentUser()?.full_name || 'Nguyễn Văn An',
+      user: null,
+      accounts: [],
+      checkingAccountId: null,
+      savingsAccountId: null,
+      checkingAccountNumber: '',
       checkingBalance: 0,
       savingsBalance: 0,
       dailyLimitTotal: 500000000,
       dailyLimitUsed: 0,
+      monthlyIncome: 0,
       monthlyExpense: 0,
       creditLimit: 0,
       creditDebt: 0,
+      creditCard: null,
       cardLocked: false,
-      transactions: []
+      transactions: [],
+      userSavings: [],
+      savingsProducts: [],
+      loans: [],
+      loanProducts: [],
+      billers: []
     };
+
+    const API_BASE_URL = window.VCB_API_BASE || 'http://localhost:3000/api';
+
+    // Authenticated request for endpoints whose body does not match the
+    // window.VCB.api client signatures (follows the backend contract).
+    async function dashApiRequest(method, path, body) {
+      const doFetch = async () => {
+        const token = localStorage.getItem('vcb_access_token');
+        const res = await fetch(API_BASE_URL + path, {
+          method: method,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+          },
+          body: body === undefined ? undefined : JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401 && data.error === 'TOKEN_EXPIRED') {
+          const refreshed = await refreshDashToken();
+          if (refreshed) return doFetch();
+          throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+        }
+        if (!res.ok || data.success === false) {
+          throw new Error(data.message || 'Có lỗi xảy ra. Vui lòng thử lại.');
+        }
+        return data;
+      };
+      return doFetch();
+    }
+
+    async function refreshDashToken() {
+      const refreshToken = localStorage.getItem('vcb_refresh_token');
+      if (!refreshToken) return false;
+      try {
+        const res = await fetch(API_BASE_URL + '/auth/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: refreshToken })
+        });
+        const data = await res.json();
+        if (data.success && data.data) {
+          localStorage.setItem('vcb_access_token', data.data.accessToken);
+          localStorage.setItem('vcb_refresh_token', data.data.refreshToken);
+          return true;
+        }
+      } catch (_) {
+        // Ignore refresh errors
+      }
+      return false;
+    }
+
+    function setFormPending(form, pending) {
+      const btn = form.querySelector('button[type="submit"]') || form.querySelector('button.btn-primary') || form.querySelector('button');
+      if (!btn) return;
+      if (pending) {
+        btn.dataset.originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Đang xử lý...';
+      } else {
+        btn.disabled = false;
+        if (btn.dataset.originalText) btn.textContent = btn.dataset.originalText;
+      }
+    }
 
     // Fetch real data from API
     async function loadDashboardData() {
       try {
-        // Get user profile and accounts
         const profileData = await window.VCB.api.auth.getProfile();
-        if (profileData.success) {
-          const user = profileData.data.user;
-          const accounts = profileData.data.accounts || [];
-          
-          // Update display name
-          dashState.displayName = user.full_name || user.username || 'Nguyễn Văn An';
-          
-          // Calculate balances
-          accounts.forEach(acc => {
-            if (acc.account_type === 'checking') {
-              dashState.checkingBalance = acc.balance || 0;
-            } else if (acc.account_type === 'savings') {
-              dashState.savingsBalance = acc.balance || 0;
-            }
-          });
-
-          // Get transactions from first checking account
-          const checkingAccount = accounts.find(acc => acc.account_type === 'checking');
-          if (checkingAccount) {
-            const txData = await window.VCB.api.accounts.getTransactions(checkingAccount.id, { limit: 10 });
-            if (txData.success) {
-              dashState.transactions = txData.data.transactions.map(tx => ({
-                time: new Date(tx.created_at).toLocaleString('vi-VN', {
-                  day: '2-digit', month: '2-digit', year: 'numeric',
-                  hour: '2-digit', minute: '2-digit'
-                }),
-                desc: tx.description || tx.type || 'Giao dịch',
-                cat: tx.type || 'other',
-                catLabel: tx.type_label || 'Giao dịch',
-                amount: tx.amount || 0,
-                status: tx.status === 'completed' ? 'Thành công' : (tx.status || 'Đang xử lý')
-              }));
-            }
-          }
-
-          // Get user cards for credit info
-          try {
-            const cardsData = await window.VCB.api.cards.getUserCards();
-            if (cardsData.success) {
-              const creditCards = cardsData.data.cards.filter(c => c.type === 'credit');
-              if (creditCards.length > 0) {
-                const card = creditCards[0];
-                dashState.creditLimit = card.credit_limit || 0;
-                dashState.creditDebt = card.current_debt || 0;
-                dashState.cardLocked = card.status === 'locked';
-              }
-            }
-          } catch (cardError) {
-            console.error('Failed to load cards:', cardError);
-          }
-
-          renderDashboardState();
+        if (!profileData.success) {
+          throw new Error(profileData.message || 'Không tải được hồ sơ');
         }
+        const user = profileData.data.user;
+        const accounts = profileData.data.accounts || [];
+
+        dashState.user = user;
+        dashState.accounts = accounts;
+        dashState.displayName = user.full_name || user.username || 'Nguyễn Văn An';
+
+        const checkingAccount = accounts.find(acc => acc.account_type === 'checking') || accounts[0];
+        const savingsAccount = accounts.find(acc => acc.account_type === 'savings');
+        dashState.checkingAccountId = checkingAccount ? checkingAccount.id : null;
+        dashState.savingsAccountId = savingsAccount ? savingsAccount.id : null;
+        dashState.checkingAccountNumber = checkingAccount ? checkingAccount.account_number : '';
+        dashState.checkingBalance = checkingAccount ? (checkingAccount.available_balance ?? checkingAccount.balance ?? 0) : 0;
+        dashState.savingsBalance = savingsAccount ? (savingsAccount.balance || 0) : 0;
+
+        renderDashboardState();
+
+        // Monthly income/expense stats
+        try {
+          const statsData = await window.VCB.api.accounts.getAccountStats();
+          if (statsData.success) {
+            const currentMonth = statsData.data.currentMonth || {};
+            dashState.monthlyIncome = currentMonth.income || 0;
+            dashState.monthlyExpense = currentMonth.expense || 0;
+          }
+        } catch (statsError) {
+          console.error('Failed to load account stats:', statsError);
+        }
+
+        // Transactions for the checking account (overview shows latest 5)
+        if (dashState.checkingAccountId) {
+          try {
+            const txData = await window.VCB.api.accounts.getTransactions(dashState.checkingAccountId, { limit: 50 });
+            if (txData.success) {
+              const creditTypes = ['credit', 'transfer_in', 'refund', 'interest'];
+              const categoryLabels = {
+                transfer: 'Chuyển khoản',
+                payment: 'Thanh toán',
+                bill_payment: 'Hóa đơn',
+                topup: 'Nạp thẻ',
+                savings_deposit: 'Tiết kiệm',
+                debit: 'Giao dịch',
+                credit: 'Giao dịch'
+              };
+              dashState.transactions = (txData.data.transactions || []).map(tx => {
+                const txType = tx.type || 'other';
+                const txCategory = tx.category || txType;
+                const isCredit = creditTypes.includes(txType);
+                return {
+                  time: new Date(tx.created_at).toLocaleString('vi-VN', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                  }),
+                  desc: tx.description || 'Giao dịch',
+                  cat: txCategory,
+                  catLabel: categoryLabels[txCategory] || categoryLabels[txType] || 'Giao dịch',
+                  amount: isCredit ? Math.abs(tx.amount || 0) : -Math.abs(tx.amount || 0),
+                  status: tx.status === 'completed' ? 'Thành công' : (tx.status || 'Đang xử lý')
+                };
+              });
+            }
+          } catch (txError) {
+            console.error('Failed to load transactions:', txError);
+          }
+        }
+
+        // Get user cards for credit info
+        try {
+          const cardsData = await window.VCB.api.cards.getUserCards();
+          if (cardsData.success) {
+            const creditCards = (cardsData.data.cards || []).filter(c => c.card_type === 'credit');
+            const card = creditCards[0] || null;
+            dashState.creditCard = card;
+            if (card) {
+              dashState.creditLimit = card.credit_limit || 0;
+              dashState.creditDebt = Math.max(0, (card.credit_limit || 0) - (card.available_limit || 0));
+              dashState.cardLocked = card.status === 'blocked';
+            }
+          }
+        } catch (cardError) {
+          console.error('Failed to load cards:', cardError);
+        }
+
+        renderDashboardState();
+
+        // Secondary sections load independently so one failure does not
+        // break the overview.
+        loadSavingsData();
+        loadLoansData();
+        loadPaymentBillers();
+        loadNotifications();
       } catch (error) {
         console.error('Failed to load dashboard data:', error);
         // Show error to user
@@ -547,15 +662,173 @@
     // Load data on page load
     loadDashboardData();
 
-    function fmtVND(amount) {
-      return new Intl.NumberFormat('vi-VN').format(Math.abs(amount)) + ' ₫';
+    // ---------- Secondary section loaders ----------
+
+    async function loadSavingsData() {
+      try {
+        const productsData = await window.VCB.api.savings.getSavingsProducts();
+        if (productsData.success) {
+          dashState.savingsProducts = productsData.data.products || [];
+        }
+      } catch (error) {
+        console.error('Failed to load savings products:', error);
+      }
+      try {
+        const savingsData = await window.VCB.api.savings.getUserSavings();
+        if (savingsData.success) {
+          dashState.userSavings = savingsData.data.savings || [];
+          if (savingsData.data.summary) {
+            dashState.savingsBalance = savingsData.data.summary.totalPrincipal;
+          }
+          renderSavingsList();
+          renderDashboardState();
+        }
+      } catch (error) {
+        console.error('Failed to load user savings:', error);
+      }
     }
 
-    function nowFormatted() {
-      return new Date().toLocaleString('vi-VN', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
+    function renderSavingsList() {
+      const list = document.getElementById('savingsList');
+      if (!list) return;
+      if (!dashState.userSavings.length) {
+        list.innerHTML = '<li><div><strong>Chưa có sổ tiết kiệm</strong><span>Mở sổ mới để bắt đầu tích lũy</span></div></li>';
+        return;
+      }
+      list.innerHTML = dashState.userSavings.map(s => {
+        const maturity = s.maturity_date ? new Date(s.maturity_date).toLocaleDateString('vi-VN') : 'Không kỳ hạn';
+        const term = s.term_months ? `${s.term_months} tháng` : 'Linh hoạt';
+        const rate = s.interest_rate ? ` — ${s.interest_rate}%/năm` : '';
+        return `
+          <li>
+            <div><strong>${escapeHtml(s.product_name || 'Sổ tiết kiệm')} (${escapeHtml(term)}${escapeHtml(rate)})</strong><span>Số TK: ${escapeHtml(s.account_number || '')} • Đáo hạn: ${escapeHtml(maturity)}</span></div>
+            <strong>${fmtVND(s.principal_amount || s.account_balance || 0)}</strong>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function findSavingsProduct(termMonths) {
+      const products = dashState.savingsProducts || [];
+      return products.find(p => p.code === 'SAVINGS_' + termMonths + 'M')
+        || products.find(p => (p.terms || []).includes(termMonths))
+        || products[0]
+        || null;
+    }
+
+    async function loadLoansData() {
+      try {
+        const loansData = await window.VCB.api.loans.getUserLoans();
+        if (loansData.success) {
+          dashState.loans = loansData.data.loans || [];
+          renderLoansPanel();
+        }
+      } catch (error) {
+        console.error('Failed to load user loans:', error);
+      }
+      try {
+        const productsData = await window.VCB.api.loans.getLoanProducts();
+        if (productsData.success) {
+          dashState.loanProducts = productsData.data.products || [];
+        }
+      } catch (error) {
+        console.error('Failed to load loan products:', error);
+      }
+    }
+
+    function renderLoansPanel() {
+      const panel = document.querySelector('#section-loans .dash-grid-2 > .dash-panel:last-child');
+      if (!panel || !dashState.loans.length) return;
+      panel.innerHTML = `
+        <h3 class="dash-panel__title">Khoản vay của bạn</h3>
+        <ul class="dash-list">
+          ${dashState.loans.map(l => `
+            <li>
+              <div><strong>${escapeHtml(l.product_name || 'Khoản vay')}</strong><span>Dư nợ: ${fmtVND(l.outstanding_balance || 0)} • Trả góp: ${fmtVND(l.monthly_payment || 0)}/tháng</span></div>
+              <strong>${escapeHtml(l.status === 'active' ? 'Đang trả' : 'Đã tất toán')}</strong>
+            </li>
+          `).join('')}
+        </ul>
+      `;
+    }
+
+    const SERVICE_BILLER_CATEGORY = {
+      'bill-evn': 'electricity',
+      'bill-water': 'water',
+      'bill-net': 'internet'
+    };
+
+    const SERVICE_BILLER_FALLBACK = {
+      'bill-evn': { code: 'EVN', name: 'Điện lực (EVN)' },
+      'bill-water': { code: 'HANOI_WATER', name: 'Nước sạch Hà Nội' },
+      'bill-net': { code: 'VNPT', name: 'VNPT' }
+    };
+
+    async function loadPaymentBillers() {
+      try {
+        const data = await window.VCB.api.payments.getBillers();
+        if (data.success) {
+          dashState.billers = data.data.billers || [];
+        }
+      } catch (error) {
+        console.error('Failed to load billers:', error);
+      }
+    }
+
+    function findBillerForService(service, serviceLabel) {
+      const category = SERVICE_BILLER_CATEGORY[service];
+      const found = category ? (dashState.billers || []).find(b => b.category === category) : null;
+      if (found) return { code: found.code, name: found.name };
+      return SERVICE_BILLER_FALLBACK[service] || { code: service, name: serviceLabel };
+    }
+
+    function detectCarrier(phone) {
+      const prefixes = {
+        '032': 'VIETTEL', '033': 'VIETTEL', '034': 'VIETTEL', '035': 'VIETTEL',
+        '036': 'VIETTEL', '037': 'VIETTEL', '038': 'VIETTEL', '039': 'VIETTEL',
+        '058': 'VIETTEL', '059': 'VIETTEL', '096': 'VIETTEL', '097': 'VIETTEL',
+        '098': 'VIETTEL', '099': 'VIETTEL',
+        '070': 'MOBIFONE', '076': 'MOBIFONE', '077': 'MOBIFONE', '078': 'MOBIFONE',
+        '079': 'MOBIFONE', '090': 'MOBIFONE', '093': 'MOBIFONE',
+        '081': 'VINAPHONE', '082': 'VINAPHONE', '083': 'VINAPHONE', '084': 'VINAPHONE',
+        '085': 'VINAPHONE', '088': 'VINAPHONE', '089': 'VINAPHONE'
+      };
+      const digits = String(phone).replace(/\D/g, '');
+      return prefixes[digits.slice(0, 3)] || 'MOBILE';
+    }
+
+    async function loadNotifications() {
+      const api = window.VCB.api.notifications;
+      if (!api) return;
+      try {
+        const countData = await api.getUnreadCount();
+        const unread = countData && countData.data ? (countData.data.unreadCount || 0) : 0;
+        if (notificationBadge) {
+          notificationBadge.textContent = unread;
+          notificationBadge.classList.toggle('hidden', unread <= 0);
+        }
+        if (notificationTitle) {
+          notificationTitle.textContent = `Thông báo (${unread} mới)`;
+        }
+        const listData = await api.getNotifications({ limit: 10 });
+        const items = listData && listData.data ? (listData.data.notifications || []) : [];
+        const listEl = notificationPopover ? notificationPopover.querySelector('.notification-popover__list') : null;
+        if (listEl) {
+          listEl.innerHTML = items.length
+            ? items.map(n => `
+              <li class="notification-item${n.is_read ? '' : ' unread'}" data-notification-id="${escapeHtml(n.id)}">
+                ${escapeHtml(n.title || n.message || '')}<time>${escapeHtml(n.created_at ? new Date(n.created_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '')}</time>
+              </li>
+            `).join('')
+            : '<li class="notification-item">Không có thông báo nào.</li>';
+        }
+      } catch (error) {
+        console.error('Failed to load notifications:', error);
+      }
+    }
+
+    function fmtVND(amount) {
+      return new Intl.NumberFormat('vi-VN').format(Math.abs(amount)) + ' ₫';
     }
 
     function renderDashboardState() {
@@ -583,6 +856,23 @@
 
       const overviewExpense = document.getElementById('overviewExpense');
       if (overviewExpense) overviewExpense.textContent = '-' + fmtVND(dashState.monthlyExpense);
+      const overviewIncome = document.querySelector('#section-overview .stat-value.text-income');
+      if (overviewIncome) overviewIncome.textContent = '+' + fmtVND(dashState.monthlyIncome);
+
+      if (dashState.checkingAccountNumber) {
+        const overviewAccountNumber = document.querySelector('#section-overview .account-card.primary .account-number');
+        if (overviewAccountNumber) overviewAccountNumber.textContent = 'STK: ' + dashState.checkingAccountNumber;
+        const accountsAccountNumber = document.querySelector('#section-accounts .account-card.primary .account-number');
+        if (accountsAccountNumber) accountsAccountNumber.textContent = 'Số TK: ' + dashState.checkingAccountNumber;
+      }
+
+      if (dashState.creditCard) {
+        const cardTitle = `${dashState.creditCard.card_name || 'Thẻ tín dụng'} ${dashState.creditCard.card_number_masked || ''}`.trim();
+        const cardsPanelTitle = document.querySelector('#section-cards .dash-panel__title');
+        if (cardsPanelTitle && cardTitle) cardsPanelTitle.textContent = cardTitle;
+        const loansPanelTitle = document.querySelector('#section-loans .dash-panel__title');
+        if (loansPanelTitle && cardTitle) loansPanelTitle.textContent = cardTitle;
+      }
 
       const limitPct = Math.min(100, Math.round((dashState.dailyLimitUsed / dashState.dailyLimitTotal) * 100));
       const overviewLimitUsed = document.getElementById('overviewLimitUsed');
@@ -747,11 +1037,32 @@
         notificationBell.setAttribute('aria-expanded', String(isHidden));
       });
 
-      notificationPopover.addEventListener('click', function(e) {
+      notificationPopover.addEventListener('click', async function(e) {
         e.stopPropagation();
+        const item = e.target.closest('.notification-item[data-notification-id]');
+        if (item && item.classList.contains('unread')) {
+          item.classList.remove('unread');
+          const api = window.VCB.api.notifications;
+          if (api && typeof api.markRead === 'function') {
+            try {
+              await api.markRead(item.dataset.notificationId);
+            } catch (markError) {
+              console.error('Failed to mark notification read:', markError);
+            }
+          }
+          loadNotifications();
+        }
       });
 
-      markNotificationsRead?.addEventListener('click', function() {
+      markNotificationsRead?.addEventListener('click', async function() {
+        const api = window.VCB.api.notifications;
+        if (api && typeof api.markAllRead === 'function') {
+          try {
+            await api.markAllRead();
+          } catch (markAllError) {
+            console.error('Failed to mark all notifications read:', markAllError);
+          }
+        }
         notificationPopover.querySelectorAll('.notification-item.unread').forEach(item => {
           item.classList.remove('unread');
         });
@@ -802,12 +1113,21 @@
     });
 
     // Transfer Form
-    document.getElementById('transferForm')?.addEventListener('submit', function(e) {
+    const BANK_CODES = {
+      'Vietcombank': 'VCB',
+      'BIDV': 'BIDV',
+      'VietinBank': 'CTG',
+      'Techcombank': 'TCB',
+      'MBBank': 'MBB'
+    };
+
+    document.getElementById('transferForm')?.addEventListener('submit', async function(e) {
       e.preventDefault();
       const account = document.getElementById('transferAccount').value.trim();
       const receiver = document.getElementById('transferReceiver').value.trim();
       const bank = document.getElementById('transferBank').value;
       const amount = parseInt(document.getElementById('transferAmount').value, 10);
+      const note = document.getElementById('transferNote').value.trim();
 
       if (!account || !receiver || isNaN(amount) || amount < 10000) {
         showFeedback('transferFeedback', 'Vui lòng nhập đầy đủ thông tin và số tiền tối thiểu 10.000 ₫.', false);
@@ -817,27 +1137,36 @@
         showFeedback('transferFeedback', 'Số dư tài khoản thanh toán không đủ.', false);
         return;
       }
+      if (!dashState.checkingAccountId) {
+        showFeedback('transferFeedback', 'Không xác định được tài khoản nguồn. Vui lòng tải lại trang.', false);
+        return;
+      }
 
-      dashState.checkingBalance -= amount;
-      dashState.dailyLimitUsed += amount;
-      dashState.monthlyExpense += amount;
-      dashState.transactions.unshift({
-        time: nowFormatted(),
-        desc: `Chuyển tiền đến ${receiver} (${bank})`,
-        cat: 'transfer',
-        catLabel: 'Chuyển khoản',
-        amount: -amount,
-        status: 'Thành công'
-      });
-      renderDashboardState();
-      showFeedback('transferFeedback', `Chuyển thành công ${fmtVND(amount)} tới ${receiver}.`, true);
-      this.reset();
+      setFormPending(this, true);
+      try {
+        const res = await dashApiRequest('POST', '/accounts/transfer', {
+          fromAccountId: dashState.checkingAccountId,
+          toAccountNumber: account,
+          toAccountName: receiver,
+          toBankCode: BANK_CODES[bank] || bank,
+          amount: amount,
+          purpose: note || 'Chuyển tiền VCB Digibank'
+        });
+        showFeedback('transferFeedback', res.message || `Chuyển thành công ${fmtVND(amount)} tới ${receiver}.`, true);
+        this.reset();
+        await loadDashboardData();
+      } catch (err) {
+        showFeedback('transferFeedback', err.message || 'Chuyển tiền thất bại. Vui lòng thử lại.', false);
+      } finally {
+        setFormPending(this, false);
+      }
     });
 
     // Payment Form
-    document.getElementById('paymentForm')?.addEventListener('submit', function(e) {
+    document.getElementById('paymentForm')?.addEventListener('submit', async function(e) {
       e.preventDefault();
       const serviceSelect = document.getElementById('paymentService');
+      const service = serviceSelect.value;
       const serviceLabel = serviceSelect.options[serviceSelect.selectedIndex].text;
       const code = document.getElementById('paymentCustomerCode').value.trim();
       const amount = parseInt(document.getElementById('paymentAmount').value, 10);
@@ -850,44 +1179,107 @@
         showFeedback('paymentFeedback', 'Số dư không đủ để thanh toán.', false);
         return;
       }
+      if (!dashState.checkingAccountId) {
+        showFeedback('paymentFeedback', 'Không xác định được tài khoản nguồn. Vui lòng tải lại trang.', false);
+        return;
+      }
 
-      dashState.checkingBalance -= amount;
-      dashState.monthlyExpense += amount;
-      dashState.transactions.unshift({
-        time: nowFormatted(),
-        desc: `${serviceLabel} - ${code}`,
-        cat: serviceSelect.value === 'topup' ? 'topup' : 'bill',
-        catLabel: serviceSelect.value === 'topup' ? 'Nạp thẻ' : 'Hóa đơn',
-        amount: -amount,
-        status: 'Thành công'
-      });
-      renderDashboardState();
-      showFeedback('paymentFeedback', `Thanh toán thành công ${fmtVND(amount)} (${serviceLabel}).`, true);
-      this.reset();
+      setFormPending(this, true);
+      try {
+        let res;
+        if (service === 'topup') {
+          if (!/^\d{9,11}$/.test(code.replace(/\D/g, ''))) {
+            showFeedback('paymentFeedback', 'Số điện thoại không hợp lệ.', false);
+            return;
+          }
+          res = await window.VCB.api.payments.topupPhone(
+            dashState.checkingAccountId,
+            code,
+            amount,
+            detectCarrier(code)
+          );
+        } else {
+          const biller = findBillerForService(service, serviceLabel);
+          res = await dashApiRequest('POST', '/payments/pay-bill', {
+            accountId: dashState.checkingAccountId,
+            billerCode: biller.code,
+            billerName: biller.name,
+            customerReference: code,
+            amount: amount
+          });
+        }
+        showFeedback('paymentFeedback', res.message || `Thanh toán thành công ${fmtVND(amount)} (${serviceLabel}).`, true);
+        this.reset();
+        await loadDashboardData();
+      } catch (err) {
+        showFeedback('paymentFeedback', err.message || 'Thanh toán thất bại. Vui lòng thử lại.', false);
+      } finally {
+        setFormPending(this, false);
+      }
     });
 
     // Card Lock & Limit
-    document.getElementById('toggleCardLockBtn')?.addEventListener('click', function() {
-      dashState.cardLocked = !dashState.cardLocked;
-      renderDashboardState();
-      showFeedback(
-        'cardManageFeedback',
-        dashState.cardLocked ? 'Thẻ Visa Platinum đã được tạm khóa an toàn.' : 'Thẻ Visa Platinum đã được mở khóa.',
-        true
-      );
+    document.getElementById('toggleCardLockBtn')?.addEventListener('click', async function() {
+      const card = dashState.creditCard;
+      if (!card) {
+        showFeedback('cardManageFeedback', 'Không tìm thấy thẻ tín dụng. Vui lòng tải lại trang.', false);
+        return;
+      }
+      this.disabled = true;
+      try {
+        const res = await dashApiRequest('PUT', `/cards/my/cards/${card.id}/status`, {
+          action: dashState.cardLocked ? 'unblock' : 'block'
+        });
+        dashState.cardLocked = !dashState.cardLocked;
+        card.status = dashState.cardLocked ? 'blocked' : 'active';
+        renderDashboardState();
+        showFeedback(
+          'cardManageFeedback',
+          res.message || (dashState.cardLocked ? 'Thẻ đã được tạm khóa an toàn.' : 'Thẻ đã được mở khóa.'),
+          true
+        );
+      } catch (err) {
+        showFeedback('cardManageFeedback', err.message || 'Thao tác thẻ thất bại. Vui lòng thử lại.', false);
+      } finally {
+        this.disabled = false;
+      }
     });
 
-    document.getElementById('cardLimitForm')?.addEventListener('submit', function(e) {
+    document.getElementById('cardLimitForm')?.addEventListener('submit', async function(e) {
       e.preventDefault();
-      dashState.creditLimit = parseInt(document.getElementById('newCardLimit').value, 10);
-      renderDashboardState();
-      showFeedback('cardManageFeedback', `Đã cập nhật hạn mức thẻ thành ${fmtVND(dashState.creditLimit)}.`, true);
+      const card = dashState.creditCard;
+      if (!card) {
+        showFeedback('cardManageFeedback', 'Không tìm thấy thẻ tín dụng. Vui lòng tải lại trang.', false);
+        return;
+      }
+      const newLimit = parseInt(document.getElementById('newCardLimit').value, 10);
+      if (isNaN(newLimit) || newLimit <= 0) {
+        showFeedback('cardManageFeedback', 'Hạn mức không hợp lệ.', false);
+        return;
+      }
+      const onlinePay = document.getElementById('toggleOnlinePay')?.checked !== false;
+
+      setFormPending(this, true);
+      try {
+        const res = await dashApiRequest('PUT', `/cards/my/cards/${card.id}/limits`, {
+          monthlyLimit: newLimit,
+          onlineLimit: onlinePay ? newLimit : 0
+        });
+        dashState.creditLimit = newLimit;
+        renderDashboardState();
+        showFeedback('cardManageFeedback', res.message || `Đã cập nhật hạn mức thẻ thành ${fmtVND(newLimit)}.`, true);
+      } catch (err) {
+        showFeedback('cardManageFeedback', err.message || 'Cập nhật hạn mức thất bại. Vui lòng thử lại.', false);
+      } finally {
+        setFormPending(this, false);
+      }
     });
 
     // Savings Form
-    document.getElementById('savingsForm')?.addEventListener('submit', function(e) {
+    document.getElementById('savingsForm')?.addEventListener('submit', async function(e) {
       e.preventDefault();
-      const term = document.getElementById('savingsTerm').value;
+      const termRaw = document.getElementById('savingsTerm').value;
+      const termMonths = parseInt(termRaw, 10) || 12;
       const amount = parseInt(document.getElementById('savingsAmount').value, 10);
       if (isNaN(amount) || amount < 1000000) {
         showFeedback('savingsFeedback', 'Số tiền gửi tiết kiệm tối thiểu là 1.000.000 ₫.', false);
@@ -897,70 +1289,106 @@
         showFeedback('savingsFeedback', 'Số dư tài khoản thanh toán không đủ.', false);
         return;
       }
-
-      dashState.checkingBalance -= amount;
-      dashState.savingsBalance += amount;
-      const newAccNo = 'TK-' + Math.floor(1000 + Math.random() * 9000);
-      const list = document.getElementById('savingsList');
-      if (list) {
-        list.insertAdjacentHTML('afterbegin', `
-          <li>
-            <div><strong>Sổ #${newAccNo} (${term})</strong><span>Mở mới hôm nay</span></div>
-            <strong>${fmtVND(amount)}</strong>
-          </li>
-        `);
+      if (!dashState.checkingAccountId) {
+        showFeedback('savingsFeedback', 'Không xác định được tài khoản nguồn. Vui lòng tải lại trang.', false);
+        return;
       }
-      dashState.transactions.unshift({
-        time: nowFormatted(),
-        desc: `Mở sổ tiết kiệm #${newAccNo} (${term})`,
-        cat: 'transfer',
-        catLabel: 'Tiết kiệm',
-        amount: -amount,
-        status: 'Thành công'
-      });
-      renderDashboardState();
-      showFeedback('savingsFeedback', `Mở thành công sổ #${newAccNo} số tiền ${fmtVND(amount)}.`, true);
+
+      const product = findSavingsProduct(termMonths);
+      const rollover = document.getElementById('savingsRollover')?.value || 'auto-all';
+      const fallbackRate = parseFloat((termRaw.split('|')[1] || '').replace('%', '')) || 0;
+
+      setFormPending(this, true);
+      try {
+        const res = await dashApiRequest('POST', '/savings', {
+          accountId: dashState.checkingAccountId,
+          productCode: product ? product.code : 'SAVINGS_' + termMonths + 'M',
+          productName: product ? product.name : 'Tiết kiệm ' + termMonths + ' tháng',
+          principalAmount: amount,
+          interestRate: product ? product.interestRate : fallbackRate,
+          termMonths: termMonths,
+          autoRenewal: rollover !== 'close'
+        });
+        showFeedback('savingsFeedback', res.message || `Mở thành công sổ tiết kiệm số tiền ${fmtVND(amount)}.`, true);
+        this.reset();
+        await loadDashboardData();
+      } catch (err) {
+        showFeedback('savingsFeedback', err.message || 'Mở sổ tiết kiệm thất bại. Vui lòng thử lại.', false);
+      } finally {
+        setFormPending(this, false);
+      }
     });
 
-    // Repay Credit Card Debt
-    document.getElementById('repayCreditForm')?.addEventListener('submit', function(e) {
+    // Repay Credit Card Debt / Loan
+    document.getElementById('repayCreditForm')?.addEventListener('submit', async function(e) {
       e.preventDefault();
       const amount = parseInt(document.getElementById('repayAmount').value, 10);
-      if (isNaN(amount) || amount <= 0) return;
-      if (dashState.creditDebt === 0) {
+      if (isNaN(amount) || amount <= 0) {
+        showFeedback('loanFeedback', 'Vui lòng nhập số tiền thanh toán hợp lệ.', false);
+        return;
+      }
+      if (!dashState.checkingAccountId) {
+        showFeedback('loanFeedback', 'Không xác định được tài khoản nguồn. Vui lòng tải lại trang.', false);
+        return;
+      }
+
+      const creditCard = dashState.creditCard;
+      const activeLoan = (dashState.loans || []).find(l => l.status === 'active');
+      if (!creditCard && !activeLoan) {
+        showFeedback('loanFeedback', 'Bạn không có thẻ tín dụng hoặc khoản vay nào để thanh toán.', true);
+        return;
+      }
+      if (creditCard && (dashState.creditDebt || 0) <= 0 && !activeLoan) {
         showFeedback('loanFeedback', 'Thẻ tín dụng của bạn không có dư nợ cần thanh toán.', true);
         return;
       }
-      const payAmount = Math.min(amount, dashState.creditDebt);
-      if (payAmount > dashState.checkingBalance) {
-        showFeedback('loanFeedback', 'Số dư TK chính không đủ.', false);
-        return;
-      }
 
-      dashState.checkingBalance -= payAmount;
-      dashState.creditDebt -= payAmount;
-      dashState.transactions.unshift({
-        time: nowFormatted(),
-        desc: 'Thanh toán dư nợ thẻ Visa Platinum',
-        cat: 'pos',
-        catLabel: 'Thẻ tín dụng',
-        amount: -payAmount,
-        status: 'Thành công'
-      });
-      renderDashboardState();
-      showFeedback('loanFeedback', `Đã thanh toán ${fmtVND(payAmount)} dư nợ thẻ tín dụng.`, true);
+      setFormPending(this, true);
+      try {
+        let res;
+        if (creditCard) {
+          res = await dashApiRequest('POST', `/cards/my/cards/${creditCard.id}/repay`, {
+            fromAccountId: dashState.checkingAccountId,
+            amount: amount,
+            paymentType: 'custom'
+          });
+        } else {
+          res = await dashApiRequest('POST', `/loans/${activeLoan.id}/repay`, {
+            fromAccountId: dashState.checkingAccountId,
+            amount: amount
+          });
+        }
+        showFeedback('loanFeedback', res.message || `Đã thanh toán ${fmtVND(amount)} dư nợ.`, true);
+        this.reset();
+        await loadDashboardData();
+      } catch (err) {
+        showFeedback('loanFeedback', err.message || 'Thanh toán thất bại. Vui lòng thử lại.', false);
+      } finally {
+        setFormPending(this, false);
+      }
     });
 
     // Settings Form
-    document.getElementById('settingsForm')?.addEventListener('submit', function(e) {
+    document.getElementById('settingsForm')?.addEventListener('submit', async function(e) {
       e.preventDefault();
       const newName = document.getElementById('settingsDisplayName').value.trim();
-      if (newName) {
+      if (!newName) {
+        showFeedback('settingsFeedback', 'Tên hiển thị không được để trống.', false);
+        return;
+      }
+
+      setFormPending(this, true);
+      try {
+        const res = await window.VCB.api.auth.updateProfile({ fullName: newName });
         dashState.displayName = newName;
         sessionStorage.setItem('vcb_display_name', newName);
         renderDashboardState();
+        showFeedback('settingsFeedback', (res && res.message) || 'Đã lưu cài đặt tài khoản thành công.', true);
+      } catch (err) {
+        showFeedback('settingsFeedback', err.message || 'Không lưu được cài đặt. Vui lòng thử lại.', false);
+      } finally {
+        setFormPending(this, false);
       }
-      showFeedback('settingsFeedback', 'Đã lưu cài đặt tài khoản thành công.', true);
     });
     // Logout handler
     document.getElementById('logoutBtn')?.addEventListener('click', async function(e) {
