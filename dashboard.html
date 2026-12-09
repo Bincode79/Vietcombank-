@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VCB Digital - Tổng quan tài khoản</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="shortcut icon" href="assets/images/vcb-logo.png" type="image/png">
+</head>
+<body class="dashboard-page">
+  <div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="sidebar-logo">
+          <img src="assets/images/Logo-VCB-no-60.png" alt="Vietcombank" class="header-logo-img">
+        </a>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Thu gọn menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Điều hướng tài khoản">
+        <ul class="nav-list">
+          <li class="nav-item active">
+            <a href="#overview" class="nav-link" data-section="overview">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              <span>Tổng quan</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#accounts" class="nav-link" data-section="accounts">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span>Tài khoản &amp; Thẻ</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#transfer" class="nav-link" data-section="transfer">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12H3"/><path d="M18 6l-6 6 6 6"/></svg>
+              <span>Chuyển tiền</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#payments" class="nav-link" data-section="payments">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <span>Thanh toán</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#cards" class="nav-link" data-section="cards">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span>Quản lý thẻ</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#savings" class="nav-link" data-section="savings">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/><path d="M1 21h22"/><path d="M9 7h.01"/><path d="M14 7h.01"/></svg>
+              <span>Tiết kiệm &amp; Đầu tư</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#loans" class="nav-link" data-section="loans">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Vay &amp; Thẻ tín dụng</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-divider"></div>
+
+        <ul class="nav-list nav-bottom">
+          <li class="nav-item">
+            <a href="#settings" class="nav-link" data-section="settings">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Cài đặt</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link logout-link" id="logoutBtn">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Đăng xuất</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">NVA</div>
+          <div class="user-detail">
+            <span class="user-name" id="sidebarUserName">Nguyễn Văn An</span>
+            <span class="user-tier">Khách hàng Ưu tiên</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="dashboard-main">
+      <!-- Top header -->
+      <header class="dashboard-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="page-title" id="pageTitle">Tổng quan tài khoản</h1>
+        </div>
+        <div class="header-right">
+          <div class="header-notification-wrap">
+            <button type="button" class="header-notification" id="notificationBell" aria-expanded="false" aria-controls="notificationPopover" aria-label="Thông báo mới">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="notification-badge" id="notificationBadge">3</span>
+            </button>
+            <div class="notification-popover hidden" id="notificationPopover" role="region" aria-label="Danh sách thông báo">
+              <div class="notification-popover__head">
+                <span id="notificationPopoverTitle">Thông báo (3)</span>
+                <button type="button" class="notification-popover__mark" id="markNotificationsRead">Đánh dấu đã đọc</button>
+              </div>
+              <ul class="notification-popover__list">
+                <li class="notification-item unread">Nhận lương tháng 12 +25.000.000 ₫ vào TK 1024 8888 1234.<time>08/12/2026 16:45</time></li>
+                <li class="notification-item unread">Ưu đãi Apple Pay tại Phúc Long: hoàn tiền 10% tối đa 105.000 ₫.<time>08/12/2026 10:00</time></li>
+                <li class="notification-item unread">Sao kê thẻ Visa Platinum kỳ 12/2026 đã sẵn sàng.<time>07/12/2026 09:00</time></li>
+              </ul>
+            </div>
+          </div>
+          <a href="index.html" class="btn btn-sm btn-outline">Về trang chủ</a>
+        </div>
+      </header>
+
+      <!-- 1. OVERVIEW -->
+      <section class="dashboard-section active" id="section-overview">
+        <div class="welcome-banner">
+          <div class="welcome-content">
+            <h2>Chào mừng quay lại, <span class="user-greeting-name" id="greetingUserName">Nguyễn Văn An</span>!</h2>
+            <p>Hôm nay là <span id="currentDate"></span>. Số dư khả dụng: <strong class="total-balance" id="overviewCheckingBalance">0 ₫</strong></p>
+          </div>
+          <div class="welcome-actions">
+            <button class="btn btn-primary" id="quickTransfer">Chuyển tiền nhanh</button>
+            <button class="btn btn-secondary" id="quickTopup">Nạp thẻ / Hóa đơn</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-icon stat-income">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="19 12 12 5 5 12"/></svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Thu nhập tháng này</span>
+              <span class="stat-value text-income">+25.000.000 ₫</span>
+              <span class="stat-trend positive">↑ 15% so với tháng trước</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon stat-expense">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="5 12 12 19 19 12"/></svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Chi tiêu tháng này</span>
+              <span class="stat-value text-expense" id="overviewExpense">-7.450.000 ₫</span>
+              <span class="stat-trend negative">↓ 8% so với tháng trước</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon stat-savings">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/><path d="M1 21h22"/></svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Tiết kiệm tích lũy</span>
+              <span class="stat-value" id="overviewSavingsBalance">450.000.000 ₫</span>
+              <span class="stat-trend positive">Lãi suất 5.5%/năm</span>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon stat-limit">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label">Hạn mức chuyển ngày</span>
+              <span class="stat-value">500.000.000 ₫</span>
+              <span class="stat-trend" id="overviewLimitUsed">Đã dùng 45.000.000 ₫</span>
+              <div class="limit-progress">
+                <div class="progress-bar" id="overviewLimitBar" style="width: 9%"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-header">
+          <h2>Tài khoản của bạn</h2>
+          <a href="#accounts" class="view-all" data-nav-jump="accounts">Xem tất cả</a>
+        </div>
+        <div class="accounts-grid">
+          <article class="account-card primary">
+            <div class="account-header">
+              <span class="account-type">Tài khoản thanh toán</span>
+              <span class="account-badge">Chính</span>
+            </div>
+            <div class="account-balance" data-bind="checkingBalance">1.245.678.900 ₫</div>
+            <div class="account-detail">
+              <span class="account-number">STK: 1024 8888 1234</span>
+              <span class="account-interest">Lãi suất 0.5%/năm</span>
+            </div>
+            <div class="account-actions">
+              <button class="btn btn-sm btn-outline" data-action="transfer">Chuyển tiền</button>
+              <button class="btn btn-sm btn-outline" data-action="history">Lịch sử</button>
+            </div>
+          </article>
+
+          <article class="account-card savings">
+            <div class="account-header">
+              <span class="account-type">Tiết kiệm online</span>
+              <span class="account-badge">Đang duy trì</span>
+            </div>
+            <div class="account-balance" data-bind="savingsBalance">450.000.000 ₫</div>
+            <div class="account-detail">
+              <span class="account-number">Kỳ hạn 12 tháng</span>
+              <span class="account-interest">Đáo hạn: 15/03/2027</span>
+            </div>
+            <div class="account-actions">
+              <button class="btn btn-sm btn-outline" data-action="savings">Mở thêm sổ</button>
+              <button class="btn btn-sm btn-outline" data-action="savings">Chi tiết</button>
+            </div>
+          </article>
+
+          <article class="account-card credit">
+            <div class="account-header">
+              <span class="account-type">Thẻ tín dụng Visa Platinum</span>
+              <span class="account-badge" id="overviewCardStatusBadge">Active</span>
+            </div>
+            <div class="account-balance text-expense" data-bind="creditDebt">-12.500.000 ₫</div>
+            <div class="account-detail">
+              <span class="account-number" data-bind="creditLimitText">Hạn mức: 200.000.000 ₫</span>
+              <span class="account-interest" data-bind="creditAvailableText">Còn lại: 187.500.000 ₫</span>
+            </div>
+            <div class="account-actions">
+              <button class="btn btn-sm btn-outline" data-action="loans">Trả nợ</button>
+              <button class="btn btn-sm btn-primary" data-action="cards">Quản lý thẻ</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-header">
+          <h2>Thao tác nhanh</h2>
+        </div>
+        <div class="quick-actions-grid">
+          <button class="quick-action" data-action="transfer">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12H3"/><path d="M18 6l-6 6 6 6"/></svg>
+            <span>Chuyển tiền</span>
+          </button>
+          <button class="quick-action" data-action="topup">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            <span>Nạp thẻ</span>
+          </button>
+          <button class="quick-action" data-action="bill">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Thanh toán hóa đơn</span>
+          </button>
+          <button class="quick-action" data-action="qr">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Chuyển QR / SĐT</span>
+          </button>
+          <button class="quick-action" data-action="open-card">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Mở thẻ mới</span>
+          </button>
+          <button class="quick-action" data-action="savings">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/><path d="M1 21h22"/></svg>
+            <span>Mở sổ tiết kiệm</span>
+          </button>
+        </div>
+
+        <div class="section-header" id="recentTransactionsHeader">
+          <h2>Giao dịch gần đây</h2>
+          <a href="#accounts" class="view-all" data-nav-jump="accounts">Xem tất cả</a>
+        </div>
+        <div class="table-wrapper">
+          <table class="transactions-table">
+            <thead>
+              <tr>
+                <th>Ngày giờ</th>
+                <th>Mô tả</th>
+                <th>Danh mục</th>
+                <th class="text-right">Số tiền</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. ACCOUNTS -->
+      <section class="dashboard-section" id="section-accounts">
+        <div class="section-header">
+          <h2>Tài khoản &amp; Thẻ của bạn</h2>
+        </div>
+        <div class="accounts-grid">
+          <article class="account-card primary">
+            <div class="account-header">
+              <span class="account-type">TK Thanh toán VND (Chính)</span>
+              <span class="account-badge">Đang hoạt động</span>
+            </div>
+            <div class="account-balance" data-bind="checkingBalance">1.245.678.900 ₫</div>
+            <div class="account-detail">
+              <span class="account-number">Số TK: 1024 8888 1234 — CN Hoàn Kiếm</span>
+              <span class="account-interest">Miễn phí chuyển khoản VCB &amp; NAPAS 24/7</span>
+            </div>
+          </article>
+          <article class="account-card savings">
+            <div class="account-header">
+              <span class="account-type">Tổng tiền gửi tiết kiệm</span>
+              <span class="account-badge">Sinh lời</span>
+            </div>
+            <div class="account-balance" data-bind="savingsBalance">450.000.000 ₫</div>
+            <div class="account-detail">
+              <span class="account-number">Lãi suất bình quân: 5.5%/năm</span>
+              <span class="account-interest">Tự động tái tục gốc &amp; lãi</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-header">
+          <h2>Lịch sử giao dịch chi tiết</h2>
+        </div>
+        <div class="table-wrapper">
+          <table class="transactions-table">
+            <thead>
+              <tr>
+                <th>Ngày giờ</th>
+                <th>Mô tả</th>
+                <th>Danh mục</th>
+                <th class="text-right">Số tiền</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsFullBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. TRANSFER -->
+      <section class="dashboard-section" id="section-transfer">
+        <div class="section-header">
+          <h2>Chuyển tiền nhanh 24/7</h2>
+        </div>
+        <div class="dash-grid-2">
+          <form class="dash-panel" id="transferForm">
+            <h3 class="dash-panel__title">Thông tin giao dịch</h3>
+            <div class="form-group">
+              <label for="transferMethod" class="form-label">Hình thức chuyển</label>
+              <select id="transferMethod" class="form-select">
+                <option value="vcb">Trong hệ thống Vietcombank (Miễn phí)</option>
+                <option value="napas">Chuyển nhanh NAPAS 24/7 (Miễn phí)</option>
+                <option value="phone">Chuyển qua SĐT / QR Code</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="transferBank" class="form-label">Ngân hàng thụ hưởng</label>
+              <select id="transferBank" class="form-select">
+                <option value="Vietcombank">Vietcombank (VCB)</option>
+                <option value="BIDV">BIDV</option>
+                <option value="VietinBank">VietinBank</option>
+                <option value="Techcombank">Techcombank</option>
+                <option value="MBBank">MB Bank</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="transferAccount" class="form-label">Số tài khoản / SĐT nhận</label>
+                <input type="text" id="transferAccount" class="form-input" placeholder="VD: 1018889999" required>
+              </div>
+              <div class="form-group">
+                <label for="transferReceiver" class="form-label">Tên người nhận</label>
+                <input type="text" id="transferReceiver" class="form-input" placeholder="VD: NGUYEN THI BINH" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="transferAmount" class="form-label">Số tiền (VNĐ)</label>
+              <input type="number" id="transferAmount" class="form-input" min="10000" step="10000" placeholder="500000" required>
+            </div>
+            <div class="form-group">
+              <label for="transferNote" class="form-label">Nội dung chuyển tiền</label>
+              <input type="text" id="transferNote" class="form-input" value="Chuyen tien VCB Digibank">
+            </div>
+            <button type="submit" class="btn btn-primary">Xác nhận chuyển tiền</button>
+            <div id="transferFeedback" class="result-message hidden" aria-live="polite"></div>
+          </form>
+
+          <div class="dash-panel">
+            <h3 class="dash-panel__title">Tài khoản nguồn &amp; Danh bạ gợi ý</h3>
+            <p class="dash-muted">TK Nguồn: <strong>1024 8888 1234</strong></p>
+            <p class="dash-muted">Số dư khả dụng: <strong data-bind="checkingBalance">1.245.678.900 ₫</strong></p>
+            <div class="dash-quick-list">
+              <button type="button" class="dash-chip" data-fill-recipient="1018889999|NGUYEN THI BINH|Vietcombank">Nguyễn Thị Bình (VCB)</button>
+              <button type="button" class="dash-chip" data-fill-recipient="19034567890123|TRAN HOANG MINH|Techcombank">Trần Hoàng Minh (TCB)</button>
+              <button type="button" class="dash-chip" data-fill-recipient="0987654321|LE VAN CUONG|MBBank">Lê Văn Cường (MB)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PAYMENTS -->
+      <section class="dashboard-section" id="section-payments">
+        <div class="section-header">
+          <h2>Thanh toán hóa đơn &amp; Nạp tiền</h2>
+        </div>
+        <div class="dash-grid-2">
+          <form class="dash-panel" id="paymentForm">
+            <h3 class="dash-panel__title">Thanh toán dịch vụ</h3>
+            <div class="form-group">
+              <label for="paymentService" class="form-label">Loại dịch vụ</label>
+              <select id="paymentService" class="form-select">
+                <option value="bill-evn">Tiền điện (EVN)</option>
+                <option value="bill-water">Tiền nước sinh hoạt</option>
+                <option value="bill-net">Internet / Truyền hình</option>
+                <option value="topup">Nạp tiền điện thoại</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="paymentCustomerCode" class="form-label">Mã khách hàng / Số điện thoại</label>
+              <input type="text" id="paymentCustomerCode" class="form-input" placeholder="VD: PD0100123456 hoặc 0901234567" required>
+            </div>
+            <div class="form-group">
+              <label for="paymentAmount" class="form-label">Số tiền thanh toán (VNĐ)</label>
+              <input type="number" id="paymentAmount" class="form-input" min="10000" step="10000" value="200000" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Thanh toán ngay</button>
+            <div id="paymentFeedback" class="result-message hidden" aria-live="polite"></div>
+          </form>
+
+          <div class="dash-panel">
+            <h3 class="dash-panel__title">Hóa đơn đến hạn</h3>
+            <ul class="dash-list">
+              <li>
+                <div><strong>Điện EVN Hà Nội</strong><span>Mã KH: PD0100889911</span></div>
+                <button type="button" class="btn btn-sm btn-outline" data-fill-bill="bill-evn|PD0100889911|980000">980.000 ₫</button>
+              </li>
+              <li>
+                <div><strong>FPT Telecom Internet</strong><span>Mã KH: HNI778899</span></div>
+                <button type="button" class="btn btn-sm btn-outline" data-fill-bill="bill-net|HNI778899|260000">260.000 ₫</button>
+              </li>
+              <li>
+                <div><strong>Nạp trả trước Viettel</strong><span>SĐT: 0987654321</span></div>
+                <button type="button" class="btn btn-sm btn-outline" data-fill-bill="topup|0987654321|100000">100.000 ₫</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CARDS MANAGEMENT -->
+      <section class="dashboard-section" id="section-cards">
+        <div class="section-header">
+          <h2>Quản lý thẻ</h2>
+          <a href="/pages/cards/dang-ky-the/visa-classic.html" class="btn btn-sm btn-primary">Đăng ký mở thẻ mới</a>
+        </div>
+        <div class="dash-grid-2">
+          <div class="dash-panel">
+            <h3 class="dash-panel__title">Vietcombank Visa Platinum •••• 9012</h3>
+            <p class="dash-muted">Trạng thái: <strong id="cardLockStatusText">Đang hoạt động</strong></p>
+            <p class="dash-muted">Hạn mức hiện tại: <strong data-bind="creditLimitText">200.000.000 ₫</strong></p>
+            <p class="dash-muted">Dư nợ hiện tại: <strong class="text-expense" data-bind="creditDebt">-12.500.000 ₫</strong></p>
+            <div class="dash-actions-row">
+              <button type="button" class="btn btn-secondary" id="toggleCardLockBtn">Khóa thẻ tạm thời</button>
+              <a href="/pages/cards/dang-ky-the/visa-infinite.html" class="btn btn-outline">Nâng cấp Visa Infinite</a>
+            </div>
+            <div id="cardManageFeedback" class="result-message hidden" aria-live="polite"></div>
+          </div>
+
+          <form class="dash-panel" id="cardLimitForm">
+            <h3 class="dash-panel__title">Điều chỉnh hạn mức tín dụng</h3>
+            <div class="form-group">
+              <label for="newCardLimit" class="form-label">Hạn mức đề xuất (VNĐ)</label>
+              <select id="newCardLimit" class="form-select">
+                <option value="200000000">200.000.000 ₫ (Hiện tại)</option>
+                <option value="300000000">300.000.000 ₫</option>
+                <option value="500000000">500.000.000 ₫</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="toggleOnlinePay" checked>
+                <span>Cho phép thanh toán trực tuyến &amp; Apple Pay</span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu thiết lập thẻ</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 6. SAVINGS -->
+      <section class="dashboard-section" id="section-savings">
+        <div class="section-header">
+          <h2>Tiết kiệm &amp; Đầu tư</h2>
+        </div>
+        <div class="dash-grid-2">
+          <form class="dash-panel" id="savingsForm">
+            <h3 class="dash-panel__title">Mở sổ tiết kiệm trực tuyến</h3>
+            <div class="form-group">
+              <label for="savingsTerm" class="form-label">Kỳ hạn gửi</label>
+              <select id="savingsTerm" class="form-select">
+                <option value="3 tháng|4.1%">3 tháng — 4.1%/năm</option>
+                <option value="6 tháng|4.9%">6 tháng — 4.9%/năm</option>
+                <option value="12 tháng|5.5%" selected>12 tháng — 5.5%/năm</option>
+                <option value="24 tháng|5.7%">24 tháng — 5.7%/năm</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="savingsAmount" class="form-label">Số tiền gửi (VNĐ)</label>
+              <input type="number" id="savingsAmount" class="form-input" min="1000000" step="1000000" value="50000000" required>
+            </div>
+            <div class="form-group">
+              <label for="savingsRollover" class="form-label">Phương thức đáo hạn</label>
+              <select id="savingsRollover" class="form-select">
+                <option value="auto-all">Tái tục gốc và lãi</option>
+                <option value="auto-principal">Tái tục gốc, lãi về TK thanh toán</option>
+                <option value="close">Tất toán khi đến hạn</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Mở sổ tiết kiệm</button>
+            <div id="savingsFeedback" class="result-message hidden" aria-live="polite"></div>
+          </form>
+
+          <div class="dash-panel">
+            <h3 class="dash-panel__title">Danh sách sổ tiết kiệm</h3>
+            <ul class="dash-list" id="savingsList">
+              <li>
+                <div><strong>Sổ #TK-8821 (12 tháng — 5.5%)</strong><span>Đáo hạn: 15/03/2027</span></div>
+                <strong>450.000.000 ₫</strong>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. LOANS -->
+      <section class="dashboard-section" id="section-loans">
+        <div class="section-header">
+          <h2>Vay &amp; Dư nợ thẻ tín dụng</h2>
+        </div>
+        <div class="dash-grid-2">
+          <div class="dash-panel">
+            <h3 class="dash-panel__title">Dư nợ thẻ Visa Platinum</h3>
+            <p class="dash-muted">Dư nợ sao kê hiện tại: <strong class="text-expense" data-bind="creditDebt">-12.500.000 ₫</strong></p>
+            <p class="dash-muted">Thanh toán tối thiểu: <strong>625.000 ₫</strong> (Hạn: 20/12/2026)</p>
+            <form id="repayCreditForm">
+              <div class="form-group">
+                <label for="repayAmount" class="form-label">Số tiền thanh toán dư nợ (VNĐ)</label>
+                <input type="number" id="repayAmount" class="form-input" min="100000" step="100000" value="2500000" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Thanh toán từ TK Chính</button>
+            </form>
+            <div id="loanFeedback" class="result-message hidden" aria-live="polite"></div>
+          </div>
+
+          <div class="dash-panel">
+            <h3 class="dash-panel__title">Hạn mức vay tín chấp ưu đãi</h3>
+            <p class="dash-muted">Bạn được phê duyệt trước hạn mức vay tiêu dùng: <strong>300.000.000 ₫</strong> (Lãi suất từ 8.5%/năm).</p>
+            <a href="tel:1900545413" class="btn btn-secondary">Liên hệ tư vấn 1900 54 54 13</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. SETTINGS -->
+      <section class="dashboard-section" id="section-settings">
+        <div class="section-header">
+          <h2>Cài đặt tài khoản &amp; Bảo mật</h2>
+        </div>
+        <form class="dash-panel dash-panel--narrow" id="settingsForm">
+          <h3 class="dash-panel__title">Tùy chọn bảo mật &amp; Thông báo</h3>
+          <div class="form-group">
+            <label for="settingsDisplayName" class="form-label">Tên hiển thị</label>
+            <input type="text" id="settingsDisplayName" class="form-input" value="Nguyễn Văn An">
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="settingBiometric" checked>
+              <span>Kích hoạt xác thực sinh trắc học (Smart OTP / FaceID)</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="settingNotifyTxn" checked>
+              <span>Nhận thông báo biến động số dư qua OTT App</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+          <div id="settingsFeedback" class="result-message hidden" aria-live="polite"></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Overlay for mobile sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <script src="script.js"></script>
+  <script src="assets/js/api-client.js"></script>
+</body>
+</html>

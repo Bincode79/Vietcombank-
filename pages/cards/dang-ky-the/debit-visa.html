@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="vi-VN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Đăng ký Debit Visa (Thẻ ghi nợ quốc tế) tại Vietcombank - Thẻ ghi nợ Visa thanh toán không tiếp xúc, liên kết VCB Digibank. Bản mô phỏng giao diện cục bộ.">
+  <title>Đăng ký Debit Visa | Vietcombank</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="shortcut icon" href="/assets/images/vcb-logo.png" type="image/png">
+</head>
+<body class="card-registration-page">
+
+  <!-- Header -->
+  <header id="header" class="site-header">
+    <div class="top-bar">
+      <div class="container">
+        <div class="top-bar__left">
+          <a href="tel:1900545413" class="hotline" aria-label="Hotline Vietcombank 1900 54 54 13">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span>1900 54 54 13</span>
+          </a>
+        </div>
+        <div class="top-bar__right">
+          <a href="/pages/auth/login.html" class="btn btn--ghost btn--sm">Đăng nhập</a>
+          <a href="/" class="btn btn--primary btn--sm">Trang chủ</a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <div class="container">
+        <div class="main-nav__wrapper">
+          <a href="/" class="main-nav__logo" aria-label="Vietcombank - Trang chủ">
+            <img src="/assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="120" height="40">
+          </a>
+          <ul class="main-nav__menu" role="menubar">
+            <li role="none"><a href="/#cardsSection" role="menuitem" class="main-nav__link">Thẻ</a></li>
+            <li role="none"><a href="/#newsSection" role="menuitem" class="main-nav__link">Tin tức &amp; Ưu đãi</a></li>
+            <li role="none"><a href="/pages/cards/dang-ky-the/visa-classic.html" role="menuitem" class="main-nav__link">Đăng ký thẻ</a></li>
+            <li role="none"><a href="/pages/auth/login.html" role="menuitem" class="main-nav__link">Ngân hàng số</a></li>
+            <li role="none"><a href="/pages/card-ops/" role="menuitem" class="main-nav__link">Card Ops</a></li>
+            <li role="none"><a href="#footer" role="menuitem" class="main-nav__link">Hỗ trợ</a></li>
+          </ul>
+          <button type="button" class="main-nav__toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Mở menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Menu di động" hidden>
+      <div class="mobile-menu__header">
+        <span>Menu</span>
+        <button type="button" class="mobile-menu__close" id="mobileMenuClose" aria-label="Đóng menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <ul class="mobile-menu__list">
+        <li><a href="/" class="mobile-menu__link">Trang chủ</a></li>
+        <li><a href="/#cardsSection" class="mobile-menu__link">Xem thẻ khác</a></li>
+        <li><a href="/#newsSection" class="mobile-menu__link">Tin tức &amp; Ưu đãi</a></li>
+        <li><a href="/pages/card-ops/" class="mobile-menu__link">Card Ops</a></li>
+        <li><a href="tel:1900545413" class="mobile-menu__link">Hotline 1900 54 54 13</a></li>
+        <li class="mobile-menu__divider"></li>
+        <li><a href="/pages/auth/login.html" class="mobile-menu__link mobile-menu__link--cta">Đăng nhập</a></li>
+        <li><a href="/pages/cards/dang-ky-the/visa-infinite.html" class="mobile-menu__link mobile-menu__link--primary">Đăng ký thẻ khác</a></li>
+      </ul>
+    </div>
+    <div class="mobile-menu__overlay" id="mobileMenuOverlay" hidden></div>
+  </header>
+
+  <main id="mainContent">
+    <!-- Breadcrumb -->
+    <nav class="reg-breadcrumb" aria-label="Đường dẫn">
+      <div class="container">
+        <ol class="breadcrumb__list">
+          <li><a href="/">Trang chủ</a></li>
+          <li><a href="/#cardsSection">Thẻ Vietcombank</a></li>
+          <li aria-current="page" id="breadcrumbProductName">Debit Visa</li>
+        </ol>
+      </div>
+    </nav>
+
+    <!-- Progress Indicator (5 Steps) -->
+    <section class="registration-progress" aria-label="Tiến trình đăng ký 5 bước">
+      <div class="container">
+        <div class="progress-mobile-summary">
+          <span class="progress-mobile-summary__count" id="progressMobileCount">Bước 1 / 5</span>
+          <span class="progress-mobile-summary__title" id="progressMobileTitle">Chọn thẻ</span>
+        </div>
+        <ol class="progress-steps">
+          <li class="progress-step active" data-step="1">
+            <span class="progress-step__number">1</span>
+            <span class="progress-step__label">Chọn thẻ</span>
+          </li>
+          <li class="progress-step" data-step="2">
+            <span class="progress-step__number">2</span>
+            <span class="progress-step__label">Thông tin cá nhân</span>
+          </li>
+          <li class="progress-step" data-step="3">
+            <span class="progress-step__number">3</span>
+            <span class="progress-step__label">Thông tin liên hệ</span>
+          </li>
+          <li class="progress-step" data-step="4">
+            <span class="progress-step__number">4</span>
+            <span class="progress-step__label">Xác nhận</span>
+          </li>
+          <li class="progress-step" data-step="5">
+            <span class="progress-step__number">5</span>
+            <span class="progress-step__label">Kết quả</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Selected Card Summary -->
+    <section class="card-summary" aria-labelledby="cardSummaryTitle">
+      <div class="container">
+        <div class="card-summary__card">
+          <div class="card-summary__visual">
+            <img id="cardSummaryImg" src="/assets/images/cards/debit-visa.svg" alt="Debit Visa" width="300" height="190">
+          </div>
+          <div class="card-summary__info">
+            <div class="card-summary__top">
+              <div>
+                <div class="card-summary__badges">
+                  <span class="card-summary__type" id="cardSummaryType">Thẻ ghi nợ quốc tế</span>
+                  <span class="badge badge--free" id="cardSummaryTier">Ghi nợ quốc tế</span>
+                  
+                </div>
+                <h1 id="cardSummaryTitle" class="card-summary__name">Debit Visa</h1>
+              </div>
+              <button type="button" class="btn btn--secondary btn--sm" id="toggleCardSwitcher" aria-expanded="false" aria-controls="cardSwitcherPanel">
+                Thay đổi sản phẩm
+              </button>
+            </div>
+            <p class="card-summary__desc" id="cardSummaryDesc">Thẻ ghi nợ Visa thanh toán không tiếp xúc, liên kết VCB Digibank.</p>
+            <ul class="card-summary__benefits" id="cardSummaryBenefits">
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Thanh toán không tiếp xúc Contactless và Apple Pay/ví điện tử</span></li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Quản lý giao dịch và cài đặt hạn mức ngày qua ứng dụng</span></li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Không yêu cầu chứng minh thu nhập</span></li>
+            </ul>
+            <div class="card-summary__meta">
+              <span class="card-summary__fee" id="cardSummaryFee">Phí năm (tham khảo): <strong>Miễn phí (tham khảo)</strong></span>
+              <span class="card-summary__promo" id="cardSummaryPromo">Ưu đãi giao dịch online (Demo)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registration Form -->
+    <section class="registration-form-section" aria-labelledby="formMainHeading">
+      <div class="container">
+        <form id="registrationForm" class="registration-form" novalidate>
+          <h2 id="formMainHeading" class="visually-hidden">Biểu mẫu đăng ký thẻ 5 bước</h2>
+          <input type="hidden" name="cardId" value="vcb-debit-visa">
+          <input type="hidden" name="cardName" value="Debit Visa">
+
+          <div class="reg-demo-notice" role="note">
+            <strong>Lưu ý bảo mật &amp; chế độ Demo:</strong> Đây là website mô phỏng quy trình đăng ký chạy cục bộ, <strong>không phải kênh đăng ký chính thức của Vietcombank</strong>. Không nhập mật khẩu ngân hàng, mã PIN, CVV hoặc OTP thật. Dữ liệu chỉ dùng tạm trong phiên hiển thị hiện tại và không lưu vào <code>localStorage</code>.
+          </div>
+
+          <!-- Switch Product Panel -->
+          <div id="cardSwitcherPanel" class="card-switcher hidden" role="region" aria-label="Chọn sản phẩm thẻ khác">
+            <div class="card-switcher__head">
+              <h3>Chọn sản phẩm thẻ muốn đăng ký</h3>
+              <button type="button" class="btn btn--ghost btn--sm" id="closeCardSwitcher">Đóng</button>
+            </div>
+            <div class="card-switcher__grid" id="cardSwitcherGrid"></div>
+          </div>
+
+          <!-- STEP 1: Product Selection -->
+          <fieldset class="form-step active" data-step="1" aria-labelledby="step1Title">
+            <legend id="step1Title" class="visually-hidden">Bước 1: Chọn sản phẩm thẻ</legend>
+            <div class="form-step__header">
+              <span class="form-step__eyebrow">Bước 1 / 5 • Sản phẩm</span>
+              <h2>Xác nhận sản phẩm: <span id="step1CardName">Debit Visa</span></h2>
+              <p>Kiểm tra quyền lợi, biểu phí tham khảo và điều kiện áp dụng trước khi điền thông tin hồ sơ.</p>
+            </div>
+
+            <div class="step1-product-blocks">
+              <div class="step1-block">
+                <h3 class="step1-block__title">Quyền lợi nổi bật</h3>
+                <ul class="step1-block__list" id="step1BenefitsList">
+                  <li>Thanh toán không tiếp xúc Contactless và Apple Pay/ví điện tử</li>
+                  <li>Quản lý giao dịch và cài đặt hạn mức ngày qua ứng dụng</li>
+                  <li>Không yêu cầu chứng minh thu nhập</li>
+                </ul>
+              </div>
+
+              <div class="step1-block">
+                <h3 class="step1-block__title">Biểu phí &amp; Ưu đãi (Demo)</h3>
+                <div class="step1-fee-list" id="step1FeeList">
+                  <div class="step1-fee-row"><span>Phí thường niên (tham khảo)</span><strong>Miễn phí theo chính sách demo</strong></div>
+                  <div class="step1-fee-row"><span>Chứng minh thu nhập</span><strong>Không bắt buộc</strong></div>
+                  <div class="step1-fee-row"><span>Nguồn chi tiêu</span><strong>Sử dụng số dư khả dụng trong tài khoản</strong></div>
+                </div>
+              </div>
+
+              <div class="step1-block">
+                <h3 class="step1-block__title">Điều kiện áp dụng</h3>
+                <ul class="step1-block__list" id="step1ConditionsList">
+                  <li>Khách hàng từ 18 tuổi trở lên</li>
+                  <li>Không yêu cầu chứng minh thu nhập</li>
+                  <li>Có CCCD 12 số còn hiệu lực</li>
+                </ul>
+              </div>
+            </div>
+
+            <p class="step1-disclaimer">
+              <strong>Thông tin tham khảo (Demo):</strong> Các mức phí, hạn mức và ưu đãi trên chỉ phục vụ minh họa giao diện. Biểu phí và điều kiện chính thức được công bố tại hệ thống chính thức của Vietcombank theo từng thời kỳ.
+            </p>
+
+            <div class="form-step__actions">
+              <a href="/#cardsSection" class="btn btn--ghost">Xem thẻ khác</a>
+              <button type="button" class="btn btn--primary" data-next-step="2">Tiếp theo: Thông tin cá nhân</button>
+            </div>
+          </fieldset>
+
+          <!-- STEP 2: Personal Information (3 Groups) -->
+          <fieldset class="form-step" data-step="2" aria-labelledby="step2Title">
+            <legend id="step2Title" class="visually-hidden">Bước 2: Thông tin cá nhân</legend>
+            <div class="form-step__header">
+              <span class="form-step__eyebrow">Bước 2 / 5 • Hồ sơ cá nhân</span>
+              <h2>Thông tin cá nhân &amp; nghề nghiệp</h2>
+              <p>Các trường có dấu <span class="required">*</span> là bắt buộc theo điều kiện sản phẩm đang chọn.</p>
+            </div>
+
+            <!-- Group 2.1: Basic Info -->
+            <div class="form-section-group">
+              <div class="form-section-group__head">
+                <h3 class="form-section-group__title">1. Thông tin cơ bản</h3>
+                <p class="form-section-group__desc">Họ tên và ngày sinh khớp với giấy tờ tùy thân.</p>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fullName" class="form-label">Họ và tên <span class="required" aria-hidden="true">*</span></label>
+                  <input type="text" id="fullName" name="fullName" class="form-input" placeholder="Nguyễn Văn An" required autocomplete="name" aria-required="true">
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                  <label for="dob" class="form-label">Ngày sinh <span class="required" aria-hidden="true">*</span></label>
+                  <input type="date" id="dob" name="dob" class="form-input" required aria-required="true" max="2008-12-09">
+                  <span class="form-hint" id="dobHint">Yêu cầu tối thiểu 18 tuổi theo điều kiện sản phẩm</span>
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="gender" class="form-label">Giới tính <span class="required" aria-hidden="true">*</span></label>
+                  <select id="gender" name="gender" class="form-select" required aria-required="true">
+                    <option value="">Chọn giới tính</option>
+                    <option value="male">Nam</option>
+                    <option value="female">Nữ</option>
+                    <option value="other">Khác</option>
+                  </select>
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                  <label for="maritalStatus" class="form-label">Tình trạng hôn nhân</label>
+                  <select id="maritalStatus" name="maritalStatus" class="form-select">
+                    <option value="single">Độc thân</option>
+                    <option value="married">Đã kết hôn</option>
+                    <option value="divorced">Đã ly hôn</option>
+                    <option value="widowed">Khác</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 2.2: Identity Document -->
+            <div class="form-section-group">
+              <div class="form-section-group__head">
+                <h3 class="form-section-group__title">2. Thông tin giấy tờ</h3>
+                <p class="form-section-group__desc">Căn cước công dân (12 chữ số) và địa chỉ thường trú.</p>
+              </div>
+              <div class="form-group">
+                <label for="idNumber" class="form-label">Số CCCD <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" id="idNumber" name="idNumber" class="form-input" inputmode="numeric" placeholder="079092004512" required aria-required="true" pattern="[0-9]{12}" maxlength="12">
+                <span class="form-hint">12 chữ số theo CCCD gắn chip, không khoảng trắng</span>
+                <span class="form-error" aria-live="polite"></span>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="idIssueDate" class="form-label">Ngày cấp <span class="required" aria-hidden="true">*</span></label>
+                  <input type="date" id="idIssueDate" name="idIssueDate" class="form-input" required aria-required="true">
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                  <label for="idIssuePlace" class="form-label">Nơi cấp <span class="required" aria-hidden="true">*</span></label>
+                  <input type="text" id="idIssuePlace" name="idIssuePlace" class="form-input" placeholder="Cục Cảnh sát QLHC về TTXH" required aria-required="true">
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="address" class="form-label">Địa chỉ thường trú <span class="required" aria-hidden="true">*</span></label>
+                <textarea id="address" name="address" class="form-textarea" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required aria-required="true" rows="3"></textarea>
+                <span class="form-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <!-- Group 2.3: Occupation -->
+            <div class="form-section-group">
+              <div class="form-section-group__head">
+                <h3 class="form-section-group__title">3. Thông tin nghề nghiệp</h3>
+                <p class="form-section-group__desc">Thông tin công việc và thu nhập tham khảo theo sản phẩm thẻ.</p>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="occupation" class="form-label">Nghề nghiệp <span class="required" aria-hidden="true">*</span></label>
+                  <select id="occupation" name="occupation" class="form-select" required aria-required="true">
+                    <option value="">Chọn nghề nghiệp</option>
+                    <option value="employee">Nhân viên văn phòng</option>
+                    <option value="manager">Quản lý/Trưởng phòng</option>
+                    <option value="director">Giám đốc/CEO</option>
+                    <option value="business_owner">Doanh nhân/Tự do</option>
+                    <option value="professional">Kế toán/Luật sư/Bác sĩ/Kỹ sư</option>
+                    <option value="teacher">Giáo viên/Giảng viên</option>
+                    <option value="officer">Cán bộ/Công chức/Viên chức</option>
+                    <option value="other">Sinh viên / Khác</option>
+                  </select>
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                  <label for="companyName" class="form-label">Tên công ty / Trường học / Tổ chức</label>
+                  <input type="text" id="companyName" name="companyName" class="form-input" placeholder="Công ty TNHH ABC">
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="monthlyIncome" class="form-label">Thu nhập hàng tháng (VNĐ) <span id="incomeRequiredMark" class="required hidden" aria-hidden="true">*</span></label>
+                  <input type="number" id="monthlyIncome" name="monthlyIncome" class="form-input" inputmode="numeric" placeholder="Không bắt buộc với sản phẩm này" min="0" step="500000">
+                  <span class="form-hint" id="incomeHint">Debit Visa không bắt buộc chứng minh thu nhập (có thể bỏ trống)</span>
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                  <label for="companyPhone" class="form-label">Điện thoại công ty</label>
+                  <input type="tel" id="companyPhone" name="companyPhone" class="form-input" inputmode="tel" placeholder="024 3822 5454">
+                  <span class="form-error" aria-live="polite"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-step__actions">
+              <button type="button" class="btn btn--secondary" data-prev-step="1">Quay lại</button>
+              <button type="button" class="btn btn--primary" data-next-step="3">Tiếp theo: Liên hệ</button>
+            </div>
+          </fieldset>
+
+          <!-- STEP 3: Contact Information & Delivery -->
+          <fieldset class="form-step" data-step="3" aria-labelledby="step3Title">
+            <legend id="step3Title" class="visually-hidden">Bước 3: Thông tin liên hệ</legend>
+            <div class="form-step__header">
+              <span class="form-step__eyebrow">Bước 3 / 5 • Liên hệ &amp; Nhận thẻ</span>
+              <h2>Thông tin liên hệ &amp; hình thức nhận thẻ</h2>
+              <p>Nhập số điện thoại, email và lựa chọn cách nhận thẻ phù hợp.</p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="phone" class="form-label">Số điện thoại di động <span class="required" aria-hidden="true">*</span></label>
+                <input type="tel" id="phone" name="phone" class="form-input" inputmode="tel" placeholder="0901234567" required aria-required="true" maxlength="13">
+                <span class="form-hint">Số di động Việt Nam (đầu số 03, 05, 07, 08, 09)</span>
+                <span class="form-error" aria-live="polite"></span>
+              </div>
+              <div class="form-group">
+                <label for="email" class="form-label">Email <span class="required" aria-hidden="true">*</span></label>
+                <input type="email" id="email" name="email" class="form-input" placeholder="nguyenvanan@email.com" required aria-required="true" autocomplete="email">
+                <span class="form-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Hình thức nhận thẻ <span class="required" aria-hidden="true">*</span></span>
+              <div class="radio-group" role="radiogroup" aria-label="Hình thức nhận thẻ">
+                <label class="radio-label">
+                  <input type="radio" name="deliveryOption" value="home" checked>
+                  <span class="radio-custom" aria-hidden="true"></span>
+                  <span>Giao tận nơi</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="deliveryOption" value="branch">
+                  <span class="radio-custom" aria-hidden="true"></span>
+                  <span>Nhận tại chi nhánh Vietcombank</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Conditional: Home Delivery Address -->
+            <div id="deliveryAddressGroup" class="form-group">
+              <label for="deliveryAddress" class="form-label">Địa chỉ giao thẻ <span class="required" aria-hidden="true">*</span></label>
+              <textarea id="deliveryAddress" name="deliveryAddress" class="form-textarea" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố nhận thẻ" required aria-required="true" rows="3"></textarea>
+              <button type="button" class="delivery-quick-fill" id="copyHomeAddressBtn">Dùng địa chỉ thường trú đã nhập</button>
+              <span class="form-error" aria-live="polite"></span>
+            </div>
+
+            <!-- Conditional: Branch Selection -->
+            <div id="branchSelectGroup" class="form-group hidden">
+              <label for="branchSelect" class="form-label">Chọn chi nhánh nhận thẻ <span class="required" aria-hidden="true">*</span></label>
+              <select id="branchSelect" name="branchSelect" class="form-select" disabled>
+                <option value="">Chọn chi nhánh Vietcombank</option>
+                <option value="hn001">Chi nhánh Sở Giao dịch - 11 Láng Hạ, Hà Nội</option>
+                <option value="hn002">Chi nhánh Hoàn Kiếm - 198 Trần Quang Khải, Hà Nội</option>
+                <option value="hcm001">Chi nhánh TP.HCM - 5 Công trường Mê Linh, TP.HCM</option>
+                <option value="hcm002">Chi nhánh Tân Định - 72 Phạm Ngọc Thạch, TP.HCM</option>
+                <option value="dn001">Chi nhánh Đà Nẵng - 140-142 Lê Lợi, Đà Nẵng</option>
+                <option value="ct001">Chi nhánh Cần Thơ - 3-5-7 Hòa Bình, Cần Thơ</option>
+                <option value="hp001">Chi nhánh Hải Phòng - 275 Lạch Tray, Hải Phòng</option>
+              </select>
+              <span class="form-error" aria-live="polite"></span>
+            </div>
+
+            <div class="form-step__actions">
+              <button type="button" class="btn btn--secondary" data-prev-step="2">Quay lại</button>
+              <button type="button" class="btn btn--primary" data-next-step="4">Tiếp theo: Xác nhận</button>
+            </div>
+          </fieldset>
+
+          <!-- STEP 4: Confirmation Summary -->
+          <fieldset class="form-step" data-step="4" aria-labelledby="step4Title">
+            <legend id="step4Title" class="visually-hidden">Bước 4: Xác nhận thông tin</legend>
+            <div class="form-step__header">
+              <span class="form-step__eyebrow">Bước 4 / 5 • Kiểm tra lại</span>
+              <h2>Xác nhận thông tin hồ sơ</h2>
+              <p>Vui lòng rà soát từng nhóm thông tin. Bạn có thể nhấn "Chỉnh sửa" để quay lại bước tương ứng.</p>
+            </div>
+
+            <div class="confirmation-sections" id="confirmationContent"></div>
+
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label" for="agreeTerms">
+                <input type="checkbox" name="agreeTerms" id="agreeTerms" required aria-required="true">
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span>Tôi xác nhận thông tin đã cung cấp là trung thực và đồng ý với <a href="#footer" data-open-policy="terms">Điều khoản sử dụng</a> và <a href="#footer" data-open-policy="privacy">Chính sách bảo mật dữ liệu</a> (Phiên bản Demo). <span class="required" aria-hidden="true">*</span></span>
+              </label>
+              <span class="form-error" aria-live="polite"></span>
+            </div>
+
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label" for="agreeMarketing">
+                <input type="checkbox" name="agreeMarketing" id="agreeMarketing">
+                <span class="checkbox-custom" aria-hidden="true"></span>
+                <span>Tôi đồng ý nhận thông tin ưu đãi, khuyến mãi qua Email/SMS (tùy chọn, không bắt buộc).</span>
+              </label>
+            </div>
+
+            <div class="form-step__actions">
+              <button type="button" class="btn btn--secondary" data-prev-step="3">Quay lại</button>
+              <button type="submit" class="btn btn--primary btn--lg" id="submitBtn">Gửi đăng ký</button>
+            </div>
+          </fieldset>
+
+          <!-- STEP 5: Result (Verified/Demo Success OR Error/Unsubmitted) -->
+          <fieldset class="form-step" data-step="5" aria-labelledby="step5Title">
+            <legend id="step5Title" class="visually-hidden">Bước 5: Kết quả</legend>
+
+            <!-- State A: Confirmed or Explicit Demo Simulation -->
+            <div class="result-screen hidden" id="resultSuccess" role="status" aria-live="polite">
+              <div class="result-icon">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M9 12l2 2 4-4"></path>
+                </svg>
+              </div>
+              <span class="result-badge result-badge--demo" id="resultModeBadge">Chế độ Demo mô phỏng — Chưa có kết nối Backend thật</span>
+              <h2 id="resultSuccessTitle">Hoàn tất mô phỏng quy trình đăng ký (Demo)</h2>
+              <p class="result-message" id="resultSuccessLead">
+                Bạn đã hoàn thành quy trình thử nghiệm giao diện cho thẻ <strong id="resultCardName">Debit Visa</strong>.
+              </p>
+              <div class="result-details">
+                <p><span id="resultAppIdLabel">Mã tham chiếu thử nghiệm (Demo)</span>: <strong id="applicationId">—</strong></p>
+                <p>Thời gian ghi nhận: <strong id="resultReceivedAt">—</strong></p>
+                <p><strong>Hướng dẫn theo dõi hồ sơ:</strong></p>
+                <ul class="result-tracking-list">
+                  <li>Khi kết nối backend ngân hàng chính thức, mã hồ sơ do hệ thống cấp sẽ được gửi qua SMS/Email và tra cứu tại mục <strong>Card Ops</strong> hoặc ứng dụng <strong>VCB Digibank</strong>.</li>
+                  <li>Trong bản Demo localhost này, dữ liệu cá nhân không được lưu trữ hoặc gửi tới hệ thống ngân hàng thật.</li>
+                </ul>
+              </div>
+              <div class="result-actions">
+                <a href="/#cardsSection" class="btn btn--primary">Xem thẻ khác</a>
+                <a href="/pages/cards/dang-ky-the/visa-infinite.html" id="restartRegistrationBtn" class="btn btn--secondary">Đăng ký thẻ khác</a>
+                <a href="/pages/auth/login.html" class="btn btn--secondary">Đăng nhập</a>
+                <button type="button" class="btn btn--ghost" onclick="window.print()">In biên nhận</button>
+                <a href="/" class="btn btn--ghost">Về trang chủ</a>
+              </div>
+            </div>
+
+            <!-- State B: Unsubmitted or Error -->
+            <div class="result-screen hidden" id="resultError" role="alert" aria-live="assertive">
+              <div class="result-icon result-icon--error">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </div>
+              <span class="result-badge result-badge--error">Chưa ghi nhận hồ sơ</span>
+              <h2>Không thể hoàn tất gửi hồ sơ</h2>
+              <div class="result-details result-details--error">
+                <p><strong>Nguyên nhân:</strong> <span id="resultErrorReason">Hồ sơ chưa được gửi hoặc chưa có xác nhận tiếp nhận từ máy chủ.</span></p>
+                <p>Hệ thống không tạo mã hồ sơ khi chưa có xác nhận hợp lệ. Dữ liệu bạn đã nhập vẫn được giữ nguyên để bạn kiểm tra và thử lại.</p>
+              </div>
+              <div class="result-actions">
+                <button type="button" class="btn btn--primary" id="retrySubmitBtn">Thử gửi lại</button>
+                <button type="button" class="btn btn--secondary" id="backToConfirmBtn">Quay lại Bước xác nhận</button>
+                <a href="/" class="btn btn--ghost">Về trang chủ</a>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </section>
+
+    <!-- Support Info -->
+    <section class="support-section" aria-label="Hỗ trợ">
+      <div class="container">
+        <div class="support-grid">
+          <div class="support-item">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 16v-4"></path>
+              <path d="M12 8h.01"></path>
+            </svg>
+            <h3>Cần hỗ trợ?</h3>
+            <p>Gọi hotline <a href="tel:1900545413">1900 54 54 13</a> (24/7)</p>
+          </div>
+          <div class="support-item">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <h3>Ngân hàng số</h3>
+            <p><a href="/pages/auth/login.html">Đăng nhập VCB Digibank (Demo)</a></p>
+          </div>
+          <div class="support-item">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            <h3>Sản phẩm thẻ khác</h3>
+            <p><a href="/#cardsSection">Xem danh sách 8 loại thẻ VCB</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Terms & Privacy Policy Modal -->
+  <div id="regPolicyModal" class="reg-policy-modal hidden" role="dialog" aria-modal="true" aria-labelledby="regPolicyTitle">
+    <div class="reg-policy-modal__dialog">
+      <div class="reg-policy-modal__head">
+        <h3 id="regPolicyTitle">Điều khoản &amp; Chính sách</h3>
+        <button type="button" class="btn btn--ghost btn--sm" data-close-policy aria-label="Đóng">Đóng</button>
+      </div>
+      <div class="reg-policy-modal__body" id="regPolicyBody"></div>
+      <div class="reg-policy-modal__foot">
+        <button type="button" class="btn btn--primary btn--sm" data-close-policy>Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="footer" class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__col footer__col--brand">
+          <a href="/" class="footer__logo" aria-label="Vietcombank - Trang chủ">
+            <img src="/assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="160" height="48">
+          </a>
+          <p class="footer__tagline">Ngân hàng TMCP Ngoại thương Việt Nam (Bản mô phỏng giao diện cục bộ)</p>
+          <div class="footer__contact">
+            <p><strong>Hotline:</strong> <a href="tel:1900545413">1900 54 54 13</a></p>
+            <p><strong>Email:</strong> <a href="mailto:contact@vietcombank.com.vn">contact@vietcombank.com.vn</a></p>
+          </div>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__title">Điều hướng</h3>
+          <ul class="footer__links">
+            <li><a href="/">Trang chủ</a></li>
+            <li><a href="/#cardsSection">Xem thẻ khác</a></li>
+            <li><a href="/pages/cards/dang-ky-the/visa-infinite.html">Đăng ký thẻ khác</a></li>
+            <li><a href="/pages/auth/login.html">Đăng nhập</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__title">Pháp lý &amp; Bảo mật</h3>
+          <ul class="footer__links">
+            <li><a href="#footer" data-open-policy="terms">Điều khoản sử dụng</a></li>
+            <li><a href="#footer" data-open-policy="privacy">Chính sách bảo mật</a></li>
+            <li><a href="tel:1900545413">Hotline: 1900 54 54 13</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__title">Sản phẩm thẻ</h3>
+          <ul class="footer__links">
+            <li><a href="/pages/cards/dang-ky-the/visa-classic.html">Visa Classic</a></li>
+            <li><a href="/pages/cards/dang-ky-the/visa-platinum.html">Visa Platinum</a></li>
+            <li><a href="/pages/cards/dang-ky-the/visa-infinite.html">Visa Infinite</a></li>
+            <li><a href="/pages/cards/dang-ky-the/prepaid-student.html">Thẻ Prepaid Sinh viên</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <div class="footer__legal">
+          <p>&copy; 2026 Vietcombank UI Demo. Phiên bản mô phỏng cục bộ — không kết nối máy chủ ngân hàng thật.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/data/cards.js"></script>
+  <script src="/assets/js/api-client.js"></script>
+  <script src="/script.js"></script>
+  <script src="/assets/js/registration.js"></script>
+</body>
+</html>

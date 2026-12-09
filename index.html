@@ -1,23 +1,506 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi-VN">
 <head>
   <meta charset="UTF-8">
-  <title>Vietcombank - Internet Banking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="Vietcombank - Ngân hàng TMCP Ngoại thương Việt Nam. Dịch vụ tài khoản, thẻ, vay, đầu tư, bảo hiểm, chuyển tiền online 24/7.">
+  <meta name="keywords" content="Vietcombank, VCB, ngân hàng, thẻ tín dụng, vay tiêu dùng, tiết kiệm, chuyển tiền, internet banking">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam">
+  <meta property="og:description" content="Ngân hàng thương mại cổ phần Ngoại thương Việt Nam - Dịch vụ ngân hàng số toàn diện">
+  <meta property="og:image" content="assets/images/Desktop_HahaVisa.jpg">
+  <meta property="og:url" content="http://localhost:8000/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam">
+  <title>Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam</title>
+
+  <!-- Local CSS -->
   <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="assets/images/vcb-logo.png" type="image/png">
+
+  <!-- Local Data -->
+  <script src="assets/data/cards.js"></script>
+  <script src="assets/data/news.js"></script>
 </head>
-<body>
-  <div class="login-box">
-    <img src="Logo-Vietcombank.webp" alt="Vietcombank" class="logo">
-    <h2>Đăng nhập Internet Banking Vietcombank</h2>
-    <form id="loginForm">
-      <input type="text" id="user" placeholder="Tên đăng nhập" required>
-      <input type="password" id="pass" placeholder="Mật khẩu" required>
-      <button type="submit">Đăng nhập</button>
-    </form>
-    <p id="result" class="hidden">Sai tên đăng nhập hoặc mật khẩu. Vui lòng thử lại.</p>
-    <p class="footer">© 2025 Vietcombank | Hotline: 1900 5454 13</p>
-  </div>
+<body class="home-page">
+
+  <!-- =========================================
+       HEADER & MEGA MENU
+       ========================================= -->
+  <header id="header" class="site-header">
+    <!-- Top Bar: Hotline & Language -->
+    <div class="top-bar">
+      <div class="container">
+        <div class="top-bar__left">
+          <a href="tel:1900545413" class="hotline" aria-label="Hotline Vietcombank">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span>1900 54 54 13</span>
+          </a>
+        </div>
+        <div class="top-bar__right">
+          <div class="language-selector" id="languageSelector">
+            <button class="language-selector__toggle" aria-expanded="false" aria-haspopup="listbox" aria-label="Chọn ngôn ngữ">
+              <img src="assets/images/VIE.svg" alt="Tiếng Việt" width="24" height="16">
+              <span>VI</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <ul class="language-selector__options" role="listbox" aria-label="Danh sách ngôn ngữ">
+              <li role="option" aria-selected="true"><a href="#" data-lang="vi"><img src="assets/images/VIE.svg" alt="VI" width="24" height="16"> Tiếng Việt</a></li>
+              <li role="option"><a href="#" data-lang="en"><img src="assets/images/ENG.svg" alt="EN" width="24" height="16"> English</a></li>
+            </ul>
+          </div>
+          <a href="/pages/auth/login.html" class="btn btn--ghost btn--sm">Đăng nhập</a>
+          <a href="/pages/cards/dang-ky-the/visa-classic.html" class="btn btn--primary btn--sm">Mở thẻ</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <div class="container">
+        <div class="main-nav__wrapper">
+          <!-- Logo -->
+          <a href="/" class="main-nav__logo" aria-label="Vietcombank - Trang chủ">
+            <img src="assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="120" height="40">
+          </a>
+
+          <!-- Desktop Menu -->
+          <ul class="main-nav__menu" role="menubar">
+            <li role="none"><a href="#cardsSection" role="menuitem" class="main-nav__link">Thẻ</a></li>
+            <li role="none"><a href="#newsSection" role="menuitem" class="main-nav__link">Tin tức &amp; Ưu đãi</a></li>
+            <li role="none"><a href="/pages/cards/dang-ky-the/visa-classic.html" role="menuitem" class="main-nav__link">Đăng ký thẻ</a></li>
+            <li role="none"><a href="/pages/auth/login.html" role="menuitem" class="main-nav__link">Ngân hàng số</a></li>
+            <li role="none"><a href="/pages/card-ops/" role="menuitem" class="main-nav__link">Card Ops</a></li>
+            <li role="none"><a href="#footer" role="menuitem" class="main-nav__link">Hỗ trợ</a></li>
+          </ul>
+
+          <!-- Mobile Menu Toggle -->
+          <button class="main-nav__toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Mở menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu Panel -->
+    <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Menu di động" hidden>
+      <div class="mobile-menu__header">
+        <span>Menu</span>
+        <button class="mobile-menu__close" id="mobileMenuClose" aria-label="Đóng menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <ul class="mobile-menu__list">
+        <li><a href="#cardsSection" class="mobile-menu__link">Thẻ</a></li>
+        <li><a href="#newsSection" class="mobile-menu__link">Tin tức &amp; Ưu đãi</a></li>
+        <li><a href="/pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link">Đăng ký thẻ</a></li>
+        <li><a href="/pages/auth/login.html" class="mobile-menu__link">Ngân hàng số</a></li>
+        <li><a href="/pages/card-ops/" class="mobile-menu__link">Card Ops</a></li>
+        <li><a href="#footer" class="mobile-menu__link">Hỗ trợ</a></li>
+        <li class="mobile-menu__divider"></li>
+        <li><a href="/pages/auth/login.html" class="mobile-menu__link mobile-menu__link--cta">Đăng nhập</a></li>
+        <li><a href="/pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link mobile-menu__link--primary">Mở thẻ ngay</a></li>
+      </ul>
+    </div>
+    <div class="mobile-menu__overlay" id="mobileMenuOverlay" hidden></div>
+  </header>
+
+  <!-- =========================================
+       MAIN CONTENT
+       ========================================= -->
+  <main id="mainContent">
+
+    <!-- Hero Banner -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero__slider" id="heroSlider" role="region" aria-label="Banner quảng cáo">
+        <div class="hero__slides">
+          <div class="hero__slide active">
+            <img src="assets/images/Desktop_HahaVisa.jpg" alt="Vietcombank Visa - Ưu đãi độc quyền cho thẻ Visa" class="hero__image">
+            <div class="hero__content">
+              <h1 id="heroTitle" class="hero__title">Thẻ Visa Vietcombank - Ưu đãi lên đến 105.000 VNĐ</h1>
+              <p class="hero__subtitle">Thanh toán Apple Pay tại Phúc Long, nhận hoàn tiền 10% đơn hàng</p>
+              <a href="/pages/cards/dang-ky-the/visa-infinite.html" class="btn btn--primary btn--lg">Đăng ký ngay</a>
+            </div>
+          </div>
+          <div class="hero__slide">
+            <img src="assets/images/KHCN_MB-NGANG_Dark.jpg" alt="VCB Digibank - Ngân hàng số trên điện thoại" class="hero__image">
+            <div class="hero__content">
+              <h2 class="hero__title">VCB Digibank 5.0 - Ngân hàng trong tầm tay</h2>
+              <p class="hero__subtitle">Đăng nhập FaceID, quản lý thẻ trực quan, phân tích chi tiêu AI</p>
+              <a href="/pages/news/tin-tuc/digibank-5.0.html" class="btn btn--outline btn--lg">Tìm hiểu thêm</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero__controls">
+          <button class="hero__prev" aria-label="Slide trước" disabled>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="hero__dots" role="tablist" aria-label="Chọn slide">
+            <button role="tab" aria-selected="true" aria-label="Slide 1" data-slide="0"></button>
+            <button role="tab" aria-selected="false" aria-label="Slide 2" data-slide="1"></button>
+          </div>
+          <button class="hero__next" aria-label="Slide sau">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Suggestion Bar -->
+    <section class="suggestion-bar" aria-label="Lối truy cập nhanh">
+      <div class="container">
+        <div class="suggestion-bar__wrapper" id="suggestionBar">
+          <a href="#cardsSection" class="suggestion-bar__item">
+            <span class="suggestion-bar__icon">
+              <img src="assets/images/Goiysanpham.svg" alt="" width="28" height="28">
+            </span>
+            <span class="suggestion-bar__text">Gợi ý sản phẩm</span>
+          </a>
+          <a href="#newsSection" class="suggestion-bar__item">
+            <span class="suggestion-bar__icon">
+              <img src="assets/images/Tinnoibat.svg" alt="" width="28" height="28">
+            </span>
+            <span class="suggestion-bar__text">Tin nổi bật</span>
+          </a>
+          <a href="/pages/cards/dang-ky-the/visa-classic.html" class="suggestion-bar__item">
+            <span class="suggestion-bar__icon">
+              <img src="assets/images/Dangkytructuyen.svg" alt="" width="28" height="28">
+            </span>
+            <span class="suggestion-bar__text">Đăng ký trực tuyến</span>
+          </a>
+          <a href="/pages/auth/login.html" class="suggestion-bar__item">
+            <span class="suggestion-bar__icon">
+              <img src="assets/images/gift.svg" alt="" width="28" height="28">
+            </span>
+            <span class="suggestion-bar__text">VCB Digibank</span>
+          </a>
+          <a href="/pages/news/uu-dai/applepay-phuclong.html" class="suggestion-bar__item">
+            <span class="suggestion-bar__icon">
+              <img src="assets/images/Uudai.svg" alt="" width="28" height="28">
+            </span>
+            <span class="suggestion-bar__text">Ưu đãi</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Greeting & Search -->
+    <section class="greeting-section" aria-label="Chào hỏi và tìm kiếm">
+      <div class="container">
+        <div class="greeting" id="greeting">
+          <div class="greeting__avatar">
+            <img src="assets/images/im_80_morning.svg" alt="" width="64" height="64">
+          </div>
+          <div class="greeting__text">
+            <h2 id="greetingTitle">Chào buổi sáng</h2>
+            <p id="greetingSubtitle">Quý khách đang tìm kiếm gì hôm nay?</p>
+          </div>
+        </div>
+        <div class="search-box" role="search">
+          <label for="homeSearch" class="visually-hidden">Tìm kiếm sản phẩm, dịch vụ</label>
+          <svg class="search-box__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="homeSearch" class="search-box__input" placeholder="Thẻ tín dụng, vay tiêu dùng, tiết kiệm..." autocomplete="off" aria-label="Tìm kiếm">
+          <button class="search-box__btn" aria-label="Tìm kiếm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards Section -->
+    <section class="section section--cards" id="cardsSection" aria-labelledby="cardsTitle">
+      <div class="container">
+        <header class="section__header">
+          <div>
+            <h2 id="cardsTitle" class="section__title">
+              <span class="section__icon" aria-hidden="true">
+                <img src="assets/images/icons/cards-section.svg" alt="" width="28" height="28">
+              </span>
+              Thẻ Vietcombank
+            </h2>
+            <p class="section__subtitle">Đa dạng loại thẻ, ưu đãi độc quyền, đăng ký online 5 phút</p>
+          </div>
+          <a href="#cardsSection" id="resetCardsFilters" class="section__view-all">Xem tất cả thẻ
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+        </header>
+
+        <!-- Filter Tabs -->
+        <div class="cards-filter" role="tablist" aria-label="Lọc loại thẻ">
+          <button role="tab" class="filter-tab active" data-type="all" aria-selected="true">
+            <img src="assets/images/icons/all-cards.svg" alt="" width="20" height="20">
+            <span>Tất cả</span>
+          </button>
+          <button role="tab" class="filter-tab" data-type="credit" aria-selected="false">
+            <img src="assets/images/icons/credit-card.svg" alt="" width="20" height="20">
+            <span>Tín dụng</span>
+            <span class="filter-count">5</span>
+          </button>
+          <button role="tab" class="filter-tab" data-type="debit" aria-selected="false">
+            <img src="assets/images/icons/debit-card.svg" alt="" width="20" height="20">
+            <span>Ghi nợ</span>
+            <span class="filter-count">2</span>
+          </button>
+          <button role="tab" class="filter-tab" data-type="prepaid" aria-selected="false">
+            <img src="assets/images/icons/prepaid-card.svg" alt="" width="20" height="20">
+            <span>Trả trước</span>
+            <span class="filter-count">1</span>
+          </button>
+        </div>
+
+        <!-- Tier, Fee & Search Filters -->
+        <div class="cards-controls-row">
+          <div class="cards-tier-filter" role="group" aria-label="Bộ lọc chi tiết thẻ">
+            <label for="tierFilter" class="tier-label">Cấp thẻ:</label>
+            <select id="tierFilter" class="tier-select" aria-label="Chọn cấp thẻ">
+              <option value="all">Tất cả cấp độ</option>
+              <option value="premium">Cao cấp (Platinum+)</option>
+              <option value="standard">Tiêu chuẩn (Gold)</option>
+              <option value="basic">Cơ bản (Classic)</option>
+            </select>
+
+            <label for="feeFilter" class="tier-label">Phí năm:</label>
+            <select id="feeFilter" class="tier-select" aria-label="Lọc theo phí thường niên">
+              <option value="all">Tất cả mức phí</option>
+              <option value="free">Miễn phí</option>
+              <option value="under-1m">Dưới 1.000.000 VNĐ</option>
+              <option value="1m-plus">Từ 1.000.000 VNĐ trở lên</option>
+            </select>
+          </div>
+
+          <div class="cards-inline-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="cardSearchInput" class="visually-hidden">Tìm kiếm thẻ theo tên hoặc ưu đãi</label>
+            <input type="search" id="cardSearchInput" placeholder="Tìm tên thẻ, hoàn tiền, Lounge..." autocomplete="off">
+          </div>
+        </div>
+
+        <p class="cards-results-meta" id="cardsResultsMeta" aria-live="polite"></p>
+
+        <!-- Cards Carousel -->
+        <div class="cards-carousel-wrapper">
+          <div class="cards-carousel" id="cardsCarousel" role="list" aria-label="Danh sách thẻ">
+            <!-- Cards injected by JS -->
+          </div>
+          <button class="carousel-btn carousel-prev" aria-label="Thẻ trước" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button class="carousel-btn carousel-next" aria-label="Thẻ sau">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <div class="carousel-dots" role="tablist" aria-label="Chọn trang"></div>
+        </div>
+
+        <!-- CTA Banner -->
+        <div class="cards-cta-banner">
+          <div class="cta-content">
+            <h3>Chưa tìm thấy thẻ phù hợp?</h3>
+            <p>Tư vấn chuyên viên VCB giúp bạn chọn thẻ tối ưu nhất</p>
+          </div>
+          <a href="tel:1900545413" class="btn btn--outline-primary">Tư vấn miễn phí (1900 54 54 13)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- News & Promotions Section -->
+    <section class="section section--news" id="newsSection" aria-labelledby="newsTitle">
+      <div class="container">
+        <header class="section__header">
+          <div>
+            <h2 id="newsTitle" class="section__title">
+              <span class="section__icon" aria-hidden="true">
+                <img src="assets/images/icons/news-section.svg" alt="" width="28" height="28">
+              </span>
+              Tin tức &amp; Ưu đãi
+            </h2>
+            <p class="section__subtitle">Cập nhật thông tin mới nhất, chương trình ưu đãi độc quyền từ Vietcombank</p>
+          </div>
+          <a href="#newsSection" id="viewAllNews" class="section__view-all">Xem tất cả
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+        </header>
+
+        <!-- Category Tabs -->
+        <div class="news-tabs" role="tablist" aria-label="Chuyên mục">
+          <button role="tab" class="news-tab active" data-category="all" aria-selected="true">Tất cả</button>
+          <button role="tab" class="news-tab" data-category="news" aria-selected="false">Tin tức</button>
+          <button role="tab" class="news-tab" data-category="promo" aria-selected="false">Ưu đãi</button>
+          <button role="tab" class="news-tab" data-category="event" aria-selected="false">Sự kiện</button>
+        </div>
+
+        <!-- News Grid -->
+        <div class="news-grid" id="newsGrid" role="list" aria-label="Danh sách tin tức">
+          <!-- News items injected by JS -->
+        </div>
+
+        <!-- Load More -->
+        <div class="news-load-more text-center">
+          <button class="btn btn--outline-primary" id="loadMoreNews">Xem thêm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Internal Tools Link -->
+    <section class="section section--internal" aria-label="Công cụ nội bộ">
+      <div class="container">
+        <a href="/pages/card-ops/" class="internal-link">
+          <span class="internal-link__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </span>
+          <div class="internal-link__content">
+            <strong>Hệ thống Điều phối Thẻ (Internal)</strong>
+            <span>Quản lý trạng thái hồ sơ mở thẻ tín dụng</span>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================
+       FOOTER
+       ========================================= -->
+  <footer id="footer" class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__grid">
+        <!-- Column 1: Brand & Contact -->
+        <div class="footer__col footer__col--brand">
+          <a href="/" class="footer__logo" aria-label="Vietcombank - Trang chủ">
+            <img src="assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="160" height="48">
+          </a>
+          <p class="footer__tagline">Ngân hàng TMCP Ngoại thương Việt Nam</p>
+          <div class="footer__contact">
+            <p><strong>Hotline:</strong> <a href="tel:1900545413">1900 54 54 13</a></p>
+            <p><strong>Email:</strong> <a href="mailto:contact@vietcombank.com.vn">contact@vietcombank.com.vn</a></p>
+            <p><strong>Website:</strong> <a href="https://www.vietcombank.com.vn">www.vietcombank.com.vn</a></p>
+          </div>
+          <div class="footer__social">
+            <a href="https://www.facebook.com/vietcombank" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+            </a>
+            <a href="https://www.youtube.com/vietcombank" class="footer__social-link" aria-label="YouTube" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136c.506-1.872.506-5.814.506-5.814s0-3.93-.506-5.814z"></path><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"></path></svg>
+            </a>
+            <a href="https://www.linkedin.com/company/vietcombank" class="footer__social-link" aria-label="LinkedIn" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003zm-1.5 21.738h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H13.551V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z"></path></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Quick Links -->
+        <div class="footer__col">
+          <h3 class="footer__title">Lối truy cập nhanh</h3>
+          <ul class="footer__links">
+            <li><a href="#cardsSection">Thẻ ngân hàng</a></li>
+            <li><a href="#newsSection">Tin tức &amp; Ưu đãi</a></li>
+            <li><a href="/pages/auth/login.html">VCB Digibank</a></li>
+            <li><a href="/pages/card-ops/">Card Ops (Internal)</a></li>
+            <li><a href="/pages/news/tin-tuc/vcb-green-loan.html">VCB Green Loan</a></li>
+            <li><a href="/pages/news/su-kien/hoi-thao-dau-tu-2025.html">Hội thảo đầu tư 2025</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Services -->
+        <div class="footer__col">
+          <h3 class="footer__title">Dịch vụ thẻ trực tuyến</h3>
+          <ul class="footer__links">
+            <li><a href="/pages/cards/dang-ky-the/visa-infinite.html">Đăng ký Visa Infinite</a></li>
+            <li><a href="/pages/cards/dang-ky-the/mastercard-world.html">Đăng ký Mastercard World</a></li>
+            <li><a href="/pages/cards/dang-ky-the/visa-platinum.html">Đăng ký Visa Platinum</a></li>
+            <li><a href="/pages/cards/dang-ky-the/visa-classic.html">Đăng ký Visa Classic</a></li>
+            <li><a href="/pages/cards/dang-ky-the/debit-visa.html">Đăng ký Debit Visa</a></li>
+            <li><a href="/pages/cards/dang-ky-the/prepaid-student.html">Thẻ Prepaid Sinh viên</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Corporate -->
+        <div class="footer__col">
+          <h3 class="footer__title">Tin tức nổi bật</h3>
+          <ul class="footer__links">
+            <li><a href="/pages/news/tin-tuc/vcb-ra-mat-visa-infinite.html">Ra mắt Visa Infinite</a></li>
+            <li><a href="/pages/news/tin-tuc/digibank-5.0.html">VCB Digibank 5.0</a></li>
+            <li><a href="/pages/news/uu-dai/applepay-phuclong.html">Apple Pay tại Phúc Long</a></li>
+            <li><a href="/pages/news/uu-dai/tripcom-travel.html">Ưu đãi Trip.com 15%</a></li>
+            <li><a href="/pages/news/uu-dai/mo-tk-online.html">Mở TK Online tặng 200K</a></li>
+            <li><a href="/pages/news/tin-tuc/vcb-top3-brand-finance.html">Top 3 Brand Finance</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 5: Apps -->
+        <div class="footer__col footer__col--apps">
+          <h3 class="footer__title">Ứng dụng di động</h3>
+          <div class="footer__app-links">
+            <a href="https://vcbdigibank.app.link/AIz0ReCRT7" class="btn btn--secondary btn--sm" target="_blank" rel="noopener">App Store (iOS)</a>
+            <a href="https://play.google.com/store/apps/details?id=com.vietcombank.digibank" class="btn btn--secondary btn--sm" target="_blank" rel="noopener">Google Play (Android)</a>
+          </div>
+          <p class="footer__app-note">Tải VCB Digibank để trải nghiệm ngân hàng số toàn diện</p>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="footer__bottom">
+        <div class="footer__legal">
+          <p>&copy; 2024 Vietcombank - Ngân hàng TMCP Ngoại thương Việt Nam. Mọi quyền được bảo lưu.</p>
+          <p>GPĐKKD số 0100112437 do Sở KHĐT Hà Nội cấp lần đầu ngày 31/03/2008, đổi lần thứ 30 ngày 15/11/2022.</p>
+          <p>Trụ sở chính: 198 Trần Quang Khải, Hoàn Kiếm, Hà Nội, Việt Nam.</p>
+        </div>
+        <div class="footer__links-inline">
+          <a href="#footer">Chính sách bảo mật</a>
+          <a href="#footer">Điều khoản sử dụng</a>
+          <a href="tel:1900545413">Hotline 1900 54 54 13</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================
+       MODAL CONTAINERS (for Cards actions)
+       ========================================= -->
+  <div id="modalContainer"></div>
+
+  <!-- =========================================
+       LOCAL JAVASCRIPT
+       ========================================= -->
+  <script src="assets/js/api-client.js"></script>
   <script src="script.js"></script>
+  <script src="assets/js/cards.js"></script>
+  <script src="assets/js/news.js"></script>
 </body>
 </html>

@@ -1,0 +1,152 @@
+import { body, param, query, validationResult } from 'express-validator';
+
+export function handleValidationErrors(req, res, next) {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({
+      success: false,
+      error: 'VALIDATION_ERROR',
+      message: 'Dữ liệu không hợp lệ',
+      details: errors.array().map(e => ({
+        field: e.path,
+        message: e.msg,
+        value: e.value
+      }))
+    });
+  }
+  next();
+}
+
+export const authValidators = {
+  login: [
+    body('username').trim().notEmpty().withMessage('Tên đăng nhập không được để trống'),
+    body('password').notEmpty().withMessage('Mật khẩu không được để trống'),
+    handleValidationErrors
+  ],
+  register: [
+    body('username').trim().isLength({ min: 6, max: 50 }).withMessage('Tên đăng nhập 6-50 ký tự')
+      .matches(/^[a-zA-Z0-9_.]+$/).withMessage('Chỉ chứa chữ, số, dấu gạch dưới, chấm'),
+    body('email').isEmail().withMessage('Email không hợp lệ').normalizeEmail(),
+    body('phone').matches(/^(0[3|5|7|8|9])+([0-9]{8})$/).withMessage('Số điện thoại Việt Nam không hợp lệ'),
+    body('password').isLength({ min: 8, max: 50 }).withMessage('Mật khẩu 8-50 ký tự')
+      .matches(/[A-Z]/).withMessage('Phải có chữ hoa')
+      .matches(/[a-z]/).withMessage('Phải có chữ thường')
+      .matches(/[0-9]/).withMessage('Phải có số')
+      .matches(/[^A-Za-z0-9]/).withMessage('Phải có ký tự đặc biệt'),
+    body('fullName').trim().isLength({ min: 2, max: 100 }).withMessage('Họ tên 2-100 ký tự'),
+    body('dateOfBirth').isISO8601().withMessage('Ngày sinh không hợp lệ (YYYY-MM-DD)'),
+    body('cccd').matches(/^[0-9]{12}$/).withMessage('CCCD phải 12 số'),
+    handleValidationErrors
+  ],
+  changePassword: [
+    body('currentPassword').notEmpty().withMessage('Mật khẩu hiện tại không được để trống'),
+    body('newPassword').isLength({ min: 8, max: 50 }).withMessage('Mật khẩu mới 8-50 ký tự')
+      .matches(/[A-Z]/).withMessage('Phải có chữ hoa')
+      .matches(/[a-z]/).withMessage('Phải có chữ thường')
+      .matches(/[0-9]/).withMessage('Phải có số')
+      .matches(/[^A-Za-z0-9]/).withMessage('Phải có ký tự đặc biệt'),
+    handleValidationErrors
+  ]
+};
+
+export const cardValidators = {
+  apply: [
+    body('cardProductId').notEmpty().withMessage('Sản phẩm thẻ không được để trống'),
+    body('fullName').trim().isLength({ min: 2, max: 100 }).withMessage('Họ tên 2-100 ký tự'),
+    body('dateOfBirth').isISO8601().withMessage('Ngày sinh không hợp lệ'),
+    body('cccd').matches(/^[0-9]{12}$/).withMessage('CCCD phải 12 số'),
+    body('phone').matches(/^(0[3|5|7|8|9])+([0-9]{8})$/).withMessage('Số điện thoại không hợp lệ'),
+    body('email').isEmail().withMessage('Email không hợp lệ').normalizeEmail(),
+    body('address').trim().isLength({ min: 10, max: 500 }).withMessage('Địa chỉ 10-500 ký tự'),
+    body('monthlyIncome').optional().isNumeric().withMessage('Thu nhập phải là số'),
+    body('employmentInfo').optional().trim().isLength({ max: 500 }).withMessage('Thông tin việc làm tối đa 500 ký tự'),
+    body('branchCode').optional().trim().isLength({ max: 20 }).withMessage('Mã chi nhánh tối đa 20 ký tự'),
+    handleValidationErrors
+  ],
+  getById: [
+    param('id').isUUID().withMessage('ID thẻ không hợp lệ'),
+    handleValidationErrors
+  ]
+};
+
+export const accountValidators = {
+  getTransactions: [
+    param('accountId').isUUID().withMessage('ID tài khoản không hợp lệ'),
+    query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+    query('fromDate').optional().isISO8601().withMessage('Từ ngày không hợp lệ'),
+    query('toDate').optional().isISO8601().withMessage('Đến ngày không hợp lệ'),
+    query('type').optional().isIn(['debit', 'credit', 'transfer_in', 'transfer_out', 'payment', 'refund', 'fee', 'interest']).withMessage('Loại giao dịch không hợp lệ'),
+    handleValidationErrors
+  ],
+  transfer: [
+    body('fromAccountId').isUUID().withMessage('Tài khoản nguồn không hợp lệ'),
+    body('toAccountNumber').trim().notEmpty().withMessage('Số tài khoản nhận không được để trống'),
+    body('toAccountName').trim().notEmpty().withMessage('Tên người nhận không được để trống'),
+    body('toBankCode').optional().trim().isLength({ max: 10 }).withMessage('Mã ngân hàng tối đa 10 ký tự'),
+    body('amount').isFloat({ min: 10000, max: 500000000 }).withMessage('Số tiền 10.000 - 500.000.000 VNĐ'),
+    body('purpose').optional().trim().isLength({ max: 200 }).withMessage('Nội dung chuyển khoản tối đa 200 ký tự'),
+    handleValidationErrors
+  ],
+  payBill: [
+    body('accountId').isUUID().withMessage('ID tài khoản không hợp lệ'),
+    body('billerCode').trim().notEmpty().withMessage('Mã nhà cung cấp không được để trống'),
+    body('billerName').trim().notEmpty().withMessage('Tên nhà cung cấp không được để trống'),
+    body('customerReference').trim().notEmpty().withMessage('Mã tham chiếu khách hàng không được để trống'),
+    body('amount').isFloat({ min: 1000 }).withMessage('Số tiền tối thiểu 1.000 VNĐ'),
+    handleValidationErrors
+  ]
+};
+
+export const savingsValidators = {
+  create: [
+    body('accountId').isUUID().withMessage('ID tài khoản không hợp lệ'),
+    body('productCode').trim().notEmpty().withMessage('Mã sản phẩm không được để trống'),
+    body('productName').trim().notEmpty().withMessage('Tên sản phẩm không được để trống'),
+    body('principalAmount').isFloat({ min: 1000000 }).withMessage('Số tiền tối thiểu 1.000.000 VNĐ'),
+    body('interestRate').isFloat({ min: 0.1, max: 20 }).withMessage('Lãi suất 0.1-20%'),
+    body('termMonths').isInt({ min: 1, max: 60 }).withMessage('Kỳ hạn 1-60 tháng'),
+    body('autoRenewal').optional().isBoolean().withMessage('Tự động gia hạn phải là boolean'),
+    handleValidationErrors
+  ]
+};
+
+export const loanValidators = {
+  getRepaymentSchedule: [
+    param('loanId').isUUID().withMessage('ID vay không hợp lệ'),
+    handleValidationErrors
+  ]
+};
+
+export const cardOpsValidators = {
+  getCases: [
+    query('status').optional().isIn(['received', 'under_review', 'supplement_required', 'rejected', 'approved']).withMessage('Trạng thái không hợp lệ'),
+    query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+    query('search').optional().trim().isLength({ max: 100 }).withMessage('Tìm kiếm tối đa 100 ký tự'),
+    handleValidationErrors
+  ],
+  updateCase: [
+    param('id').isUUID().withMessage('ID hồ sơ không hợp lệ'),
+    body('status').optional().isIn(['received', 'under_review', 'supplement_required', 'rejected', 'approved']).withMessage('Trạng thái không hợp lệ'),
+    body('note').optional().trim().isLength({ max: 500 }).withMessage('Ghi chú tối đa 500 ký tự'),
+    body('priority').optional().isInt({ min: 0, max: 10 }).withMessage('Độ ưu tiên 0-10'),
+    handleValidationErrors
+  ]
+};
+
+export const notificationValidators = {
+  markRead: [
+    param('id').isUUID().withMessage('ID thông báo không hợp lệ'),
+    handleValidationErrors
+  ],
+  markAllRead: [
+    handleValidationErrors
+  ]
+};
+
+export const paginationValidators = [
+  query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+  query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+  handleValidationErrors
+];

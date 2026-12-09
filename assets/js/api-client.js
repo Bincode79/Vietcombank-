@@ -1,0 +1,438 @@
+// =========================================
+// VIETCOMBANK API CLIENT
+// Handles API requests to backend with auth
+// =========================================
+
+(function() {
+  'use strict';
+
+  const API_BASE_URL = 'http://localhost:3000/api';
+  const TOKEN_KEY = 'vcb_access_token';
+  const REFRESH_TOKEN_KEY = 'vcb_refresh_token';
+
+  // Get stored tokens
+  function getAccessToken() {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  function getRefreshToken() {
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
+  }
+
+  function setTokens(accessToken, refreshToken) {
+    localStorage.setItem(TOKEN_KEY, accessToken);
+    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  }
+
+  function clearTokens() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+  }
+
+  // Check if user is logged in
+  function isLoggedIn() {
+    return !!getAccessToken();
+  }
+
+  // Get current user from stored data
+  function getCurrentUser() {
+    const userStr = localStorage.getItem('vcb_current_user');
+    return userStr ? JSON.parse(userStr) : null;
+  }
+
+  function setCurrentUser(user) {
+    localStorage.setItem('vcb_current_user', JSON.stringify(user));
+  }
+
+  function clearCurrentUser() {
+    localStorage.removeItem('vcb_current_user');
+  }
+
+  // Base fetch wrapper with auth
+  async function apiFetch(endpoint, options = {}) {
+    const url = `${API_BASE_URL}${endpoint}`;
+    const token = getAccessToken();
+
+    const headers = {
+      'Content-Type': 'application/json',
+      ...options.headers
+    };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const config = {
+      ...options,
+      headers
+    };
+
+    try {
+      const response = await fetch(url, config);
+      const data = await response.json();
+
+      // Handle token expiration
+      if (response.status === 401 && data.error === 'TOKEN_EXPIRED') {
+        // Try to refresh token
+        const refreshed = await refreshToken();
+        if (refreshed) {
+          // Retry original request with new token
+          return apiFetch(endpoint, options);
+        } else {
+          // Clear tokens and redirect to login
+          clearTokens();
+          clearCurrentUser();
+          if (window.location.pathname !== '/pages/auth/login.html') {
+            window.location.href = '/pages/auth/login.html';
+          }
+          throw new Error('SESSION_EXPIRED');
+        }
+      }
+
+      if (!response.ok) {
+        throw new Error(data.message || 'API Error');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('API Error:', error);
+      throw error;
+    }
+  }
+
+  // Refresh access token
+  async function refreshToken() {
+    const refreshTokenValue = getRefreshToken();
+    if (!refreshTokenValue) return false;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: refreshTokenValue })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setTokens(data.data.accessToken, data.data.refreshToken);
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Token refresh failed:', error);
+      return false;
+    }
+  }
+
+  // Auth API
+  const auth = {
+    async register(userData) {
+      const data = await apiFetch('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(userData)
+      });
+
+      setTokens(data.data.accessToken, data.data.refreshToken);
+      setCurrentUser(data.data.user);
+      return data;
+    },
+
+    async login(username, password) {
+      const data = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password })
+      });
+
+      setTokens(data.data.accessToken, data.data.refreshToken);
+      setCurrentUser(data.data.user);
+      return data;
+    },
+
+    async logout() {
+      try {
+        await apiFetch('/auth/logout', { method: 'POST' });
+      } catch (error) {
+        console.error('Logout error:', error);
+      } finally {
+        clearTokens();
+        clearCurrentUser();
+      }
+    },
+
+    async logoutAll() {
+      try {
+        await apiFetch('/auth/logout-all', { method: 'POST' });
+      } catch (error) {
+        console.error('Logout all error:', error);
+      } finally {
+        clearTokens();
+        clearCurrentUser();
+      }
+    },
+
+    async getProfile() {
+      return apiFetch('/auth/profile');
+    },
+
+    async updateProfile(profileData) {
+      const data = await apiFetch('/auth/profile', {
+        method: 'PUT',
+        body: JSON.stringify(profileData)
+      });
+
+      setCurrentUser(data.data.user);
+      return data;
+    },
+
+    async changePassword(oldPassword, newPassword) {
+      return apiFetch('/auth/change-password', {
+        method: 'PUT',
+        body: JSON.stringify({ oldPassword, newPassword })
+      });
+    },
+
+    async getSessions() {
+      return apiFetch('/auth/sessions');
+    },
+
+    async revokeSession(sessionId) {
+      return apiFetch(`/auth/sessions/${sessionId}`, {
+        method: 'DELETE'
+      });
+    }
+  };
+
+  // Accounts API
+  const accounts = {
+    async getAccounts() {
+      return apiFetch('/accounts');
+    },
+
+    async getAccountById(accountId) {
+      return apiFetch(`/accounts/${accountId}`);
+    },
+
+    async getTransactions(accountId, params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/accounts/${accountId}/transactions${query ? '?' + query : ''}`);
+    },
+
+    async getAccountStats() {
+      return apiFetch('/accounts/stats');
+    },
+
+    async transfer(fromAccountId, toAccountNumber, toAccountName, amount, note) {
+      return apiFetch('/accounts/transfer', {
+        method: 'POST',
+        body: JSON.stringify({
+          fromAccountId,
+          toAccountNumber,
+          toAccountName,
+          amount,
+          note
+        })
+      });
+    },
+
+    async getTransferHistory(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/accounts/transfers/history${query ? '?' + query : ''}`);
+    }
+  };
+
+  // Cards API
+  const cards = {
+    async getCardCatalog(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/cards${query ? '?' + query : ''}`);
+    },
+
+    async getCardById(cardId) {
+      return apiFetch(`/cards/${cardId}`);
+    },
+
+    async applyForCard(applicationData) {
+      return apiFetch('/cards/apply', {
+        method: 'POST',
+        body: JSON.stringify(applicationData)
+      });
+    },
+
+    async getUserApplications(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/cards/my/applications${query ? '?' + query : ''}`);
+    },
+
+    async getUserCards() {
+      return apiFetch('/cards/my/cards');
+    },
+
+    async toggleCardStatus(cardId, status) {
+      return apiFetch(`/cards/my/cards/${cardId}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status })
+      });
+    },
+
+    async setCardLimit(cardId, newLimit) {
+      return apiFetch(`/cards/my/cards/${cardId}/limits`, {
+        method: 'PUT',
+        body: JSON.stringify({ newLimit })
+      });
+    },
+
+    async repayCreditCard(cardId, amount) {
+      return apiFetch(`/cards/my/cards/${cardId}/repay`, {
+        method: 'POST',
+        body: JSON.stringify({ amount })
+      });
+    }
+  };
+
+  // Payments API
+  const payments = {
+    async getBillers(category) {
+      const query = category ? `?category=${category}` : '';
+      return apiFetch(`/payments/billers${query}`);
+    },
+
+    async payBill(accountId, billerCode, billerReference, amount) {
+      return apiFetch('/payments/pay-bill', {
+        method: 'POST',
+        body: JSON.stringify({
+          accountId,
+          billerCode,
+          billerReference,
+          amount
+        })
+      });
+    },
+
+    async getBillPaymentHistory(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/payments/history${query ? '?' + query : ''}`);
+    },
+
+    async topupPhone(accountId, phoneNumber, amount, carrier) {
+      return apiFetch('/payments/topup', {
+        method: 'POST',
+        body: JSON.stringify({
+          accountId,
+          phoneNumber,
+          amount,
+          carrier
+        })
+      });
+    }
+  };
+
+  // Savings API
+  const savings = {
+    async getSavingsProducts() {
+      return apiFetch('/savings/products');
+    },
+
+    async getUserSavings(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/savings${query ? '?' + query : ''}`);
+    },
+
+    async createSavings(accountId, productCode, amount, termMonths) {
+      return apiFetch('/savings', {
+        method: 'POST',
+        body: JSON.stringify({
+          accountId,
+          productCode,
+          amount,
+          termMonths
+        })
+      });
+    },
+
+    async closeSavings(savingsId) {
+      return apiFetch(`/savings/${savingsId}/close`, {
+        method: 'POST'
+      });
+    }
+  };
+
+  // Loans API
+  const loans = {
+    async getLoanProducts() {
+      return apiFetch('/loans/products');
+    },
+
+    async getUserLoans(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/loans${query ? '?' + query : ''}`);
+    },
+
+    async applyForLoan(applicationData) {
+      return apiFetch('/loans/apply', {
+        method: 'POST',
+        body: JSON.stringify(applicationData)
+      });
+    },
+
+    async getRepaymentSchedule(loanId) {
+      return apiFetch(`/loans/${loanId}/schedule`);
+    },
+
+    async makeRepayment(loanId, amount) {
+      return apiFetch(`/loans/${loanId}/repay`, {
+        method: 'POST',
+        body: JSON.stringify({ amount })
+      });
+    }
+  };
+
+  // News API
+  const news = {
+    async getArticles(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/news${query ? '?' + query : ''}`);
+    },
+
+    async getArticleBySlug(slug) {
+      return apiFetch(`/news/${slug}`);
+    },
+
+    async getCategories() {
+      return apiFetch('/news/categories');
+    }
+  };
+
+  // Export API client
+  window.VCB = window.VCB || {};
+  window.VCB.api = {
+    auth,
+    accounts,
+    cards,
+    payments,
+    savings,
+    loans,
+    news,
+    isLoggedIn,
+    getCurrentUser,
+    logout: auth.logout
+  };
+
+  // Initialize: check for existing user session
+  if (isLoggedIn()) {
+    const user = getCurrentUser();
+    if (user) {
+      // Optionally refresh profile data on load
+      auth.getProfile().then(data => {
+        if (data.success) {
+          setCurrentUser(data.data.user);
+        }
+      }).catch(() => {
+        // Silent fail, use cached user
+      });
+    }
+  }
+
+  console.log('VCB API Client initialized');
+})();

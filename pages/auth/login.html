@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi-VN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Đăng nhập VCB Digibank - Ngân hàng số Vietcombank.">
+  <title>Đăng nhập | VCB Digibank</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="shortcut icon" href="/assets/images/vcb-logo.png" type="image/png">
+</head>
+<body class="login-page">
+
+  <!-- Header -->
+  <header id="header" class="site-header">
+    <div class="top-bar">
+      <div class="container">
+        <div class="top-bar__left">
+          <a href="tel:1900545413" class="hotline" aria-label="Hotline Vietcombank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span>1900 54 54 13</span>
+          </a>
+        </div>
+        <div class="top-bar__right">
+          <a href="/" class="btn btn--ghost btn--sm">Trang chủ</a>
+          <a href="/pages/cards/dang-ky-the/visa-classic.html" class="btn btn--primary btn--sm">Mở thẻ</a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <div class="container">
+        <div class="main-nav__wrapper">
+          <a href="/" class="main-nav__logo" aria-label="Vietcombank - Trang chủ">
+            <img src="/assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="144" height="40">
+          </a>
+
+          <ul class="main-nav__menu" role="menubar">
+            <li role="none"><a href="/#cardsSection" role="menuitem" class="main-nav__link">Thẻ</a></li>
+            <li role="none"><a href="/#newsSection" role="menuitem" class="main-nav__link">Tin tức &amp; Ưu đãi</a></li>
+            <li role="none"><a href="/pages/cards/dang-ky-the/visa-classic.html" role="menuitem" class="main-nav__link">Đăng ký thẻ</a></li>
+            <li role="none"><a href="/pages/card-ops/" role="menuitem" class="main-nav__link">Card Ops</a></li>
+            <li role="none"><a href="/" role="menuitem" class="main-nav__link">Trang chủ</a></li>
+          </ul>
+
+          <button type="button" class="main-nav__toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Mở menu điều hướng">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Menu di động" hidden>
+      <div class="mobile-menu__header">
+        <span>Menu VCB</span>
+        <button type="button" class="mobile-menu__close" id="mobileMenuClose" aria-label="Đóng menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <ul class="mobile-menu__list">
+        <li><a href="/" class="mobile-menu__link">Trang chủ</a></li>
+        <li><a href="/#cardsSection" class="mobile-menu__link">Thẻ</a></li>
+        <li><a href="/#newsSection" class="mobile-menu__link">Tin tức &amp; Ưu đãi</a></li>
+        <li><a href="/pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link">Đăng ký thẻ</a></li>
+        <li><a href="/pages/card-ops/" class="mobile-menu__link">Card Ops</a></li>
+        <li class="mobile-menu__divider"></li>
+        <li><a href="tel:1900545413" class="mobile-menu__link">Hotline 1900 54 54 13</a></li>
+        <li><a href="/pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link mobile-menu__link--primary">Mở thẻ ngay</a></li>
+      </ul>
+    </div>
+    <div class="mobile-menu__overlay" id="mobileMenuOverlay" hidden></div>
+  </header>
+
+  <main id="mainContent" class="login-main">
+    <section class="login-shell" aria-labelledby="loginTitle">
+      <div class="login-card">
+        <div class="login-card__brand">
+          <div class="logo-wrapper">
+            <img src="/assets/images/Logo-VCB-no-60.png" alt="Vietcombank" class="logo">
+          </div>
+        </div>
+
+        <h1 id="loginTitle" class="page-title">VCB Digibank</h1>
+        <p class="page-subtitle">Đăng nhập vào ngân hàng số Vietcombank</p>
+
+        <form id="loginForm" class="login-form" novalidate>
+          <div class="form-group">
+            <label for="user" class="form-label">
+              Tên đăng nhập / SĐT / Email <span class="required" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="user"
+              name="user"
+              class="form-input"
+              placeholder="VD: demo.vcb hoặc 0901234567"
+              required
+              autocomplete="username"
+              aria-required="true"
+              aria-describedby="userError">
+            <span id="userError" class="form-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="pass" class="form-label">
+              Mật khẩu <span class="required" aria-hidden="true">*</span>
+            </label>
+            <div class="password-input-wrapper">
+              <input
+                type="password"
+                id="pass"
+                name="pass"
+                class="form-input"
+                placeholder="Nhập tối thiểu 4 ký tự"
+                required
+                minlength="4"
+                aria-required="true"
+                aria-describedby="passError"
+                autocomplete="current-password">
+              <button
+                type="button"
+                id="togglePassword"
+                class="password-toggle"
+                aria-label="Hiện mật khẩu"
+                aria-pressed="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eye-open" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eye-closed hidden" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72 2.58a10.06 10.06 0 0 0 3.43 3.43M21 21l-6-6m2-2l-7-7"></path>
+                </svg>
+              </button>
+            </div>
+            <span id="passError" class="form-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-label" for="remember">
+              <input type="checkbox" name="remember" id="remember" class="checkbox-input">
+              <span class="checkbox-custom" aria-hidden="true"></span>
+              <span>Ghi nhớ tên đăng nhập</span>
+            </label>
+            <a href="tel:1900545413" class="forgot-link">Cần hỗ trợ? 1900 54 54 13</a>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--lg btn-login" id="btnLogin">
+            <span class="btn-text">Đăng nhập</span>
+            <span class="btn-loading hidden"><span class="spinner" aria-hidden="true"></span> Đang xử lý...</span>
+          </button>
+
+          <div id="result" class="result-message hidden" role="status" aria-live="assertive"></div>
+        </form>
+
+        <div class="login-footer">
+          <p>Chưa có thẻ Vietcombank? <a href="/pages/cards/dang-ky-the/debit-visa.html">Mở thẻ ghi nợ trực tuyến</a></p>
+          <p>Hoặc <a href="/pages/cards/dang-ky-the/visa-classic.html">đăng ký Visa Classic</a> miễn phí năm đầu.</p>
+        </div>
+      </div>
+
+      <div class="login-bottom-info">
+        <p>Tổng đài hỗ trợ khách hàng 24/7: <a href="tel:1900545413">1900 54 54 13</a></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer" class="site-footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__col footer__col--brand">
+          <a href="/" class="footer__logo" aria-label="Vietcombank - Trang chủ">
+            <img src="/assets/images/Logo-VCB-no-60.png" alt="Vietcombank" width="160" height="44">
+          </a>
+          <p class="footer__tagline">Ngân hàng TMCP Ngoại thương Việt Nam</p>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__title">Điều hướng</h3>
+          <ul class="footer__links">
+            <li><a href="/">Trang chủ</a></li>
+            <li><a href="/#cardsSection">Sản phẩm thẻ</a></li>
+            <li><a href="/#newsSection">Tin tức &amp; Ưu đãi</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__title">Hỗ trợ &amp; Nội bộ</h3>
+          <ul class="footer__links">
+            <li><a href="tel:1900545413">Hotline: 1900 54 54 13</a></li>
+            <li><a href="/pages/cards/dang-ky-the/visa-classic.html">Đăng ký mở thẻ</a></li>
+            <li><a href="/pages/card-ops/">Card Ops (Internal)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; 2024 Vietcombank - Ngân hàng TMCP Ngoại thương Việt Nam. Giao diện thử nghiệm cục bộ.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js"></script>
+  <script src="/assets/js/api-client.js"></script>
+  <script>
+    (function() {
+      'use strict';
+
+      const loginForm = document.getElementById('loginForm');
+      const result = document.getElementById('result');
+      const btnLogin = document.getElementById('btnLogin');
+      const userErrorEl = document.getElementById('userError');
+      const passErrorEl = document.getElementById('passError');
+
+      if (loginForm) {
+        loginForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          
+          const user = document.getElementById('user').value.trim();
+          const pass = document.getElementById('pass').value;
+
+          // Clear previous errors
+          userErrorEl.textContent = '';
+          passErrorEl.textContent = '';
+          result.classList.add('hidden');
+
+          // Validation
+          if (!user) {
+            userErrorEl.textContent = 'Vui lòng nhập tên đăng nhập';
+            return;
+          }
+          if (!pass) {
+            passErrorEl.textContent = 'Vui lòng nhập mật khẩu';
+            return;
+          }
+
+          // Show loading
+          btnLogin.disabled = true;
+          btnLogin.querySelector('.btn-text').classList.add('hidden');
+          btnLogin.querySelector('.btn-loading').classList.remove('hidden');
+
+          try {
+            const response = await window.VCB.api.auth.login(user, pass);
+            
+            if (response.success) {
+              result.textContent = 'Đăng nhập thành công! Đang chuyển hướng...';
+              result.className = 'result-message success';
+              result.classList.remove('hidden');
+              
+              setTimeout(() => {
+                window.location.href = '/dashboard.html';
+              }, 1000);
+            } else {
+              result.textContent = response.message || 'Đăng nhập thất bại';
+              result.className = 'result-message error';
+              result.classList.remove('hidden');
+            }
+          } catch (error) {
+            result.textContent = error.message || 'Lỗi kết nối máy chủ';
+            result.className = 'result-message error';
+            result.classList.remove('hidden');
+          } finally {
+            btnLogin.disabled = false;
+            btnLogin.querySelector('.btn-text').classList.remove('hidden');
+            btnLogin.querySelector('.btn-loading').classList.add('hidden');
+          }
+        });
+      }
+
+      // Check if already logged in
+      if (window.VCB.api.isLoggedIn()) {
+        window.location.href = '/dashboard.html';
+      }
+    })();
+  </script>
+</html>

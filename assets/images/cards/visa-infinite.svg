@@ -1,0 +1,13 @@
+<svg width="300" height="190" viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gradInfinite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#074C31"/>
+      <stop offset="100%" style="stop-color:#A1C038"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="190" rx="12" fill="url(#gradInfinite)"/>
+  <text x="150" y="70" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white" text-anchor="middle">Visa Infinite</text>
+  <text x="150" y="105" font-family="Arial, sans-serif" font-size="14" fill="rgba(255,255,255,0.9)" text-anchor="middle">Thẻ tín dụng cao cấp nhất</text>
+  <ellipse cx="250" cy="130" rx="60" ry="35" fill="rgba(255,255,255,0.1)"/>
+  <text x="250" y="135" font-family="Arial, sans-serif" font-size="12" fill="white" text-anchor="middle" font-weight="bold">VISA</text>
+</svg>

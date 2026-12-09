@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Hệ thống điều phối trạng thái hồ sơ mở thẻ tín dụng nội bộ Vietcombank.">
+  <title>Vietcombank - Hệ Thống Điều Phối Trạng Thái Hồ Sơ Thẻ</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="shortcut icon" href="/assets/images/vcb-logo.png" type="image/png">
+</head>
+<body class="card-ops-body">
+
+  <!-- Top Header -->
+  <header class="card-ops-header">
+    <div class="card-ops-header__inner">
+      <div class="card-ops-brand">
+        <div class="card-ops-brand__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="card-ops-brand__title">
+            <span>Vietcombank</span>
+            <span class="card-ops-brand__badge">Card Ops</span>
+          </div>
+          <p class="card-ops-brand__sub">Hệ thống điều phối trạng thái hồ sơ mở thẻ tín dụng</p>
+        </div>
+      </div>
+
+      <div class="card-ops-header__meta">
+        <a href="/" class="card-ops-header__link">Trang chủ</a>
+        <a href="/pages/auth/login.html" class="card-ops-header__link">VCB Digibank</a>
+        <span>Hotline: <strong>1900 54 54 13</strong></span>
+        <span class="card-ops-operator">
+          <span class="card-ops-operator__dot" aria-hidden="true"></span>
+          Điều phối viên: Nguyễn Minh Đức
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="card-ops-main">
+
+    <!-- 4 Status KPI Cards -->
+    <section class="card-ops-kpi-grid" id="kpi-grid" aria-label="Thống kê trạng thái hồ sơ"></section>
+
+    <!-- Filter & Search Bar -->
+    <section class="card-ops-toolbar" aria-label="Bộ lọc và tìm kiếm hồ sơ">
+      <div class="card-ops-pills" id="status-filter-pills" role="tablist" aria-label="Lọc theo trạng thái"></div>
+
+      <div class="card-ops-search">
+        <svg class="card-ops-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <label for="search-box" class="visually-hidden">Tìm kiếm hồ sơ</label>
+        <input type="text" id="search-box" class="card-ops-search__input"
+          placeholder="Tìm mã hồ sơ, tên, SĐT hoặc CCCD...">
+      </div>
+    </section>
+
+    <!-- Applications Table -->
+    <section class="card-ops-card" aria-labelledby="opsTableTitle">
+      <div class="card-ops-card__head">
+        <div>
+          <h1 id="opsTableTitle" class="card-ops-card__title">Danh sách hồ sơ cần điều phối</h1>
+          <p class="card-ops-card__subtitle">Chọn hồ sơ để chuyển trạng thái, yêu cầu bổ sung chứng từ hoặc ghi nhận kết quả</p>
+        </div>
+        <span id="result-count" class="card-ops-count"></span>
+      </div>
+
+      <div class="card-ops-table-wrap">
+        <table class="card-ops-table">
+          <thead>
+            <tr class="table-header">
+              <th class="table-cell">Mã hồ sơ</th>
+              <th class="table-cell">Khách hàng</th>
+              <th class="table-cell">Sản phẩm thẻ</th>
+              <th class="table-cell">Liên kết nguồn</th>
+              <th class="table-cell">Trạng thái</th>
+              <th class="table-cell">Cập nhật</th>
+              <th class="table-cell text-right">Điều phối</th>
+            </tr>
+          </thead>
+          <tbody id="applications-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Drawer Điều Phối Trạng Thái -->
+  <div id="orchestrate-drawer" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="modal-container">
+      <div>
+        <div class="modal-header">
+          <div>
+            <p class="card-ops-drawer__eyebrow">Điều phối trạng thái hồ sơ</p>
+            <h3 id="drawer-title"></h3>
+          </div>
+          <button type="button" id="closeDrawerXBtn" class="modal-close" aria-label="Đóng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div id="drawer-body" class="card-ops-drawer__body"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="closeDrawerBtn" class="btn-secondary-card-ops">Đóng</button>
+        <button type="button" id="saveOrchestrationBtn" class="btn-card-ops">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          Cập nhật trạng thái
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const icons = {
+        inbox: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9-3-9H2"></path></svg>',
+        clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+        'alert-triangle': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+        'x-circle': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>'
+      };
+
+      const STATUS_META = {
+        RECEIVED: {
+          label: 'Đã Tiếp Nhận',
+          badge: 'status-received',
+          dotClass: 'card-ops-kpi__dot--received',
+          icon: icons.inbox
+        },
+        UNDER_REVIEW: {
+          label: 'Chờ Thẩm Định',
+          badge: 'status-under-review',
+          dotClass: 'card-ops-kpi__dot--under-review',
+          icon: icons.clock
+        },
+        SUPPLEMENT_REQUIRED: {
+          label: 'Yêu Cầu Bổ Sung',
+          badge: 'status-supplement',
+          dotClass: 'card-ops-kpi__dot--supplement',
+          icon: icons['alert-triangle']
+        },
+        REJECTED: {
+          label: 'Từ Chối',
+          badge: 'status-rejected',
+          dotClass: 'card-ops-kpi__dot--rejected',
+          icon: icons['x-circle']
+        }
+      };
+
+      let currentFilter = 'ALL';
+      let selectedAppId = null;
+
+      const applications = [
+        {
+          id: 'VCB-202601',
+          customer: 'Trần Minh Quân',
+          phone: '0901112233',
+          cccd: '079092004512',
+          cardName: 'Vietcombank Visa Platinum',
+          linkedSource: 'TKTT VCB •••• 6666',
+          status: 'RECEIVED',
+          updatedAt: '09/12/2026 09:16',
+          missingDocs: [],
+          deadline: '14/12/2026',
+          note: 'Hệ thống đã tiếp nhận hồ sơ đăng ký mở thẻ tín dụng của Quý khách.',
+          logs: [
+            { time: '09/12/2026 09:16', actor: 'Hệ thống', text: 'Khởi tạo hồ sơ ở trạng thái Đã Tiếp Nhận.' }
+          ]
+        },
+        {
+          id: 'VCB-202602',
+          customer: 'Lê Thị Thu Hà',
+          phone: '0988776655',
+          cccd: '001194008821',
+          cardName: 'Vietcombank Mastercard World',
+          linkedSource: 'Thẻ NAPAS •••• 3019',
+          status: 'UNDER_REVIEW',
+          updatedAt: '09/12/2026 10:05',
+          missingDocs: [],
+          deadline: '15/12/2026',
+          note: 'Hồ sơ đang được bộ phận thẩm định kiểm tra thông tin và đánh giá tín dụng.',
+          logs: [
+            { time: '08/12/2026 14:20', actor: 'Hệ thống', text: 'Trạng thái: Đã Tiếp Nhận.' },
+            { time: '09/12/2026 10:05', actor: 'Nguyễn Minh Đức', text: 'Chuyển sang trạng thái Chờ Thẩm Định.' }
+          ]
+        },
+        {
+          id: 'VCB-202603',
+          customer: 'Phạm Hoàng Nam',
+          phone: '0912345678',
+          cccd: '031091009934',
+          cardName: 'Vietcombank Visa Infinite',
+          linkedSource: 'TKTT VCB •••• 8890',
+          status: 'SUPPLEMENT_REQUIRED',
+          updatedAt: '09/12/2026 11:30',
+          missingDocs: ['Sao kê lương 3 tháng gần nhất', 'Ảnh chụp mặt sau CCCD rõ nét'],
+          deadline: '14/12/2026',
+          note: 'Vui lòng bổ sung chứng từ còn thiếu trước hạn chót để tiếp tục thẩm định hồ sơ.',
+          logs: [
+            { time: '07/12/2026 16:40', actor: 'Hệ thống', text: 'Trạng thái: Đã Tiếp Nhận.' },
+            { time: '08/12/2026 09:10', actor: 'Nguyễn Minh Đức', text: 'Chuyển sang Chờ Thẩm Định.' },
+            { time: '09/12/2026 11:30', actor: 'Nguyễn Minh Đức', text: 'Chuyển sang Yêu Cầu Bổ Sung (hạn 14/12/2026).' }
+          ]
+        },
+        {
+          id: 'VCB-202604',
+          customer: 'Đỗ Quốc Bảo',
+          phone: '0933445566',
+          cccd: '048096001122',
+          cardName: 'Vietcombank Visa Classic',
+          linkedSource: 'TKTT VCB •••• 1120',
+          status: 'REJECTED',
+          updatedAt: '08/12/2026 15:45',
+          missingDocs: [],
+          deadline: '',
+          note: 'Hồ sơ chưa đáp ứng điều kiện phê duyệt tín dụng tại thời điểm xét duyệt hiện tại.',
+          logs: [
+            { time: '06/12/2026 10:00', actor: 'Hệ thống', text: 'Trạng thái: Đã Tiếp Nhận.' },
+            { time: '08/12/2026 15:45', actor: 'Hệ thống Thẩm định', text: 'Cập nhật trạng thái Từ Chối.' }
+          ]
+        }
+      ];
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function maskCCCD(cccd) {
+        if (!cccd || cccd.length < 6) return '******';
+        return cccd.slice(0, 3) + '******' + cccd.slice(-3);
+      }
+
+      function renderKPIs() {
+        const order = ['RECEIVED', 'UNDER_REVIEW', 'SUPPLEMENT_REQUIRED', 'REJECTED'];
+        const grid = document.getElementById('kpi-grid');
+        grid.innerHTML = order.map(key => {
+          const count = applications.filter(a => a.status === key).length;
+          const meta = STATUS_META[key];
+          const active = currentFilter === key ? 'active' : '';
+          return `
+            <button type="button" data-filter-key="${key}" class="kpi-card ${active}">
+              <div class="card-ops-kpi__top">
+                <span class="card-ops-kpi__label">${meta.label}</span>
+                <span class="card-ops-kpi__dot ${meta.dotClass}"></span>
+              </div>
+              <p class="card-ops-kpi__value">${count} <span class="card-ops-kpi__unit">hồ sơ</span></p>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-filter-key]').forEach(btn => {
+          btn.addEventListener('click', () => setFilter(btn.dataset.filterKey));
+        });
+      }
+
+      function renderFilterPills() {
+        const pills = [
+          { key: 'ALL', label: 'Tất cả' },
+          { key: 'RECEIVED', label: 'Đã Tiếp Nhận' },
+          { key: 'UNDER_REVIEW', label: 'Chờ Thẩm Định' },
+          { key: 'SUPPLEMENT_REQUIRED', label: 'Yêu Cầu Bổ Sung' },
+          { key: 'REJECTED', label: 'Từ Chối' }
+        ];
+        const container = document.getElementById('status-filter-pills');
+        container.innerHTML = pills.map(p => {
+          const isActive = currentFilter === p.key;
+          return `<button type="button" role="tab" aria-selected="${isActive}" data-filter-pill="${p.key}" class="filter-pill ${isActive ? 'active' : ''}">${p.label}</button>`;
+        }).join('');
+
+        container.querySelectorAll('[data-filter-pill]').forEach(btn => {
+          btn.addEventListener('click', () => setFilter(btn.dataset.filterPill));
+        });
+      }
+
+      function setFilter(key) {
+        currentFilter = key;
+        renderKPIs();
+        renderFilterPills();
+        renderTable();
+      }
+
+      function renderTable() {
+        const q = document.getElementById('search-box').value.trim().toLowerCase();
+        const filtered = applications.filter(app => {
+          const matchStatus = currentFilter === 'ALL' || app.status === currentFilter;
+          const matchQuery = !q ||
+            app.id.toLowerCase().includes(q) ||
+            app.customer.toLowerCase().includes(q) ||
+            app.phone.includes(q) ||
+            app.cccd.includes(q);
+          return matchStatus && matchQuery;
+        });
+
+        document.getElementById('result-count').textContent = `${filtered.length} hồ sơ`;
+        const tbody = document.getElementById('applications-tbody');
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="card-ops-empty">Không tìm thấy hồ sơ phù hợp.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(app => {
+          const meta = STATUS_META[app.status];
+          return `
+            <tr class="table-row">
+              <td class="table-cell card-ops-mono card-ops-id">${escapeHtml(app.id)}</td>
+              <td class="table-cell">
+                <p class="card-ops-customer-name">${escapeHtml(app.customer)}</p>
+                <p class="card-ops-customer-meta">${escapeHtml(app.phone)} • CCCD ${escapeHtml(maskCCCD(app.cccd))}</p>
+              </td>
+              <td class="table-cell">${escapeHtml(app.cardName)}</td>
+              <td class="table-cell">${escapeHtml(app.linkedSource)}</td>
+              <td class="table-cell">
+                <span class="status-badge ${meta.badge}">
+                  ${meta.icon}
+                  ${meta.label}
+                </span>
+              </td>
+              <td class="table-cell card-ops-mono">${escapeHtml(app.updatedAt)}</td>
+              <td class="table-cell text-right">
+                <button type="button" data-open-drawer="${escapeHtml(app.id)}" class="card-ops-action-btn">
+                  Điều phối
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-open-drawer]').forEach(btn => {
+          btn.addEventListener('click', () => openDrawer(btn.dataset.openDrawer));
+        });
+      }
+
+      function openDrawer(id) {
+        const app = applications.find(a => a.id === id);
+        if (!app) return;
+        selectedAppId = id;
+
+        document.getElementById('drawer-title').textContent = `${app.id} — ${app.customer}`;
+        document.getElementById('drawer-body').innerHTML = `
+          <div class="card-ops-summary-grid">
+            <div><span>Sản phẩm thẻ:</span><strong>${escapeHtml(app.cardName)}</strong></div>
+            <div><span>Liên kết nguồn:</span><strong>${escapeHtml(app.linkedSource)}</strong></div>
+            <div><span>Số điện thoại:</span><strong class="card-ops-mono">${escapeHtml(app.phone)}</strong></div>
+            <div><span>CCCD:</span><strong class="card-ops-mono">${escapeHtml(maskCCCD(app.cccd))}</strong></div>
+          </div>
+
+          <div>
+            <label for="next-status-select" class="form-label">Chuyển sang trạng thái</label>
+            <select id="next-status-select" class="form-select">
+              <option value="RECEIVED" ${app.status === 'RECEIVED' ? 'selected' : ''}>Đã Tiếp Nhận</option>
+              <option value="UNDER_REVIEW" ${app.status === 'UNDER_REVIEW' ? 'selected' : ''}>Chờ Thẩm Định</option>
+              <option value="SUPPLEMENT_REQUIRED" ${app.status === 'SUPPLEMENT_REQUIRED' ? 'selected' : ''}>Yêu Cầu Bổ Sung</option>
+              <option value="REJECTED" ${app.status === 'REJECTED' ? 'selected' : ''}>Từ Chối</option>
+            </select>
+          </div>
+
+          <div id="supplement-fields" class="card-ops-supplement-box ${app.status === 'SUPPLEMENT_REQUIRED' ? '' : 'hidden'}">
+            <p class="card-ops-supplement-box__title">Danh mục chứng từ yêu cầu bổ sung</p>
+            <label class="checkbox-label">
+              <input type="checkbox" class="doc-check" value="Sao kê lương 3 tháng gần nhất" ${app.missingDocs.includes('Sao kê lương 3 tháng gần nhất') ? 'checked' : ''}>
+              <span>Sao kê lương 3 tháng gần nhất</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" class="doc-check" value="Ảnh chụp mặt sau CCCD rõ nét" ${app.missingDocs.includes('Ảnh chụp mặt sau CCCD rõ nét') ? 'checked' : ''}>
+              <span>Ảnh chụp mặt sau CCCD rõ nét</span>
+            </label>
+            <div>
+              <label for="deadline-input" class="form-label">Hạn chót bổ sung</label>
+              <input type="text" id="deadline-input" value="${escapeHtml(app.deadline || '14/12/2026')}" class="form-input">
+            </div>
+          </div>
+
+          <div>
+            <label for="note-input" class="form-label">Thông báo hiển thị cho khách hàng</label>
+            <textarea id="note-input" rows="3" class="form-input">${escapeHtml(app.note)}</textarea>
+          </div>
+
+          <div>
+            <h4 class="card-ops-logs-title">Nhật ký điều phối</h4>
+            <div class="card-ops-logs">
+              ${app.logs.map(l => `
+                <div class="card-ops-log-item">
+                  <div class="card-ops-log-item__meta card-ops-mono">
+                    <span>${escapeHtml(l.actor)}</span>
+                    <span>${escapeHtml(l.time)}</span>
+                  </div>
+                  <p class="card-ops-log-item__text">${escapeHtml(l.text)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('next-status-select').addEventListener('change', toggleConditionalFields);
+        const drawer = document.getElementById('orchestrate-drawer');
+        drawer.classList.remove('hidden');
+        drawer.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function toggleConditionalFields() {
+        const val = document.getElementById('next-status-select').value;
+        const box = document.getElementById('supplement-fields');
+        if (box) {
+          box.classList.toggle('hidden', val !== 'SUPPLEMENT_REQUIRED');
+        }
+      }
+
+      function saveOrchestration() {
+        const app = applications.find(a => a.id === selectedAppId);
+        if (!app) return;
+
+        const nextStatus = document.getElementById('next-status-select').value;
+        const nextNote = document.getElementById('note-input').value.trim();
+        const checkedDocs = Array.from(document.querySelectorAll('.doc-check:checked')).map(el => el.value);
+        const deadlineEl = document.getElementById('deadline-input');
+        const timestamp = new Date().toLocaleString('vi-VN', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+
+        app.status = nextStatus;
+        app.note = nextNote;
+        app.missingDocs = nextStatus === 'SUPPLEMENT_REQUIRED' ? checkedDocs : [];
+        if (deadlineEl) app.deadline = deadlineEl.value.trim();
+        app.updatedAt = timestamp;
+
+        app.logs.unshift({
+          time: timestamp,
+          actor: 'Nguyễn Minh Đức',
+          text: `Điều phối trạng thái thành "${STATUS_META[nextStatus].label}".`
+        });
+
+        closeDrawer();
+        renderKPIs();
+        renderTable();
+      }
+
+      function closeDrawer() {
+        const drawer = document.getElementById('orchestrate-drawer');
+        drawer.classList.remove('open');
+        drawer.classList.add('hidden');
+        document.body.style.overflow = '';
+        selectedAppId = null;
+      }
+
+      document.getElementById('search-box').addEventListener('input', renderTable);
+      document.getElementById('closeDrawerXBtn').addEventListener('click', closeDrawer);
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('saveOrchestrationBtn').addEventListener('click', saveOrchestration);
+      document.getElementById('orchestrate-drawer').addEventListener('click', function(e) {
+        if (e.target === this) closeDrawer();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && selectedAppId) closeDrawer();
+      });
+
+      renderKPIs();
+      renderFilterPills();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
