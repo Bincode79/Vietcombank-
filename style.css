@@ -6938,3 +6938,45 @@ footer .component-content {
     padding-bottom: 0;
   }
 }
+
+/* =========================================
+   MOBILE-FIRST LAYER COMPLETENESS (320–768px)
+   ========================================= */
+
+/* Exact required section marker */
+/* ===== MOBILE-FIRST LAYER (320–768px) ===== */
+
+/* --- .demo-badge: amber "DỮ LIỆU DEMO" pill on mobile (pages use .demo-badge) --- */
+@media (max-width: 768px) {
+  .demo-badge {
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+  }
+}
+
+/* --- .card-ops-summary-grid: single column at ≤768px --- */
+@media (max-width: 768px) {
+  .card-ops-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Form inputs: min-height 44px, font-size 16px (iOS zoom prevention) --- */
+@media (max-width: 768px) {
+  .search-box__input,
+  .card-ops-search__input {
+    min-height: var(--m-touch);
+    font-size: 16px;
+  }
+}
+
+/* --- .admin-shell: dark topbar tokens for the internal card-ops page --- */
+@media (max-width: 768px) {
+  .admin-shell .card-ops-header {
+    background: #004d2a;
+  }
+}
