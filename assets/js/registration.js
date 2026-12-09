@@ -243,7 +243,7 @@
       <button type="button" class="card-switcher__option" data-card-slug="${escapeHtml(card.slug)}" aria-pressed="false">
         <img src="${escapeHtml(normalizeAssetPath(card.image))}" alt="${escapeHtml(card.name)}" width="150" height="95">
         <strong>${escapeHtml(card.name)}</strong>
-        <span>${escapeHtml(card.typeLabel || card.type)} • ${escapeHtml(card.annualFee)}</span>
+        <span>${escapeHtml(card.typeLabel || card.type)} • ${escapeHtml(card.annualFee)} (tham khảo)</span>
       </button>
     `).join('');
 
