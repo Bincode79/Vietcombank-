@@ -165,10 +165,6 @@
           <input type="hidden" name="cardId" value="vcb-mastercard-gold">
           <input type="hidden" name="cardName" value="Mastercard Gold">
 
-          <div class="reg-demo-notice" role="note">
-            <strong>Lưu ý bảo mật &amp; chế độ mô phỏng:</strong> Đây là website mô phỏng quy trình đăng ký chạy cục bộ, <strong>không phải kênh đăng ký chính thức của Vietcombank</strong>. Chỉ dùng dữ liệu giả lập; không nhập CCCD, ngày sinh, địa chỉ, số điện thoại, email, thông tin tài khoản hoặc thẻ thật. Không nhập mật khẩu, PIN, CVV/CVC hay OTP. Dữ liệu chỉ dùng trong phiên trình duyệt, không lưu trữ hoặc gửi đi.
-          </div>
-
           <!-- Switch Product Panel -->
           <div id="cardSwitcherPanel" class="card-switcher hidden" role="region" aria-label="Chọn sản phẩm thẻ khác">
             <div class="card-switcher__head">
@@ -244,7 +240,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="fullName" class="form-label">Họ và tên <span class="required" aria-hidden="true">*</span></label>
-                  <input type="text" id="fullName" class="form-input" placeholder="Người dùng thử nghiệm" required autocomplete="off" aria-required="true">
+                  <input type="text" id="fullName" class="form-input" placeholder="Nguyễn Văn An" required autocomplete="off" aria-required="true">
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-group">
@@ -285,7 +281,7 @@
               </div>
               <div class="form-group">
                 <label for="idNumber" class="form-label">Số CCCD <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="idNumber" class="form-input" inputmode="numeric" placeholder="012345678901 (ví dụ giả lập)" required aria-required="true" pattern="[0-9]{12}" maxlength="12" autocomplete="off">
+                <input type="text" id="idNumber" class="form-input" inputmode="numeric" placeholder="012345678901" required aria-required="true" pattern="[0-9]{12}" maxlength="12" autocomplete="off">
                 <span class="form-hint">12 chữ số theo CCCD gắn chip, không khoảng trắng</span>
                 <span class="form-error" aria-live="polite"></span>
               </div>
@@ -297,13 +293,13 @@
                 </div>
                 <div class="form-group">
                   <label for="idIssuePlace" class="form-label">Nơi cấp <span class="required" aria-hidden="true">*</span></label>
-                  <input type="text" id="idIssuePlace" class="form-input" placeholder="Nơi cấp giả lập" required aria-required="true">
+                  <input type="text" id="idIssuePlace" class="form-input" placeholder="Như ghi trên CCCD, ví dụ: TP. Hồ Chí Minh" required aria-required="true">
                   <span class="form-error" aria-live="polite"></span>
                 </div>
               </div>
               <div class="form-group">
                 <label for="address" class="form-label">Địa chỉ thường trú <span class="required" aria-hidden="true">*</span></label>
-                <textarea id="address" class="form-textarea" placeholder="Địa chỉ giả lập, không dùng địa chỉ thật" required aria-required="true" rows="3"></textarea>
+                <textarea id="address" class="form-textarea" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required aria-required="true" rows="3"></textarea>
                 <span class="form-error" aria-live="polite"></span>
               </div>
             </div>
@@ -350,7 +346,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="phone" class="form-label">Số điện thoại di động <span class="required" aria-hidden="true">*</span></label>
-                  <input type="tel" id="phone" class="form-input" inputmode="tel" placeholder="0900000000 (ví dụ giả lập)" required aria-required="true" maxlength="13" autocomplete="off">
+                  <input type="tel" id="phone" class="form-input" inputmode="tel" placeholder="0900 000 000" required aria-required="true" maxlength="13" autocomplete="off">
                   <span class="form-hint">Số di động Việt Nam (đầu số 03, 05, 07, 08, 09)</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
@@ -380,7 +376,7 @@
               <!-- Conditional: Home Delivery Address -->
               <div id="deliveryAddressGroup" class="form-group">
                 <label for="deliveryAddress" class="form-label">Địa chỉ giao thẻ <span class="required" aria-hidden="true">*</span></label>
-                <textarea id="deliveryAddress" class="form-textarea" placeholder="Địa chỉ nhận giả lập, không dùng địa chỉ thật" required aria-required="true" rows="3"></textarea>
+                <textarea id="deliveryAddress" class="form-textarea" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" required aria-required="true" rows="3"></textarea>
                 <button type="button" class="delivery-quick-fill" id="copyHomeAddressBtn">Dùng địa chỉ thường trú đã nhập</button>
                 <span class="form-error" aria-live="polite"></span>
               </div>
@@ -420,14 +416,14 @@
             <div class="form-section-group">
               <div id="linkAccountGroup" class="form-group">
                 <label for="linkAccountNumber" class="form-label">Số tài khoản Vietcombank <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="linkAccountNumber" class="form-input" inputmode="numeric" placeholder="0011000000000 (ví dụ giả lập)" required aria-required="true" maxlength="19" autocomplete="off">
+                <input type="text" id="linkAccountNumber" class="form-input" inputmode="numeric" placeholder="001100000000000" required aria-required="true" maxlength="19" autocomplete="off">
                 <span class="form-hint">Tài khoản thanh toán đứng tên chính chủ, 9–19 chữ số</span>
                 <span class="form-error" aria-live="polite"></span>
               </div>
 
               <div id="linkCardGroup" class="form-group">
                 <label for="linkCardNumber" class="form-label">Số thẻ thanh toán <span class="required" aria-hidden="true">*</span></label>
-                <input type="text" id="linkCardNumber" class="form-input" inputmode="numeric" placeholder="9704 0000 0000 0000 (ví dụ giả lập)" required aria-required="true" maxlength="19" autocomplete="off">
+                <input type="text" id="linkCardNumber" class="form-input" inputmode="numeric" placeholder="9704 0000 0000 0000" required aria-required="true" maxlength="19" autocomplete="off">
                 <span class="form-hint">16 số in trên mặt trước thẻ ghi nợ Vietcombank</span>
                 <span class="form-error" aria-live="polite"></span>
               </div>
@@ -638,7 +634,6 @@
             Google Play
           </a>
         </div>
-        <p class="footer__disclaimer">⚠ Đây là <strong>dự án mô phỏng độc lập</strong> phục vụ mục đích học tập — <strong>không phải website chính thức của Vietcombank</strong>. Mọi thông tin, biểu phí và ưu đãi chỉ mang tính minh họa.</p>
         <div class="footer__legal">
           <p><strong>Địa chỉ tham chiếu:</strong> 198 Trần Quang Khải, Hoàn Kiếm, Hà Nội.</p>
         </div>

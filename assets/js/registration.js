@@ -96,25 +96,10 @@
     configureDateBounds();
     updateDeliveryUI();
     updateLinkUI();
-    injectDemoNotices();
     enhanceProgressA11y();
     bindEvents();
     bindBottomNavOffset();
     goToStep(1, false);
-  }
-
-  // Persistent simulation notice inside every step so the demo warning is
-  // visible on each of the 5 steps (desktop + mobile).
-  function injectDemoNotices() {
-    document.querySelectorAll('.form-step').forEach(stepEl => {
-      const header = stepEl.querySelector('.form-step__header');
-      if (header && !stepEl.querySelector('.step-demo-note')) {
-        const note = document.createElement('p');
-        note.className = 'step-demo-note';
-        note.textContent = 'Bước mô phỏng — thông tin chỉ dùng để thử nghiệm trong phiên này, không được gửi đi.';
-        header.insertAdjacentElement('afterend', note);
-      }
-    });
   }
 
   // Keyboard access + labels for the clickable progress steps.
@@ -200,7 +185,7 @@
       summaryFee.innerHTML = `Phí năm (tham khảo): <strong>${escapeHtml(product.annualFee)}</strong>`;
     }
     if (summaryPromo) {
-      summaryPromo.textContent = product.promo || 'Ưu đãi tham khảo (Demo)';
+      summaryPromo.textContent = product.promo || 'Ưu đãi tham khảo';
     }
 
     // Step 1 detailed blocks
@@ -218,7 +203,7 @@
     if (step1Fees) {
       const feeDetails = product.feeDetails || [
         { label: 'Phí thường niên (tham khảo)', value: product.annualFee },
-        { label: 'Ưu đãi mở thẻ (demo)', value: product.promo }
+        { label: 'Ưu đãi mở thẻ', value: product.promo }
       ];
       step1Fees.innerHTML = feeDetails.map(f => `
         <div class="step1-fee-row">
@@ -639,7 +624,7 @@
 
     const CONTENT = {
       terms: {
-        title: 'Điều khoản sử dụng (Phiên bản Demo)',
+        title: 'Điều khoản sử dụng',
         html: `
           <p><strong>Lưu ý quan trọng:</strong> Trang đăng ký này là mô phỏng giao diện chạy cục bộ trên trình duyệt, <strong>không phải kênh đăng ký thẻ chính thức của Vietcombank</strong>.</p>
           <h4>1. Phạm vi mô phỏng</h4>
@@ -651,9 +636,9 @@
         `
       },
       privacy: {
-        title: 'Chính sách bảo mật dữ liệu (Phiên bản Demo)',
+        title: 'Chính sách bảo mật dữ liệu',
         html: `
-          <p><strong>Cam kết xử lý dữ liệu trong bản Demo:</strong></p>
+          <p><strong>Cam kết xử lý dữ liệu trong bản tham khảo:</strong></p>
           <h4>1. Không lưu trữ dữ liệu nhạy cảm</h4>
           <p>Số CCCD/CMND, ngày sinh, thu nhập, địa chỉ, số điện thoại và email chỉ được giữ tạm trong bộ nhớ trang hiện tại để hiển thị bước Xác nhận.</p>
           <h4>2. Không ghi localStorage hoặc Console</h4>
@@ -1185,9 +1170,9 @@
       errorEl?.classList.add('hidden');
       if (badgeEl) {
         badgeEl.className = 'result-badge result-badge--demo';
-        badgeEl.textContent = 'Chế độ Demo mô phỏng — Chưa có kết nối Backend thật';
+        badgeEl.textContent = 'Chế độ mô phỏng — Chưa có kết nối Backend';
       }
-      if (titleEl) titleEl.textContent = 'Hoàn tất mô phỏng quy trình đăng ký (Demo)';
+      if (titleEl) titleEl.textContent = 'Hoàn tất mô phỏng quy trình đăng ký';
       if (leadEl) {
         leadEl.innerHTML = `Bạn đã hoàn thành quy trình thử nghiệm giao diện cho thẻ <strong id="resultCardName">${escapeHtml(cardName)}</strong>. Đây là bản mô phỏng chạy cục bộ, <strong>không phải hồ sơ đăng ký ngân hàng thật</strong>.`;
       }
