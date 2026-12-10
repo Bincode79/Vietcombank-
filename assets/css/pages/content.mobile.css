@@ -24,7 +24,29 @@
   .registration-form input, .registration-form select, .registration-form textarea { box-sizing: border-box; width: 100%; min-height: 48px; font-size: 16px; }
   .registration-form label { display: block; margin-bottom: .35rem; }
   .form-field, .form-group, .form-section-group { min-width: 0; }
-  .form-step__actions { bottom: calc(64px + env(safe-area-inset-bottom)); display: grid; gap: .65rem; scroll-margin-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  /* Fixed action bar: stays above the bottom nav at every scroll position
+     (sticky bottom gets clamped by the fieldset's top edge and can slide
+     under the nav). Width matches the .registration-form card. */
+  .form-step__actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--reg-bottom-nav-h, 64px) + 10px);
+    width: min(840px, calc(100vw - 32px));
+    margin: 0 auto;
+    display: grid;
+    gap: .65rem;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(7, 76, 49, 0.16);
+    z-index: 900;
+  }
+  @media (min-width: 481px) {
+    .form-step__actions { width: min(840px, calc(100vw - 40px)); }
+  }
   .form-step__actions .btn { width: 100%; min-width: 0; }
   .form-step__actions .btn, .card-summary__top .btn { min-height: 44px; }
   .form-error, .field-error, .error-message { overflow-wrap: anywhere; }
@@ -67,9 +89,10 @@
   .mobile-bottom-nav .mobile-bottom-nav__icon { width: 18px; height: 18px; }
   body .mobile-bottom-nav a, body .mobile-bottom-nav a span, body .mobile-bottom-nav__link { font-size: 11px; }
 
-  /* demo banners removed on the page body */
+  /* demo banners removed on the page body; the form-level notice stays visible
+     in a compact one-line style so the simulation warning persists on mobile */
   main#mainContent > .container:has(> .demo-badge:only-child) { display: none; }
-  .reg-demo-notice { display: none; }
+  .reg-demo-notice { margin-bottom: 10px; padding: 8px 10px; font-size: 11.5px; line-height: 1.4; border-radius: 8px; }
 
   /* card summary: compact */
   .card-summary__card { padding: 12px; gap: 8px; }
@@ -104,7 +127,7 @@
   .step1-block ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
 
   .step1-disclaimer { padding: 8px 10px; font-size: 12px; line-height: 1.4; margin: 8px 0; }
-  .form-step.active .form-step__actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 8px; padding-top: 8px; }
+  .form-step.active .form-step__actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 0; padding-top: 8px; }
   .form-step.active .form-step__actions .btn { min-height: 44px; padding: 6px 10px; font-size: 13px; line-height: 1.25; }
 }
 
@@ -126,11 +149,10 @@
   .footer__bottom { padding-top: 12px; font-size: 12px; line-height: 1.5; }
 }
 
-/* ===== Registration step 1 (mobile): remove disclaimer, last condition, step title ===== */
+/* ===== Registration step 1 (mobile): remove disclaimer, last condition ===== */
 @media (max-width: 768px) {
   .step1-disclaimer { display: none; }
   #step1ConditionsList li:last-child { display: none; }
-  #progressMobileTitle { display: none; }
 }
 
 /* two action buttons: equal size */
@@ -214,3 +236,34 @@
 /* Income: drop the duplicate error line; the hint above already states the minimum and turns red */
 .registration-form .form-group:has(> #monthlyIncome) .form-error { display: none; }
 .registration-form #monthlyIncome.error ~ .form-hint { color: #b91c1c; font-weight: 500; }
+
+/* ===== Registration page (tablet 577–768px): sticky action bar above the
+   bottom nav, measured via --reg-bottom-nav-h set by registration.js ===== */
+@media (min-width: 577px) and (max-width: 768px) {
+  .form-step__actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--reg-bottom-nav-h, 64px) + 10px);
+    width: min(840px, calc(100vw - 40px));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .65rem;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(7, 76, 49, 0.16);
+    z-index: 900;
+  }
+  .form-step__actions .btn { width: 100%; min-width: 0; min-height: 44px; }
+}
+
+/* The fixed bottom nav also overlays the footer end on 601–768px:
+   reserve matching space (601–768px only; <=600px handled above). */
+@media (min-width: 601px) and (max-width: 768px) {
+  body.has-bottom-nav { padding-bottom: 0; }
+  body.has-bottom-nav .site-footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}

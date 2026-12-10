@@ -96,8 +96,55 @@
     configureDateBounds();
     updateDeliveryUI();
     updateLinkUI();
+    injectDemoNotices();
+    enhanceProgressA11y();
     bindEvents();
+    bindBottomNavOffset();
     goToStep(1, false);
+  }
+
+  // Persistent simulation notice inside every step so the demo warning is
+  // visible on each of the 5 steps (desktop + mobile).
+  function injectDemoNotices() {
+    document.querySelectorAll('.form-step').forEach(stepEl => {
+      const header = stepEl.querySelector('.form-step__header');
+      if (header && !stepEl.querySelector('.step-demo-note')) {
+        const note = document.createElement('p');
+        note.className = 'step-demo-note';
+        note.textContent = 'Bước mô phỏng — thông tin chỉ dùng để thử nghiệm trong phiên này, không được gửi đi.';
+        header.insertAdjacentElement('afterend', note);
+      }
+    });
+  }
+
+  // Keyboard access + labels for the clickable progress steps.
+  function enhanceProgressA11y() {
+    progressSteps.forEach((stepEl, index) => {
+      const stepNum = index + 1;
+      stepEl.setAttribute('aria-label', `Bước ${stepNum}: ${STEP_TITLES[stepNum - 1] || ''}`);
+      stepEl.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (!(this.dataset.clickable === 'true')) return;
+        e.preventDefault();
+        this.click();
+      });
+    });
+  }
+
+  // Keep the sticky action bar clear of the fixed bottom navigation by
+  // measuring the real nav height (it varies with safe-area insets).
+  function bindBottomNavOffset() {
+    const nav = document.querySelector('.mobile-bottom-nav');
+    if (!nav) return;
+    const apply = () => {
+      const h = nav.offsetHeight || 0;
+      document.documentElement.style.setProperty('--reg-bottom-nav-h', h > 0 ? `${h}px` : '0px');
+    };
+    apply();
+    window.addEventListener('load', apply);
+    window.addEventListener('resize', apply);
+    window.addEventListener('orientationchange', () => setTimeout(apply, 100));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(apply);
   }
 
   function assignFormFieldNames() {
@@ -323,6 +370,23 @@
     document.getElementById('autoDebitGroup')?.classList.toggle('hidden', !isCredit);
     const autoDebit = document.getElementById('autoDebitRate');
     if (autoDebit) autoDebit.disabled = !isCredit;
+
+    // Step 3 copy must match the product type (credit autopay vs debit/prepaid top-up).
+    const step3 = document.querySelector('.form-step[data-step="3"]');
+    if (step3) {
+      const titleEl = step3.querySelector('.form-step__header h2');
+      const descEl = step3.querySelector('.form-step__header p');
+      const legendEl = step3.querySelector('legend');
+      if (isCredit) {
+        if (titleEl) titleEl.textContent = 'Liên kết tài khoản & thẻ thanh toán';
+        if (descEl) descEl.textContent = 'Liên kết tài khoản thanh toán và thẻ ghi nợ Vietcombank để trích nợ dư nợ thẻ tín dụng.';
+        if (legendEl) legendEl.textContent = 'Bước 3: Liên kết tài khoản & thẻ thanh toán';
+      } else {
+        if (titleEl) titleEl.textContent = 'Liên kết tài khoản thanh toán';
+        if (descEl) descEl.textContent = 'Liên kết tài khoản thanh toán Vietcombank để nhận thẻ và quản lý chi tiêu (mô phỏng).';
+        if (legendEl) legendEl.textContent = 'Bước 3: Liên kết tài khoản thanh toán';
+      }
+    }
   }
 
   function maskTail(value, keep = 4) {
@@ -353,7 +417,7 @@
     // Mobile: split long steps into pages of .form-section-group blocks
     const mobileMQ = window.matchMedia('(max-width: 768px)');
     // Which groups share a page, per step (group indexes). Default: one group per page.
-    const MOBILE_PAGE_LAYOUT = { 2: [[0, 1, 2, 3]] };
+    const MOBILE_PAGE_LAYOUT = { 2: [[0, 1], [2, 3]] };
     function pagedGroups(stepEl) {
       return stepEl ? Array.from(stepEl.querySelectorAll(':scope > .form-section-group')) : [];
     }
@@ -459,6 +523,11 @@
       opt.addEventListener('change', updateDeliveryUI);
     });
 
+    // CCCD: digits only, max 12
+    document.getElementById('idNumber')?.addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').slice(0, 12);
+    });
+
     // Digits only; group card number in blocks of 4
     ['linkAccountNumber', 'linkCardNumber'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', function() {
@@ -531,8 +600,21 @@
     document.getElementById('restartRegistrationBtn')?.addEventListener('click', function(e) {
       e.preventDefault();
       submissionState = { status: 'idle', errorReason: '' };
-      const agreeTerms = document.getElementById('agreeTerms');
-      if (agreeTerms) agreeTerms.checked = false;
+      simulateErrorOnce = false;
+
+      // Full reset: clear every field back to defaults, then wipe validation state.
+      form.reset();
+      form.querySelectorAll('.error').forEach(f => {
+        f.classList.remove('error');
+        f.setAttribute('aria-invalid', 'false');
+      });
+      form.querySelectorAll('.form-error').forEach(el => { el.textContent = ''; });
+
+      // Re-apply product-dependent rules (income required, link fields, step-3 copy).
+      if (currentProduct) applyProduct(currentProduct, false);
+      updateDeliveryUI();
+      updateLinkUI();
+
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = 'Hoàn tất thử nghiệm';
@@ -680,6 +762,23 @@
       if (!/^(\+84|0)[0-9]{7,11}$/.test(normalized)) {
         isValid = false;
         errorMessage = 'Số điện thoại công ty phải gồm 8–12 chữ số hợp lệ.';
+      }
+    }
+
+    // Email format
+    if (isValid && field.id === 'email' && rawValue) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawValue)) {
+        isValid = false;
+        errorMessage = 'Vui lòng nhập địa chỉ email hợp lệ.';
+      }
+    }
+
+    // Vietnamese mobile phone (03/05/07/08/09 + 8 digits, spaces tolerated)
+    if (isValid && field.id === 'phone' && rawValue) {
+      const digits = rawValue.replace(/[^\d+]/g, '').replace(/^\+84/, '0');
+      if (!/^0(3|5|7|8|9)\d{8}$/.test(digits)) {
+        isValid = false;
+        errorMessage = 'Số điện thoại di động không hợp lệ (VD: 09xx xxx xxx).';
       }
     }
 
@@ -843,7 +942,15 @@
       stepEl.classList.toggle('active', isActive);
       stepEl.classList.toggle('completed', isCompleted);
       stepEl.setAttribute('aria-current', isActive ? 'step' : 'false');
-      stepEl.dataset.clickable = String(currentStep < 5 && stepNum < currentStep);
+      const clickable = currentStep < 5 && stepNum < currentStep;
+      stepEl.dataset.clickable = String(clickable);
+      if (clickable) {
+        stepEl.setAttribute('tabindex', '0');
+        stepEl.setAttribute('role', 'button');
+      } else {
+        stepEl.removeAttribute('tabindex');
+        stepEl.removeAttribute('role');
+      }
 
       if (numEl) {
         numEl.innerHTML = isCompleted && !isActive

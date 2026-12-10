@@ -6,7 +6,7 @@ const CARD_CATALOG = [
   {
     id: 'vcb-visa-infinite',
     slug: 'visa-infinite',
-    name: 'Vibe Platinum',
+    name: 'Visa Infinite',
     type: 'credit',
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
@@ -18,7 +18,7 @@ const CARD_CATALOG = [
       'Bảo hiểm du lịch toàn diện tới 2 tỷ VNĐ',
       'Hoàn tiền chi tiêu thẻ tới 5%',
       'Không giới hạn giao dịch quốc tế',
-      'Hỗ trợ 24/7 công đoàn Vibe Platinum'
+      'Hỗ trợ 24/7 công đoàn Visa Infinite'
     ],
     annualFee: '4.000.000 VNĐ/năm',
     promo: 'Miễn phí năm đầu',
@@ -84,7 +84,7 @@ const CARD_CATALOG = [
   {
     id: 'vcb-visa-classic',
     slug: 'visa-classic',
-    name: 'Visa Snack',
+    name: 'Visa Classic',
     type: 'credit',
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'basic',

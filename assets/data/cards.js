@@ -6,7 +6,7 @@ const CARDS_DATA = [
   {
     id: 'vcb-visa-infinite',
     slug: 'visa-infinite',
-    name: 'Vibe Platinum',
+    name: 'Visa Infinite',
     type: 'credit',
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
@@ -146,7 +146,7 @@ const CARDS_DATA = [
   {
     id: 'vcb-visa-classic',
     slug: 'visa-classic',
-    name: 'Visa Snack',
+    name: 'Visa Classic',
     type: 'credit',
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'basic',
