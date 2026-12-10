@@ -52,7 +52,7 @@
             </button>
             <ul class="language-selector__options" role="listbox" aria-label="Danh sách ngôn ngữ">
               <li role="option" aria-selected="true"><a href="#" data-lang="vi"><img src="assets/images/VIE.svg" alt="VI" width="24" height="16" loading="lazy"> Tiếng Việt</a></li>
-              <li role="option"><a href="#" data-lang="en"><img src="assets/images/ENG.svg" alt="EN" width="24" height="16" loading="lazy"> English</a></li>
+              <li role="option" aria-selected="false" aria-disabled="true" title="English — sắp ra mắt"><a href="#" data-lang="en"><img src="assets/images/ENG.svg" alt="EN" width="24" height="16" loading="lazy"> English (sắp ra mắt)</a></li>
             </ul>
           </div>
           <a href="pages/auth/login.html" class="btn btn--ghost btn--sm">Đăng nhập</a>
@@ -472,8 +472,8 @@
           <p><strong>Hotline (minh họa):</strong> <a href="tel:1900545413">1900 54 54 13</a></p>
         </div>
         <div class="footer__links-inline">
-          <a href="#footer">Chính sách bảo mật</a>
-          <a href="#footer">Điều khoản sử dụng</a>
+          <span class="footer__link-inert">Chính sách bảo mật</span>
+          <span class="footer__link-inert">Điều khoản sử dụng</span>
         </div>
         <p class="footer__copyright">© 2026 — Bản demo giao diện, phi thương mại. Thương hiệu &amp; logo thuộc về Vietcombank.</p>
       </div>

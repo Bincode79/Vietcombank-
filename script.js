@@ -24,6 +24,19 @@
       .replace(/'/g, '&#39;');
   }
 
+  function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.setAttribute('role', 'status');
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 200);
+    }, 2400);
+  }
+
   // ---------- 1. Mobile Navigation Drawer ----------
   const menuToggle = document.getElementById('menuToggle');
   const mobileMenu = document.getElementById('mobileMenu');
@@ -107,7 +120,7 @@
       b.dataset.lang = l[0];
       b.setAttribute('aria-pressed', l[0] === 'vi' ? 'true' : 'false');
       const img = document.createElement('img');
-      img.src = '/' + l[2];
+      img.src = siteUrl(l[2]);
       img.alt = '';
       img.width = 22;
       img.height = 15;
@@ -117,8 +130,10 @@
         // Reuse the top-bar selector so there is a single source of truth
         const src = document.querySelector('#languageSelector a[data-lang="' + l[0] + '"]');
         if (src) src.click();
+        const selected = document.querySelector('#languageSelector li[aria-selected="true"] [data-lang]');
+        const selectedLang = selected ? selected.dataset.lang : 'vi';
         langGroup.querySelectorAll('button').forEach(function(x) {
-          x.setAttribute('aria-pressed', String(x === b));
+          x.setAttribute('aria-pressed', String(x.dataset.lang === selectedLang));
         });
       });
       langGroup.appendChild(b);
@@ -153,6 +168,12 @@
       link.addEventListener('click', function(e) {
         e.preventDefault();
         const lang = this.dataset.lang;
+        if (lang === 'en') {
+          showToast('English — sắp ra mắt. Nội dung demo hiện chỉ có tiếng Việt.', 'info');
+          langSelector.classList.remove('open');
+          toggle?.setAttribute('aria-expanded', 'false');
+          return;
+        }
         const toggleLabel = toggle?.querySelector('span');
         const toggleImg = toggle?.querySelector('img');
         const chosenImg = this.querySelector('img');
@@ -180,8 +201,14 @@
     const slides = Array.from(heroSlider.querySelectorAll('.hero__slide'));
     const prevBtn = heroSlider.querySelector('.hero__prev');
     const nextBtn = heroSlider.querySelector('.hero__next');
+    const controls = heroSlider.querySelector('.hero__controls');
     const dots = Array.from(heroSlider.querySelectorAll('.hero__dots button[data-slide]'));
     let currentIndex = 0;
+
+    if (controls) {
+      controls.hidden = slides.length <= 1;
+      controls.classList.toggle('hidden', slides.length <= 1);
+    }
 
     function showSlide(index) {
       if (!slides.length) return;
@@ -310,15 +337,7 @@
           navigator.clipboard.writeText(url).catch(() => {});
         }
         const label = btn.getAttribute('aria-label') || 'Chia sẻ';
-        const toast = document.createElement('div');
-        toast.className = 'toast toast-success';
-        toast.textContent = `Đã sao chép liên kết (${label}).`;
-        document.body.appendChild(toast);
-        requestAnimationFrame(() => toast.classList.add('show'));
-        setTimeout(() => {
-          toast.classList.remove('show');
-          setTimeout(() => toast.remove(), 200);
-        }, 2400);
+        showToast(`Đã sao chép liên kết (${label}).`, 'success');
       });
     });
   }
