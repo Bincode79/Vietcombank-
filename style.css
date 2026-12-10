@@ -1946,7 +1946,7 @@ footer .component-content {
 .news-tag {
   position: absolute;
   top: 12px;
-  left: 12px;
+  right: 12px;
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 11px;
@@ -4351,6 +4351,11 @@ footer .component-content {
 .news-tag.badge--news { background: #0369a1; color: #fff; }
 .news-tag.badge--promo { background: #b45309; color: #fff; }
 .news-tag.badge--event { background: #5b21b6; color: #fff; }
+/* The news thumbnails carry their own category label (top-left, beside the brand mark);
+   a separate category-only badge would just repeat it. */
+.news-image .news-tag.badge--news,
+.news-image .news-tag.badge--promo,
+.news-image .news-tag.badge--event { display: none; }
 
 .news-content time {
   font-size: 12px;
@@ -6080,14 +6085,50 @@ footer .component-content {
 
 .footer__bottom {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 10px;
   padding-top: 20px;
   font-size: 12px;
+  line-height: 1.6;
   color: rgba(255, 255, 255, 0.72);
 }
+
+.footer__disclaimer {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+}
+
+.footer__disclaimer strong { color: #fff; }
+
+.footer__copyright {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* App-store buttons: icon + label */
+.footer__app-links .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.footer__app-links .btn svg { flex: 0 0 18px; width: 18px; height: 18px; }
+
+/* Sub-pages: the app buttons sit in the bottom block as one row */
+.footer__bottom .footer__app-links { flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 0; }
+.footer__bottom .footer__app-links { width: 100%; max-width: 420px; flex-wrap: nowrap; }
+.footer__bottom .footer__app-links .btn { flex: 1 1 0; min-width: 0; padding: 0 10px; font-size: 13px; white-space: nowrap; }
 
 .footer__links-inline {
   display: flex;

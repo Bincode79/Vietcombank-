@@ -313,6 +313,11 @@
     padding-bottom: calc(80px + var(--m-safe-bottom));
   }
 
+  /* Pages that end with the site footer: the footer reserves the room instead,
+     so its green background runs under the nav with no white strip above it. */
+  body.has-bottom-nav:has(> .site-footer) { padding-bottom: 0; }
+  body.has-bottom-nav > .site-footer { padding-bottom: calc(96px + var(--m-safe-bottom)); }
+
   .mobile-bottom-nav {
     position: fixed;
     bottom: 0;

@@ -1,7 +1,10 @@
 /* Mobile presentation for card registration and news detail pages. */
 @media (max-width: 600px) {
   html { overflow-x: clip; }
-  body.has-bottom-nav { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  /* The footer (last element) reserves room for the fixed bottom nav, so its
+     green background runs under the nav with no white strip above it. */
+  body.has-bottom-nav { padding-bottom: 0; }
+  body.has-bottom-nav .site-footer { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .demo-badge { display: inline-flex; align-items: center; gap: .35rem; margin: .75rem 0; padding: .35rem .65rem; border: 1px solid #d7b35a; border-radius: 999px; color: #73550b; background: #fff8df; font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
   .mobile-bottom-nav { position: fixed; z-index: 1000; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 64px; padding: .3rem .35rem max(.3rem, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--vcb-border, #e5e7eb); box-shadow: 0 -4px 18px rgb(7 76 49 / 10%); }
   .mobile-bottom-nav a { display: flex; min-width: 0; align-items: center; justify-content: center; flex-direction: column; gap: .2rem; padding: .35rem .15rem; color: var(--vcb-muted, #6b7280); font-size: .68rem; line-height: 1.15; text-align: center; text-decoration: none; }
