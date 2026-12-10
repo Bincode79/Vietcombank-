@@ -746,7 +746,7 @@
         if (overviewSection) {
           overviewSection.innerHTML = `
             <div class="dash-panel" style="text-align: center; padding: 40px;">
-              <p style="color: #d32f2f;">Không thể tải dữ liệu. Vui lòng thử lại sau.</p>
+              <p style="color: var(--vcb-danger);">Không thể tải dữ liệu. Vui lòng thử lại sau.</p>
               <button onclick="window.location.reload()" class="btn btn--primary">Tải lại</button>
             </div>
           `;

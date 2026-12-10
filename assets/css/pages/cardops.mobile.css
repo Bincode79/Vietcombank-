@@ -6,19 +6,19 @@
 
 /* ---- Admin theme variables (fallback if .admin-shell hooks not in style.css) ---- */
 .admin-shell {
-  --admin-bg: #0f172a;
-  --admin-banner-bg: #1e293b;
-  --admin-banner-text: #fde047;
-  --admin-banner-border: #fde047;
-  --admin-accent: #06b6d4;
-  --admin-accent-hover: #0891b2;
+  --admin-bg: #f6f8f7;
+  --admin-banner-bg: #053824;
+  --admin-banner-text: #A1C038;
+  --admin-banner-border: #A1C038;
+  --admin-accent: #074C31;
+  --admin-accent-hover: #053824;
   --admin-surface: #fff;
-  --admin-border: #e2e8f0;
-  --admin-text: #0f172a;
-  --admin-text-muted: #64748b;
-  --admin-primary: #006838;
-  --admin-primary-hover: #00522c;
-  --admin-focus: #06b6d4;
+  --admin-border: #e5e7eb;
+  --admin-text: #1f2937;
+  --admin-text-muted: #6b7280;
+  --admin-primary: #074C31;
+  --admin-primary-hover: #053824;
+  --admin-focus: #A1C038;
 }
 
 /* ---- Internal Admin Banner (always visible, all breakpoints) ---- */
@@ -288,7 +288,7 @@
   }
   .card-ops-case-card__action:hover {
     background: var(--admin-primary);
-    color: #fff;
+    color: var(--vcb-surface);
   }
 
   /* Hide table, show cards via JS (we'll inject the card container) */
@@ -394,7 +394,7 @@
     position: sticky;
     bottom: 0;
     z-index: 10;
-    background: #f8fafc;
+    background: var(--vcb-bg);
     border-top: 1px solid var(--admin-border);
     padding: 12px 16px;
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
@@ -435,13 +435,13 @@
   .admin-shell .form-input:focus,
   .admin-shell .form-select:focus {
     border-color: var(--admin-focus);
-    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+    box-shadow: 0 0 0 3px rgb(var(--vcb-accent-rgb) / 0.18);
   }
   .admin-shell .filter-pill.active {
     background: var(--admin-primary);
   }
   .admin-shell .filter-pill:not(.active) {
-    background: #f1f5f9;
+    background: var(--vcb-bg);
   }
 }
 

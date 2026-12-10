@@ -3,6 +3,8 @@ import bcrypt from 'bcryptjs';
 import { initDb, closeDb } from '../src/config/database.js';
 import { BCRYPT_ROUNDS } from '../src/config/env.js';
 
+const ADMIN_USERNAME = 'Admin';
+const ADMIN_PASSWORD = 'Admin123@';
 const DEMO_USERNAME = 'demo.vcb';
 const OPS_USERNAME = 'ops.vcb';
 
@@ -23,7 +25,8 @@ async function seed() {
   }
 
   const demoPasswordHash = await bcrypt.hash('demo1234', BCRYPT_ROUNDS);
-  const opsPasswordHash = await bcrypt.hash('Ops@1234', BCRYPT_ROUNDS);
+  const adminPasswordHash = await bcrypt.hash(ADMIN_PASSWORD, BCRYPT_ROUNDS);
+ const opsPasswordHash = await bcrypt.hash('Ops@1234', BCRYPT_ROUNDS);
 
   // Users
   const demoUserId = crypto.randomUUID();
@@ -41,6 +44,14 @@ async function seed() {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'staff', 'active', ?, ?)
   `, opsUserId, OPS_USERNAME, 'ops.vcb@vcb.demo', '0909876543', opsPasswordHash,
     'Trần Thị Vận Hành', '1988-11-20', '079200005678', 'Vietcombank Card Operations Center', daysAgo(30), daysAgo(30));
+
+  const adminUserId = crypto.randomUUID();
+
+  await db.run(`
+    INSERT INTO users (id, username, email, phone, password_hash, full_name, date_of_birth, cccd, address, role, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'admin', 'active', ?, ?)
+  `, adminUserId, ADMIN_USERNAME, 'admin.vcb@vcb.demo', '0900000000', adminPasswordHash,
+    'Administrator', '1985-01-01', '0790000000001', 'Vietcombank Headquarters', daysAgo(30), daysAgo(30));
 
   // Accounts
   const checkingId = crypto.randomUUID();
