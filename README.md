@@ -19,6 +19,7 @@ Sau đó truy cập:
 - Đăng nhập Demo: `http://localhost:8000/pages/auth/login.html`
 - Dashboard VCB Digital: `http://localhost:8000/dashboard.html` (sau khi đăng nhập demo)
 - Hệ thống Điều phối Thẻ (Card Ops): `http://localhost:8000/pages/card-ops/`
+- Tra cứu trạng thái hồ sơ: `http://localhost:8000/pages/tra-cuu/`
 
 ## Cấu trúc chính
 
@@ -35,10 +36,12 @@ Sau đó truy cập:
 │   ├── js/
 │   │   ├── cards.js            # Carousel, lọc loại/cấp/phí/tìm kiếm, modal chi tiết/nâng/huỷ thẻ
 │   │   ├── news.js             # Lọc chuyên mục & phân trang "Xem thêm"
+│   │   ├── lookup.js           # Tra cứu trạng thái hồ sơ: validation + render hồ sơ minh họa
 │   │   └── registration.js     # Form đăng ký mở thẻ 5 bước + validation
 │   └── images/                 # Ảnh SVG thẻ, tin tức và icon cục bộ
 └── pages/
     ├── auth/login.html         # Đăng nhập VCB Digibank (chế độ Demo)
+    ├── tra-cuu/index.html      # Tra cứu & kiểm tra trạng thái hồ sơ mở thẻ (khách hàng)
     ├── card-ops/index.html     # Điều phối trạng thái hồ sơ thẻ (nội bộ)
     ├── cards/dang-ky-the/      # 8 trang đăng ký mở thẻ trực tuyến
     └── news/                   # 8 trang chi tiết tin tức, ưu đãi và sự kiện
@@ -50,3 +53,4 @@ Sau đó truy cập:
 - **Đăng ký thẻ 5 bước (`pages/cards/dang-ky-the/*.html`)**: Luồng UI thử nghiệm dùng dữ liệu giả lập, xác nhận/chỉnh sửa trước khi hoàn tất; không gửi dữ liệu cá nhân tới API và không tạo mã hồ sơ. Không nhập thông tin định danh, liên hệ, tài khoản hay thẻ thật.
 - **VCB Digibank Demo (`pages/auth/login.html` → `dashboard.html`)**: Nút điền nhanh tài khoản thử nghiệm (`demo.vcb`), quản lý tài khoản, chuyển tiền 24/7, thanh toán hóa đơn/nạp thẻ, khóa/mở & chỉnh hạn mức thẻ, mở sổ tiết kiệm, trả dư nợ thẻ, cài đặt và hộp thông báo.
 - **Card Ops (`pages/card-ops/index.html`)**: Thống kê KPI 5 trạng thái, lọc & tìm kiếm theo mã hồ sơ/tên/SĐT/CCCD, drawer cập nhật trạng thái, yêu cầu bổ sung chứng từ/hạn chót và ghi nhận nhật ký điều phối.
+- **Tra cứu hồ sơ (`pages/tra-cuu/index.html`)**: Kiểm tra trạng thái hồ sơ mở thẻ theo số điện thoại, số CCCD hoặc mã hồ sơ; hiển thị badge 5 trạng thái (tiếp nhận/thẩm định/bổ sung/phê duyệt/từ chối), timeline tiến trình, danh sách chứng từ cần bổ sung kèm hạn chót và lý do từ chối.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Tra cứu trạng thái hồ sơ mở thẻ Vietcombank bằng số điện thoại hoặc số CCCD.">
+  <meta name="description" content="Tra cứu và kiểm tra trạng thái hồ sơ mở thẻ Vietcombank bằng số điện thoại, số CCCD hoặc mã hồ sơ.">
   <title>Tra cứu hồ sơ mở thẻ | Vietcombank</title>
   <link rel="stylesheet" href="../../style.css">
   <link rel="stylesheet" href="../../assets/css/pages/content.mobile.css">
@@ -90,38 +90,24 @@
       <div class="container">
         <div class="lookup-card">
           <h1 class="lookup-card__title">Tra cứu hồ sơ mở thẻ</h1>
-          <p class="lookup-card__desc">Nhập số điện thoại hoặc số CCCD đã dùng khi đăng ký thẻ.</p>
+          <p class="lookup-card__desc">Nhập số điện thoại, số CCCD hoặc mã hồ sơ đã dùng khi đăng ký thẻ để kiểm tra trạng thái xử lý.</p>
 
           <form id="lookupForm" class="lookup-form" autocomplete="off" novalidate>
             <div class="lookup-tabs" role="radiogroup" aria-label="Tra cứu theo">
               <label class="lookup-tab"><input type="radio" name="lookupBy" value="phone" checked><span>Số điện thoại</span></label>
               <label class="lookup-tab"><input type="radio" name="lookupBy" value="id"><span>Số CCCD</span></label>
+              <label class="lookup-tab"><input type="radio" name="lookupBy" value="code"><span>Mã hồ sơ</span></label>
             </div>
             <div class="form-group">
               <label for="lookupValue" class="form-label" id="lookupLabel">Số điện thoại đăng ký</label>
-              <input type="text" id="lookupValue" class="form-input" inputmode="numeric" maxlength="12" placeholder="0900000000 (ví dụ giả lập)" aria-describedby="lookupError">
+              <input type="text" id="lookupValue" class="form-input" inputmode="numeric" maxlength="12" placeholder="0900000000 (ví dụ)" aria-describedby="lookupError">
               <span class="form-error" id="lookupError" aria-live="polite"></span>
             </div>
-            <button type="submit" class="btn btn--primary lookup-form__submit">Tra cứu</button>
+            <button type="submit" class="btn btn--primary lookup-form__submit">Kiểm tra hồ sơ</button>
           </form>
         </div>
 
-        <div id="lookupResult" class="lookup-result hidden" aria-live="polite">
-          <div class="lookup-result__head">
-            <div>
-              <p class="lookup-result__label">Hồ sơ của</p>
-              <p class="lookup-result__who" id="lookupWho"></p>
-            </div>
-            <span class="lookup-result__badge">Minh họa</span>
-          </div>
-          <ol class="lookup-timeline">
-            <li class="is-done"><strong>Đã tiếp nhận hồ sơ</strong><span>Hồ sơ đăng ký trực tuyến đã được ghi nhận</span></li>
-            <li class="is-current"><strong>Đang thẩm định</strong><span>Ngân hàng đang kiểm tra thông tin và điều kiện</span></li>
-            <li><strong>Phát hành thẻ</strong><span>Thẻ được in và kích hoạt sẵn</span></li>
-            <li><strong>Giao thẻ</strong><span>Giao tận nơi hoặc nhận tại chi nhánh đã chọn</span></li>
-          </ol>
-          <p class="lookup-result__note">Bản mô phỏng không lưu hồ sơ nên trạng thái trên chỉ là minh họa. Hỗ trợ: <a href="tel:1900545413">1900 54 54 13</a>.</p>
-        </div>
+        <div id="lookupResults" class="lookup-results hidden" aria-live="polite"></div>
       </div>
     </section>
   </main>

@@ -196,16 +196,16 @@
   .registration-form .radio-group { flex-direction: row; flex-wrap: wrap; gap: 4px 20px; }
 }
 
-/* ===== Lookup page: Tra cứu hồ sơ mở thẻ ===== */
+/* ===== Lookup page: Tra cứu & kiểm tra trạng thái hồ sơ mở thẻ ===== */
 .lookup-section { padding: 16px 0 32px; }
-.lookup-section .container { max-width: 560px; }
-.lookup-card, .lookup-result { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
+.lookup-section .container { max-width: 640px; }
+.lookup-card, .lookup-result, .lookup-results { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
 .lookup-card__title { margin: 0 0 4px; font-size: 20px; line-height: 1.3; color: var(--vcb-primary, #074c31); }
 .lookup-card__desc { margin: 0 0 14px; font-size: 13.5px; color: #4b5563; line-height: 1.45; }
-.lookup-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 14px; background: #eef4f0; border-radius: 10px; }
+.lookup-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; background: #eef4f0; border-radius: 10px; }
 .lookup-tab { position: relative; display: flex; }
 .lookup-tab input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.lookup-tab span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: #374151; }
+.lookup-tab span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 4px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: #374151; text-align: center; }
 .lookup-tab input:checked + span { background: #fff; color: var(--vcb-primary, #074c31); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .lookup-tab input:focus-visible + span { outline: 2px solid var(--vcb-primary, #074c31); outline-offset: 2px; }
 .lookup-form .form-group { margin-bottom: 14px; }
@@ -213,13 +213,41 @@
 .lookup-form .form-input { width: 100%; box-sizing: border-box; min-height: 44px; }
 .lookup-form .form-error:not(:empty) { display: block; margin-top: 4px; font-size: 12.5px; color: #b42318; }
 .lookup-form__submit { width: 100%; min-height: 46px; justify-content: center; }
-.lookup-result { margin-top: 12px; }
-.lookup-result.hidden { display: none; }
-.lookup-result__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+.lookup-results { margin-top: 12px; }
+.lookup-results.hidden { display: none; }
+.lookup-summary { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #eef2f0; }
 .lookup-result__label { margin: 0; font-size: 12px; color: #6b7280; }
 .lookup-result__who { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: #111; }
 .lookup-result__badge { padding: 3px 10px; border-radius: 999px; background: #fff7e0; color: #8a5a00; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-.lookup-timeline { list-style: none; margin: 0; padding: 0; }
+.lookup-results__count { margin: 10px 0 4px; font-size: 13px; color: #4b5563; }
+.lookup-results__count strong { color: var(--vcb-primary, #074c31); }
+.lookup-case { margin-top: 12px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; }
+.lookup-case__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.lookup-case__id { font-size: 12px; font-weight: 700; letter-spacing: .03em; color: #6b7280; }
+.lookup-case__product { margin: 2px 0 0; font-size: 16px; color: #111; }
+.lookup-case__headline { margin: 8px 0 0; font-size: 13px; color: #4b5563; line-height: 1.45; }
+.lookup-status { flex-shrink: 0; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.lookup-status--received { background: #eef2f7; color: #475569; border: 1px solid #dbe3ec; }
+.lookup-status--review { background: #fff7e0; color: #8a5a00; border: 1px solid #f3d98b; }
+.lookup-status--supplement { background: #ffefe6; color: #b45309; border: 1px solid #f5c89b; }
+.lookup-status--approved { background: #e7f6ec; color: #166534; border: 1px solid #b7e3c4; }
+.lookup-status--rejected { background: #fdeaea; color: #b42318; border: 1px solid #f3b8b8; }
+.lookup-case__meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; }
+.lookup-case__meta div { min-width: 0; }
+.lookup-case__meta dt { font-size: 11px; color: #6b7280; }
+.lookup-case__meta dd { margin: 2px 0 0; font-size: 12.5px; font-weight: 600; color: #111; }
+.lookup-alert { margin-top: 12px; padding: 12px; border-radius: 10px; }
+.lookup-alert--supplement { background: #fffaf0; border: 1px solid #f5c89b; }
+.lookup-alert--rejected { background: #fef3f2; border: 1px solid #f3b8b8; }
+.lookup-alert__title { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #111; }
+.lookup-alert__deadline { margin: 8px 0 0; font-size: 12.5px; color: #4b5563; line-height: 1.45; }
+.lookup-alert__deadline strong { color: #b45309; }
+.lookup-alert__text { margin: 0 0 6px; font-size: 12.5px; color: #4b5563; line-height: 1.45; }
+.lookup-alert__text:last-child { margin-bottom: 0; }
+.lookup-docs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.lookup-doc { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #374151; line-height: 1.4; }
+.lookup-doc svg { flex-shrink: 0; margin-top: 2px; color: #b45309; }
+.lookup-timeline { list-style: none; margin: 14px 0 0; padding: 0; }
 .lookup-timeline li { position: relative; padding: 0 0 14px 28px; }
 .lookup-timeline li::before { content: ''; position: absolute; left: 0; top: 2px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #cbd5e1; background: #fff; }
 .lookup-timeline li::after { content: ''; position: absolute; left: 7px; top: 20px; bottom: 0; width: 2px; background: #e2e8f0; }
@@ -228,10 +256,25 @@
 .lookup-timeline li.is-done::before { border-color: var(--vcb-primary, #074c31); background: var(--vcb-primary, #074c31); }
 .lookup-timeline li.is-done::after { background: var(--vcb-primary, #074c31); }
 .lookup-timeline li.is-current::before { border-color: #7cb342; box-shadow: 0 0 0 4px rgba(124,179,66,.2); }
+.lookup-timeline li.is-warning::before { border-color: #d97706; background: #fef3c7; box-shadow: 0 0 0 4px rgba(217,119,6,.15); }
+.lookup-timeline li.is-warning::after { background: #fcd9a8; }
+.lookup-timeline li.is-rejected::before { border-color: #b42318; background: #b42318; }
 .lookup-timeline strong { display: block; font-size: 14px; color: #111; }
-.lookup-timeline li:not(.is-done):not(.is-current) strong { color: #6b7280; }
+.lookup-timeline li:not(.is-done):not(.is-current):not(.is-warning):not(.is-rejected) strong { color: #6b7280; }
+.lookup-timeline li.is-rejected strong { color: #b42318; }
 .lookup-timeline span { display: block; margin-top: 2px; font-size: 12.5px; color: #6b7280; line-height: 1.4; }
-.lookup-result__note { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid #eef2f0; font-size: 12px; color: #6b7280; line-height: 1.45; }
+.lookup-case__note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #eef2f0; font-size: 12px; color: #6b7280; line-height: 1.45; }
+.lookup-empty { margin-top: 14px; padding: 28px 16px; text-align: center; border: 1px dashed #cbd5e1; border-radius: 12px; color: #6b7280; }
+.lookup-empty svg { margin-bottom: 8px; color: #9ca3af; }
+.lookup-empty__title { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #374151; }
+.lookup-empty__text { margin: 0; font-size: 13px; line-height: 1.5; }
+.lookup-empty__text a { color: var(--vcb-primary, #074c31); font-weight: 600; }
+.lookup-results__note { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid #eef2f0; font-size: 12px; color: #6b7280; line-height: 1.45; }
+.lookup-results__note a { color: var(--vcb-primary, #074c31); font-weight: 600; }
+@media (max-width: 480px) {
+  .lookup-case__meta { grid-template-columns: 1fr; gap: 6px; }
+  .lookup-tab span { font-size: 11.5px; }
+}
 
 /* Income: drop the duplicate error line; the hint above already states the minimum and turns red */
 .registration-form .form-group:has(> #monthlyIncome) .form-error { display: none; }
