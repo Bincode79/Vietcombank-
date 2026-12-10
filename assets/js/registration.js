@@ -7,6 +7,16 @@
 (function() {
   'use strict';
 
+  // Gốc website suy ra từ vị trí file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
+  const SITE_ROOT = (function() {
+    const el = document.currentScript;
+    return el && el.src ? el.src.replace(/assets\/js\/[^/]*$/, '') : '/';
+  })();
+  function toSite(path) {
+    if (!path || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path)) return path;
+    return SITE_ROOT + String(path).replace(/^\/+/, '');
+  }
+
   const CARDS_DATA = window.CARDS_DATA || [];
   const STEP_TITLES = [
     'Chọn thẻ',
@@ -72,8 +82,7 @@
   }
 
   function normalizeAssetPath(path) {
-    if (!path) return '/assets/images/cards/visa-classic.png';
-    return path.startsWith('/') ? path : '/' + path;
+    return toSite(path || 'assets/images/cards/visa-classic.png');
   }
 
   function init() {

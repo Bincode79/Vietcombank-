@@ -6,6 +6,16 @@
 (function() {
   'use strict';
 
+  // Gốc website suy ra từ vị trí file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
+  const SITE_ROOT = (function() {
+    const el = document.currentScript;
+    return el && el.src ? el.src.replace(/assets\/js\/[^/]*$/, '') : '/';
+  })();
+  function toSite(path) {
+    if (!path || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path)) return path;
+    return SITE_ROOT + String(path).replace(/^\/+/, '');
+  }
+
   const NEWS_DATA = window.NEWS_DATA || [];
   let apiNewsData = [];
 
@@ -34,9 +44,9 @@
       title: article.title || '',
       summary: article.summary || '',
       category,
-      image: article.image || article.thumbnail || 'assets/images/news/placeholder.svg',
+      image: toSite(article.image || article.thumbnail || 'assets/images/news/placeholder.svg'),
       date: article.date || article.published_at || article.publishedAt || '',
-      link: article.link || `/pages/news/${CATEGORY_DIRS[category] || 'tin-tuc'}/${slug}.html`,
+      link: toSite(article.link || `pages/news/${CATEGORY_DIRS[category] || 'tin-tuc'}/${slug}.html`),
       tag: article.tag || '',
       ended: !!article.ended
     };
@@ -118,7 +128,7 @@
       <article class="news-item${item.ended ? ' news-item--ended' : ''}" role="listitem" data-category="${esc(item.category)}">
         <a href="${esc(item.link)}" class="news-link">
           <div class="news-image">
-            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" onerror="this.src='assets/images/news/placeholder.svg'">
+            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" onerror="this.src='${esc(toSite('assets/images/news/placeholder.svg'))}'">
             ${item.tag ? `<span class="news-tag">${esc(item.tag)}</span>` : ''}
             ${item.ended ? '<span class="news-tag news-tag--ended">Đã kết thúc</span>' : ''}
           </div>

@@ -6,6 +6,16 @@
 (function() {
   'use strict';
 
+  // Gốc website suy ra từ vị trí file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
+  const SITE_ROOT = (function() {
+    const el = document.currentScript;
+    return el && el.src ? el.src.replace(/assets\/js\/[^/]*$/, '') : '/';
+  })();
+  function toSite(path) {
+    if (!path || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path)) return path;
+    return SITE_ROOT + String(path).replace(/^\/+/, '');
+  }
+
   const CARDS_DATA = window.CARDS_DATA || [];
   let apiCardsData = [];
 
@@ -34,7 +44,8 @@
   }
 
   function getCardsData() {
-    return apiCardsData.length > 0 ? apiCardsData : CARDS_DATA;
+    const list = apiCardsData.length > 0 ? apiCardsData : CARDS_DATA;
+    return list.map(c => ({ ...c, image: toSite(c.image), ctaLink: toSite(c.ctaLink) }));
   }
 
   function getHighlights(card) {

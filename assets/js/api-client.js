@@ -6,6 +6,16 @@
 (function() {
   'use strict';
 
+  // Gốc website suy ra từ vị trí file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
+  const SITE_ROOT = (function() {
+    const el = document.currentScript;
+    return el && el.src ? el.src.replace(/assets\/js\/[^/]*$/, '') : '/';
+  })();
+  function toSite(path) {
+    if (!path || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path)) return path;
+    return SITE_ROOT + String(path).replace(/^\/+/, '');
+  }
+
   const API_BASE_URL = window.VCB_API_BASE || 'http://localhost:3000/api';
   const TOKEN_KEY = 'vcb_access_token';
   const REFRESH_TOKEN_KEY = 'vcb_refresh_token';
@@ -82,8 +92,8 @@
           // Clear tokens and redirect to login
           clearTokens();
           clearCurrentUser();
-          if (window.location.pathname !== '/pages/auth/login.html') {
-            window.location.href = '/pages/auth/login.html';
+          if (!window.location.pathname.endsWith('/pages/auth/login.html')) {
+            window.location.href = toSite('pages/auth/login.html');
           }
           throw new Error('SESSION_EXPIRED');
         }

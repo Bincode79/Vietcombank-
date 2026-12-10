@@ -6,6 +6,15 @@
 (function() {
   'use strict';
 
+  // Gốc website suy ra từ vị trí script.js: chạy được cả qua server lẫn mở file trực tiếp.
+  const SITE_ROOT = (function() {
+    const el = document.currentScript;
+    return el && el.src ? el.src.replace(/script\.js(?:[?#].*)?$/, '') : '/';
+  })();
+  function siteUrl(path) {
+    return SITE_ROOT + String(path).replace(/^\/+/, '');
+  }
+
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -422,9 +431,9 @@
       const params = new URLSearchParams(window.location.search);
       const next = params.get('next');
       if (next && next.startsWith('/') && !next.startsWith('//')) {
-        return next;
+        return siteUrl(next);
       }
-      return '/dashboard.html';
+      return siteUrl('dashboard.html');
     }
 
     loginForm.addEventListener('submit', function(e) {
@@ -540,7 +549,7 @@
   if (document.body.classList.contains('dashboard-page')) {
     // Check if user is logged in via API
     if (!window.VCB || !window.VCB.api || !window.VCB.api.isLoggedIn()) {
-      window.location.href = '/pages/auth/login.html';
+      window.location.href = siteUrl('pages/auth/login.html');
       return;
     }
 
@@ -1092,7 +1101,7 @@
       btn.addEventListener('click', function() {
         const action = this.dataset.action;
         if (action === 'open-card') {
-          window.location.href = '/pages/cards/dang-ky-the/visa-classic.html';
+          window.location.href = siteUrl('pages/cards/dang-ky-the/visa-classic.html');
           return;
         }
         if (actionMap[action]) switchSection(actionMap[action]);
@@ -1167,7 +1176,7 @@
     document.getElementById('logoutBtn')?.addEventListener('click', function(e) {
       e.preventDefault();
       sessionStorage.removeItem('vcb_logged_in');
-      window.location.href = '/index.html';
+      window.location.href = siteUrl('index.html');
     });
 
     // Current date
@@ -1481,11 +1490,11 @@
       if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
         try {
           await window.VCB.api.logout();
-          window.location.href = '/pages/auth/login.html';
+          window.location.href = siteUrl('pages/auth/login.html');
         } catch (error) {
           console.error('Logout error:', error);
           // Force logout even if API fails
-          window.location.href = '/pages/auth/login.html';
+          window.location.href = siteUrl('pages/auth/login.html');
         }
       }
     });
