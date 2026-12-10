@@ -6338,6 +6338,20 @@ footer#footer {
   color: var(--vcb-surface);
 }
 
+.footer__links-inline a,
+.footer__links-inline .footer__link-inert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vcb-text-secondary);
+  font-size: 13px;
+  text-decoration: none;
+}
+.footer__links-inline .footer__link-inert:hover {
+  color: var(--vcb-text-secondary);
+  cursor: default;
+}
+
 /* Dashboard Interactive Panels */
 .dash-grid-2 {
   display: grid;
