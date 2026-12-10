@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam">
   <meta property="og:description" content="Ngân hàng thương mại cổ phần Ngoại thương Việt Nam - Dịch vụ ngân hàng số toàn diện">
-  <meta property="og:image" content="assets/images/vcb-logo.png">
+  <meta property="og:image" content="assets/images/vcb-logo.jpg">
   <meta property="og:url" content="http://localhost:8000/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam">
@@ -69,7 +69,6 @@
           <a href="index.html" class="main-nav__logo" aria-label="Vietcombank - Trang chủ">
             <img src="assets/images/brands/vietcombank-logo.svg" alt="Vietcombank" width="120" height="41" class="brand-logo brand-logo--header">
           </a>
-          <span class="demo-badge">DỮ LIỆU DEMO</span>
 
           <!-- Desktop Menu -->
           <ul class="main-nav__menu" role="menubar">
@@ -77,7 +76,7 @@
             <li role="none"><a href="#newsSection" role="menuitem" class="main-nav__link">Tin tức &amp; Ưu đãi</a></li>
             <li role="none"><a href="pages/cards/dang-ky-the/visa-classic.html" role="menuitem" class="main-nav__link">Đăng ký thẻ</a></li>
             <li role="none"><a href="pages/auth/login.html" role="menuitem" class="main-nav__link">Ngân hàng số</a></li>
-            <li role="none"><a href="#footer" role="menuitem" class="main-nav__link">Hỗ trợ</a></li>
+            <li role="none"><span role="menuitem" class="main-nav__link footer__link-inert">Hỗ trợ</span></li>
           </ul>
 
           <!-- Mobile Menu Toggle -->
@@ -108,7 +107,7 @@
         <li><a href="#newsSection" class="mobile-menu__link">Tin tức &amp; Ưu đãi</a></li>
         <li><a href="pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link">Đăng ký thẻ</a></li>
         <li><a href="pages/auth/login.html" class="mobile-menu__link">Ngân hàng số</a></li>
-        <li><a href="#footer" class="mobile-menu__link">Hỗ trợ</a></li>
+        <li><span class="footer__link-inert mobile-menu__link">Hỗ trợ</span></li>
         <li class="mobile-menu__divider"></li>
         <li><a href="pages/auth/login.html" class="mobile-menu__link mobile-menu__link--cta">Đăng nhập</a></li>
         <li><a href="pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link mobile-menu__link--primary">Mở thẻ ngay</a></li>
@@ -127,7 +126,7 @@
       <div class="hero__slider" id="heroSlider" role="region" aria-label="Banner quảng cáo">
         <div class="hero__slides">
           <div class="hero__slide active">
-            <img src="assets/images/Desktop_HahaVisa.jpg" alt="Thẻ Vietcombank - Ưu đãi Visa" class="hero__image">
+            <img src="assets/images/Desktop_HahaVisa.jpg" alt="Thẻ Vietcombank - Ưu đãi Visa" class="hero__image" fetchpriority="high" decoding="async">
             <div class="hero__content">
               <h2 class="hero__title">Thẻ Visa Vietcombank - <span class="hero__title-accent">Sống chill, chi tiêu thảnh thơi</span></h2>
               <p class="hero__subtitle">Đa dạng thẻ tín dụng, ghi nợ với ưu đãi hoàn tiền và đăng ký online</p>
@@ -226,7 +225,7 @@
             </h2>
             <p class="section__subtitle">Đa dạng loại thẻ, ưu đãi độc quyền, đăng ký online 5 phút</p>
           </div>
-          <a href="#cardsSection" id="resetCardsFilters" class="section__view-all">Xem tất cả thẻ
+          <a href="#cardsSection" id="resetCardsFilters" class="section__view-all">Đặt lại bộ lọc
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
@@ -350,7 +349,7 @@
             </h2>
             <p class="section__subtitle">Cập nhật thông tin mới nhất, chương trình ưu đãi độc quyền từ Vietcombank</p>
           </div>
-          <a href="#newsSection" id="viewAllNews" class="section__view-all">Xem tất cả
+          <a href="#newsSection" id="viewAllNews" class="section__view-all">Hiện tất cả
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
@@ -425,6 +424,7 @@
         <div class="footer__col">
           <h3 class="footer__title">Dịch vụ thẻ trực tuyến</h3>
           <ul class="footer__links">
+            <li><a href="pages/cards/index.html"><strong>Danh mục tất cả sản phẩm thẻ</strong></a></li>
             <li><a href="pages/cards/dang-ky-the/visa-infinite.html">Đăng ký Visa Infinite</a></li>
             <li><a href="pages/cards/dang-ky-the/mastercard-world.html">Đăng ký Mastercard World</a></li>
             <li><a href="pages/cards/dang-ky-the/visa-platinum.html">Đăng ký Visa Platinum</a></li>
@@ -472,10 +472,10 @@
           <p><strong>Hotline (minh họa):</strong> <a href="tel:1900545413">1900 54 54 13</a></p>
         </div>
         <div class="footer__links-inline">
-          <span class="footer__link-inert">Chính sách bảo mật</span>
-          <span class="footer__link-inert">Điều khoản sử dụng</span>
+          <a href="pages/legal/privacy.html">Chính sách bảo mật</a>
+          <a href="pages/legal/terms.html">Điều khoản sử dụng</a>
         </div>
-        <p class="footer__copyright">© 2026 — Bản demo giao diện, phi thương mại. Thương hiệu &amp; logo thuộc về Vietcombank.</p>
+        <p class="footer__copyright">© 2026 — Giao diện tham khảo, phi thương mại. Thương hiệu &amp; logo thuộc về Vietcombank.</p>
       </div>
     </div>
   </footer>

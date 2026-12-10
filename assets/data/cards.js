@@ -1,6 +1,6 @@
 // Vietcombank Cards Data - Static demo catalog for homepage & registration pages
-// Màu sắc brand: #074C31 (xanh đậm), #A1C038 (xanh nhạt)
-// Lưu ý: Thông tin phí, hạn mức và ưu đãi mang tính chất tham khảo mô phỏng (Demo).
+// Màu sắc brand: #0055A5 (xanh đậm), #5B9BD5 (xanh nhạt)
+// Lưu ý: Thông tin phí, hạn mức và ưu đãi mang tính chất tham khảo mô phỏng.
 
 const CARDS_DATA = [
   {
@@ -14,13 +14,13 @@ const CARDS_DATA = [
     image: 'assets/images/cards/visa-infinite.png',
     shortDesc: 'Thẻ tín dụng cao cấp nhất với đặc quyền sân bay, bảo hiểm du lịch và hoàn tiền.',
     benefits: [
-      'Đặc quyền phòng chờ sân bay Priority Pass (tham khảo demo)',
+      'Đặc quyền phòng chờ sân bay Priority Pass(tham khảo)',
       'Bảo hiểm du lịch quốc tế mức tham khảo tới 500 triệu VNĐ',
-      'Hoàn tiền chi tiêu thẻ tới 5% theo thể lệ demo'
+      'Hoàn tiền chi tiêu thẻ tới 5% theo thể lệ'
     ],
     annualFee: '4.000.000 VNĐ/năm',
     highlights: [{ label: 'HOÀN TIỀN CHI TIÊU', value: 'Đến 5%' }, { label: 'MIỄN LÃI', value: 'Đến 55 ngày' }],
-    promo: 'Miễn phí năm đầu (Demo)',
+    promo: 'Miễn phí năm đầu',
     minAge: 21,
     requireIncome: true,
     minIncome: 50000000,
@@ -31,8 +31,8 @@ const CARDS_DATA = [
     ],
     feeDetails: [
       { label: 'Phí thường niên (tham khảo)', value: '4.000.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ (demo)', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
-      { label: 'Hạn mức tham khảo (demo)', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Ưu đãi mở thẻ', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
+      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-infinite.html',
@@ -49,13 +49,13 @@ const CARDS_DATA = [
     image: 'assets/images/cards/mastercard-world.png',
     shortDesc: 'Thẻ tín dụng quốc tế ưu đãi du lịch, mua sắm và phòng chờ thương gia.',
     benefits: [
-      'Truy cập phòng chờ Lounge Key (tham khảo demo)',
+      'Truy cập phòng chờ Lounge Key(tham khảo)',
       'Bảo hiểm du lịch mức tham khảo 300 triệu VNĐ',
-      'Hoàn tiền giao dịch quốc tế tới 3% (tham khảo demo)'
+      'Hoàn tiền giao dịch quốc tế tới 3%(tham khảo)'
     ],
     annualFee: '2.500.000 VNĐ/năm',
     highlights: [{ label: 'HOÀN TIỀN CHI TIÊU', value: 'Đến 3%' }, { label: 'MIỄN LÃI', value: 'Đến 55 ngày' }],
-    promo: 'Miễn phí năm đầu (Demo)',
+    promo: 'Miễn phí năm đầu',
     minAge: 21,
     requireIncome: true,
     minIncome: 30000000,
@@ -66,8 +66,8 @@ const CARDS_DATA = [
     ],
     feeDetails: [
       { label: 'Phí thường niên (tham khảo)', value: '2.500.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ (demo)', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
-      { label: 'Hạn mức tham khảo (demo)', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Ưu đãi mở thẻ', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
+      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/mastercard-world.html',
@@ -84,13 +84,13 @@ const CARDS_DATA = [
     image: 'assets/images/cards/visa-platinum.png',
     shortDesc: 'Thẻ tín dụng hạng Bạch kim phù hợp khách hàng thường xuyên công tác và giao dịch.',
     benefits: [
-      'Ưu đãi phòng chờ nội địa (tham khảo demo)',
+      'Ưu đãi phòng chờ nội địa(tham khảo)',
       'Bảo hiểm du lịch mức tham khảo 200 triệu VNĐ',
-      'Tích điểm / hoàn tiền tới 2% (tham khảo demo)'
+      'Tích điểm / hoàn tiền tới 2%(tham khảo)'
     ],
     annualFee: '1.200.000 VNĐ/năm',
     highlights: [{ label: 'HOÀN TIỀN CHI TIÊU', value: 'Đến 2%' }, { label: 'MIỄN LÃI', value: 'Đến 55 ngày' }],
-    promo: 'Quà tặng điểm thưởng (Demo)',
+    promo: 'Quà tặng điểm thưởng',
     minAge: 18,
     requireIncome: true,
     minIncome: 15000000,
@@ -101,8 +101,8 @@ const CARDS_DATA = [
     ],
     feeDetails: [
       { label: 'Phí thường niên (tham khảo)', value: '1.200.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ (demo)', value: 'Tặng điểm thưởng khi kích hoạt (mô phỏng)' },
-      { label: 'Hạn mức tham khảo (demo)', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Ưu đãi mở thẻ', value: 'Tặng điểm thưởng khi kích hoạt (mô phỏng)' },
+      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-platinum.html',
@@ -119,13 +119,13 @@ const CARDS_DATA = [
     image: 'assets/images/cards/mastercard-gold.png',
     shortDesc: 'Thẻ tín dụng hạng Vàng cân bằng giữa phí thường niên và ưu đãi chi tiêu hằng ngày.',
     benefits: [
-      'Ưu đãi ẩm thực & mua sắm tại đối tác (tham khảo demo)',
+      'Ưu đãi ẩm thực & mua sắm tại đối tác(tham khảo)',
       'Bảo hiểm giao dịch thẻ mức tham khảo 100 triệu VNĐ',
-      'Hoàn tiền chi tiêu tới 1.5% (tham khảo demo)'
+      'Hoàn tiền chi tiêu tới 1.5%(tham khảo)'
     ],
     annualFee: '600.000 VNĐ/năm',
     highlights: [{ label: 'HOÀN TIỀN CHI TIÊU', value: 'Đến 1,5%' }, { label: 'MIỄN LÃI', value: 'Đến 45 ngày' }],
-    promo: 'Miễn phí năm đầu (Demo)',
+    promo: 'Miễn phí năm đầu',
     minAge: 18,
     requireIncome: true,
     minIncome: 8000000,
@@ -136,8 +136,8 @@ const CARDS_DATA = [
     ],
     feeDetails: [
       { label: 'Phí thường niên (tham khảo)', value: '600.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ (demo)', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
-      { label: 'Hạn mức tham khảo (demo)', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Ưu đãi mở thẻ', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
+      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/mastercard-gold.html',
@@ -160,7 +160,7 @@ const CARDS_DATA = [
     ],
     annualFee: '300.000 VNĐ/năm',
     highlights: [{ label: 'HOÀN TIỀN CHI TIÊU', value: 'Đến 1%' }, { label: 'MIỄN LÃI', value: 'Đến 45 ngày' }],
-    promo: 'Ưu đãi phí năm đầu (Demo)',
+    promo: 'Ưu đãi phí năm đầu',
     minAge: 18,
     requireIncome: true,
     minIncome: 5000000,
@@ -171,8 +171,8 @@ const CARDS_DATA = [
     ],
     feeDetails: [
       { label: 'Phí thường niên (tham khảo)', value: '300.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ (demo)', value: 'Ưu đãi phí phát hành/năm đầu (mô phỏng)' },
-      { label: 'Hạn mức tham khảo (demo)', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Ưu đãi mở thẻ', value: 'Ưu đãi phí phát hành/năm đầu (mô phỏng)' },
+      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-classic.html',
@@ -195,7 +195,7 @@ const CARDS_DATA = [
     ],
     annualFee: 'Miễn phí',
     highlights: [{ label: 'THANH TOÁN', value: 'Toàn cầu' }, { label: 'RÚT TIỀN ATM', value: 'Miễn phí' }],
-    promo: 'Quà mở thẻ lần đầu (Demo)',
+    promo: 'Quà mở thẻ lần đầu',
     minAge: 18,
     requireIncome: false,
     minIncome: 0,
@@ -205,7 +205,7 @@ const CARDS_DATA = [
       'Có CCCD 12 số còn hiệu lực'
     ],
     feeDetails: [
-      { label: 'Phí thường niên (tham khảo)', value: 'Miễn phí theo chính sách demo' },
+      { label: 'Phí thường niên (tham khảo)', value: 'Miễn phí theo chính sách' },
       { label: 'Chứng minh thu nhập', value: 'Không bắt buộc' },
       { label: 'Nguồn chi tiêu', value: 'Sử dụng số dư khả dụng trong tài khoản' }
     ],
@@ -230,7 +230,7 @@ const CARDS_DATA = [
     ],
     annualFee: 'Miễn phí',
     highlights: [{ label: 'THANH TOÁN', value: 'Toàn cầu' }, { label: 'RÚT TIỀN ATM', value: 'Miễn phí' }],
-    promo: 'Ưu đãi giao dịch online (Demo)',
+    promo: 'Ưu đãi giao dịch online',
     minAge: 18,
     requireIncome: false,
     minIncome: 0,
@@ -240,7 +240,7 @@ const CARDS_DATA = [
       'Có CCCD 12 số còn hiệu lực'
     ],
     feeDetails: [
-      { label: 'Phí thường niên (tham khảo)', value: 'Miễn phí theo chính sách demo' },
+      { label: 'Phí thường niên (tham khảo)', value: 'Miễn phí theo chính sách' },
       { label: 'Chứng minh thu nhập', value: 'Không bắt buộc' },
       { label: 'Nguồn chi tiêu', value: 'Sử dụng số dư khả dụng trong tài khoản' }
     ],
@@ -265,7 +265,7 @@ const CARDS_DATA = [
     ],
     annualFee: 'Miễn phí',
     highlights: [{ label: 'PHÁT HÀNH', value: 'Trực tuyến' }, { label: 'PHÍ NĂM', value: 'Miễn phí' }],
-    promo: 'Phát hành thẻ số nhanh (Demo)',
+    promo: 'Phát hành thẻ số nhanh',
     minAge: 18,
     requireIncome: false,
     minIncome: 0,
@@ -275,7 +275,7 @@ const CARDS_DATA = [
       'Có CCCD 12 số còn hiệu lực'
     ],
     feeDetails: [
-      { label: 'Phí thường niên (tham khảo)', value: 'Miễn phí theo chính sách demo' },
+      { label: 'Phí thường niên (tham khảo)', value: 'Miễn phí theo chính sách' },
       { label: 'Chứng minh thu nhập', value: 'Không bắt buộc' },
       { label: 'Nguồn chi tiêu', value: 'Sử dụng số dư khả dụng trong tài khoản' }
     ],
@@ -300,7 +300,7 @@ const CARDS_DATA = [
     ],
     annualFee: '50.000 VNĐ/năm',
     highlights: [{ label: 'ƯU ĐÃI', value: 'Sinh viên' }, { label: 'PHÍ NĂM', value: '50.000đ' }],
-    promo: 'Ưu đãi dành cho sinh viên (Demo)',
+    promo: 'Ưu đãi dành cho sinh viên',
     minAge: 18,
     requireIncome: false,
     minIncome: 0,
@@ -331,7 +331,7 @@ const CARD_TYPES = [
 
 const CARD_TIERS = [
   { value: 'all', label: 'Tất cả' },
-  { value: 'premium', label: 'Cao cấp (Platinum+)', color: '#074C31' },
+  { value: 'premium', label: 'Cao cấp (Platinum+)', color: '#006838' },
   { value: 'standard', label: 'Tiêu chuẩn (Gold)', color: '#A1C038' },
   { value: 'basic', label: 'Cơ bản (Classic)', color: '#666' }
 ];

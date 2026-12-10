@@ -58,6 +58,8 @@
     localStorage.removeItem('vcb_current_user');
   }
 
+  let _offlineWarned = false;
+
   // Base fetch wrapper with auth
   async function apiFetch(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
@@ -105,7 +107,11 @@
 
       return data;
     } catch (error) {
-      console.error('API Error:', error);
+      if (error.message === 'SESSION_EXPIRED') { throw error; }
+      if (!_offlineWarned) {
+        console.warn('VCB API Client: backend không phản hồi (' + API_BASE_URL + '). Sử dụng dữ liệu mô phỏng cục bộ.');
+        _offlineWarned = true;
+      }
       throw error;
     }
   }

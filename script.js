@@ -169,7 +169,7 @@
         e.preventDefault();
         const lang = this.dataset.lang;
         if (lang === 'en') {
-          showToast('English — sắp ra mắt. Nội dung demo hiện chỉ có tiếng Việt.', 'info');
+          showToast('English — sắp ra mắt. Nội dung hiện chỉ có tiếng Việt.', 'info');
           langSelector.classList.remove('open');
           toggle?.setAttribute('aria-expanded', 'false');
           return;
@@ -230,6 +230,10 @@
       });
     });
 
+    if (slides.length <= 1) {
+      heroSlider.querySelector('.hero__controls')?.classList.add('hero__controls--hidden');
+    }
+
     showSlide(0);
   }
 
@@ -262,6 +266,9 @@
       const q = homeSearchInput.value.trim();
       if (typeof window.filterCardsByQuery === 'function') {
         window.filterCardsByQuery(q);
+      }
+      if (typeof window.filterNewsByQuery === 'function') {
+        window.filterNewsByQuery(q);
       }
       if (shouldScroll) {
         const target = document.getElementById('cardsSection');
@@ -357,7 +364,7 @@
   if (loginForm) {
     let isSubmitting = false;
 
-    // Restore non-sensitive demo username if user chose "Ghi nhớ (Demo)"
+    // Restore non-sensitive demo username if user chose "Ghi nhớ"
     try {
       if (localStorage.getItem('vcb_demo_remember') === 'true') {
         const savedDemoUser = localStorage.getItem('vcb_demo_user') || '';
@@ -537,7 +544,7 @@
         sessionStorage.setItem('vcb_username', userVal);
 
         if (result) {
-          result.textContent = 'Đăng nhập chế độ Demo thành công! Đang chuyển tới VCB Digital...';
+          result.textContent = 'Đăng nhập thành công! Đang chuyển tới VCB Digital...';
           result.className = 'result-message success';
         }
         setButtonState(false, false);
@@ -1023,8 +1030,9 @@
 
       const recentBody = document.getElementById('transactionsBody');
       const fullBody = document.getElementById('transactionsFullBody');
-      if (recentBody) recentBody.innerHTML = renderRows(dashState.transactions.slice(0, 5));
-      if (fullBody) fullBody.innerHTML = renderRows(dashState.transactions);
+      const emptyRow = `<tr><td colspan="5" class="transactions-empty">Chưa có giao dịch nào. Giao dịch sẽ hiện ở đây sau khi bạn thực hiện chuyển tiền, thanh toán hoặc nạp thẻ.</td></tr>`;
+      if (recentBody) recentBody.innerHTML = dashState.transactions.length ? renderRows(dashState.transactions.slice(0, 5)) : emptyRow;
+      if (fullBody) fullBody.innerHTML = dashState.transactions.length ? renderRows(dashState.transactions) : emptyRow;
     }
 
     function showFeedback(id, msg, isSuccess) {
@@ -1526,4 +1534,40 @@
     });
 
   }
+
+  // ---------- Share buttons (trang chi tiết tin tức) ----------
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.share-btn[data-share]');
+    if (!btn) return;
+    e.preventDefault();
+    const url = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent(document.title);
+    const kind = btn.dataset.share;
+    if (kind === 'facebook') {
+      window.open('https://www.facebook.com/sharer/sharer.php?u=' + url, '_blank', 'noopener,width=600,height=500');
+      return;
+    }
+    if (kind === 'email') {
+      window.location.href = 'mailto:?subject=' + title + '&body=' + url;
+      return;
+    }
+    // Zalo & các kênh khác: sao chép liên kết
+    function copied() { showToast('Đã sao chép liên kết bài viết', 'success'); }
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = window.location.href;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) { /* noop */ }
+      ta.remove();
+      copied();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(window.location.href).then(copied, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
 })();

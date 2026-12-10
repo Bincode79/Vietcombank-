@@ -37,7 +37,7 @@
           return true;
         }
       } catch (error) {
-        console.error('Failed to load cards from API:', error);
+        console.info('Cards: backend offline, dùng dữ liệu cục bộ.');
       }
     }
     return false;
@@ -176,7 +176,7 @@
     if (pills) {
       pills.innerHTML = `
         <label class="tier-pill"><input type="radio" name="tier" value="all" checked><span>Tất cả</span></label>
-        <label class="tier-pill" style="--tier-color:#074C31"><input type="radio" name="tier" value="premium"><span>Cao cấp</span></label>
+        <label class="tier-pill" style="--tier-color:#006838"><input type="radio" name="tier" value="premium"><span>Cao cấp</span></label>
         <label class="tier-pill" style="--tier-color:#A1C038"><input type="radio" name="tier" value="standard"><span>Tiêu chuẩn</span></label>
         <label class="tier-pill" style="--tier-color:#666"><input type="radio" name="tier" value="basic"><span>Cơ bản</span></label>
       `;
@@ -192,7 +192,7 @@
     const cards = getFilteredCards();
 
     if (metaEl) {
-      metaEl.textContent = `Hiển thị ${cards.length} / ${getCardsData().length} sản phẩm thẻ • Biểu phí & ưu đãi mang tính tham khảo (Demo)`;
+      metaEl.textContent = `Hiển thị ${cards.length} / ${getCardsData().length} sản phẩm thẻ • Biểu phí & ưu đãi mang tính tham khảo`;
     }
 
     if (!cards.length) {
@@ -415,7 +415,7 @@
           </header>
           <div class="modal-body">
             ${hasOptions ? `
-              <p class="modal-notice">Chọn thẻ cấp cao hơn để nâng cấp. Phí năm đầu có thể được miễn theo chương trình ưu đãi (demo).</p>
+              <p class="modal-notice">Chọn thẻ cấp cao hơn để nâng cấp. Phí năm đầu có thể được miễn theo chương trình ưu đãi.</p>
               <div class="upgrade-options">
                 ${upgradeOptions.map((opt, idx) => `
                   <label class="upgrade-option" data-target-id="${esc(opt.id)}">
@@ -585,7 +585,7 @@
     toast.className = `toast toast-${type}`;
     const icon = type === 'success'
       ? '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#16a34a" stroke-width="2"/><path d="M5 10l3 3 5-5" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-      : '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#074C31" stroke-width="2"/><path d="M10 6v5M10 13v1" stroke="#074C31" stroke-width="2" stroke-linecap="round"/></svg>';
+      : '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" stroke="#006838" stroke-width="2"/><path d="M10 6v5M10 13v1" stroke="#006838" stroke-width="2" stroke-linecap="round"/></svg>';
     toast.innerHTML = `${icon}<span>${message}</span>`;
     document.body.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add('show'));

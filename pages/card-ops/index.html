@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi-VN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -21,7 +21,7 @@
         <line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
     </span>
-    <span class="card-ops-admin-banner__text">CARD OPS — KHU VỰC NỘI BỘ • DỮ LIỆU DEMO</span>
+    <span class="card-ops-admin-banner__text">CARD OPS — KHU VỰC NỘI BỘ</span>
   </div>
 
   <!-- Top Header -->
@@ -31,7 +31,7 @@
         <img class="brand-logo brand-logo--card-ops" src="../../assets/images/brands/vietcombank-logo.svg" alt="Vietcombank" width="120" height="41">
         <div>
           <div class="card-ops-brand__title">
-            <span class="card-ops-brand__badge">CARD OPS · DEMO</span>
+            <span class="card-ops-brand__badge">CARD OPS</span>
           </div>
           <p class="card-ops-brand__sub">Giao diện điều phối nội bộ mô phỏng · Không phải hệ thống Vietcombank</p>
         </div>
@@ -154,7 +154,8 @@
       var api = window.VCB && window.VCB.api;
 
       function redirectToLogin() {
-        window.location.href = '/pages/auth/login.html?next=' + encodeURIComponent('/pages/card-ops/');
+        var nextPath = window.location.pathname.replace(/[^/]*$/, '');
+        window.location.href = '../auth/login.html?next=' + encodeURIComponent(nextPath);
       }
 
       if (!api || typeof api.isLoggedIn !== 'function' || !api.isLoggedIn()) {
@@ -852,9 +853,9 @@
 
       function doLogout() {
         api.logout().then(function() {
-          window.location.href = '/pages/auth/login.html';
+          window.location.href = '../auth/login.html';
         }).catch(function() {
-          window.location.href = '/pages/auth/login.html';
+          window.location.href = '../auth/login.html';
         });
       }
 
