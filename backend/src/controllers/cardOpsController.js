@@ -114,7 +114,7 @@ export async function getCardOpsCaseById(req, res) {
     const db = await getDb();
 
     const caseData = await db.get(`
-      SELECT coc.*, ca.*
+      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id
       FROM card_ops_cases coc
       JOIN card_applications ca ON coc.application_id = ca.id
       WHERE coc.id = ?
@@ -150,6 +150,20 @@ export async function getCardOpsCaseById(req, res) {
   }
 }
 
+function parseMissingDocs(value) {
+  if (value === undefined || value === null || value === '') return [];
+  if (Array.isArray(value)) return value.filter(v => typeof v === 'string' && v.trim() !== '');
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed.filter(v => typeof v === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
 export async function updateCardOpsCase(req, res) {
   try {
     if (!req.currentUser || !['staff', 'admin'].includes(req.currentUser.role)) {
@@ -161,7 +175,7 @@ export async function updateCardOpsCase(req, res) {
     }
 
     const { id } = req.params;
-    const { status, note, priority } = req.body;
+    const { status, note, priority, missing_docs, deadline } = req.body;
     const db = await getDb();
 
     const existingCase = await db.get('SELECT * FROM card_ops_cases WHERE id = ?', id);
@@ -177,13 +191,16 @@ export async function updateCardOpsCase(req, res) {
     const newStatus = status || oldStatus;
     const newPriority = priority !== undefined ? priority : existingCase.priority;
     const now = new Date().toISOString();
+    const isSupplement = newStatus === 'supplement_required';
+    const missingDocsValue = isSupplement ? JSON.stringify(parseMissingDocs(missing_docs)) : null;
+    const deadlineValue = isSupplement && typeof deadline === 'string' ? deadline.trim() : null;
 
     // Update case
     await db.run(`
       UPDATE card_ops_cases 
-      SET status = ?, priority = ?, assigned_to = ?, updated_at = ?
+      SET status = ?, priority = ?, assigned_to = ?, updated_at = ?, missing_docs = ?, deadline = ?
       WHERE id = ?
-    `, newStatus, newPriority, req.currentUser.id, now, id);
+    `, newStatus, newPriority, req.currentUser.id, now, missingDocsValue, deadlineValue, id);
 
     // If status changed, update application status too
     if (newStatus !== oldStatus) {
@@ -298,11 +315,15 @@ export async function getCardOpsStats(req, res) {
     const db = await getDb();
 
     // Total cases by status
-    const statusStats = await db.all(`
+    const statusRows = await db.all(`
       SELECT status, COUNT(*) as count
       FROM card_ops_cases
       GROUP BY status
     `);
+    const statusStats = {};
+    statusRows.forEach(row => {
+      statusStats[row.status] = row.count;
+    });
 
     // Cases by product
     const productStats = await db.all(`

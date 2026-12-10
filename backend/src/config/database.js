@@ -252,6 +252,8 @@ export async function initDb() {
       status TEXT DEFAULT 'received' CHECK (status IN ('received', 'under_review', 'supplement_required', 'rejected', 'approved')),
       priority INTEGER DEFAULT 0,
       assigned_to TEXT,
+      missing_docs TEXT,
+      deadline TEXT,
       created_at TEXT DEFAULT (datetime('now')),
       updated_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (application_id) REFERENCES card_applications(id) ON DELETE CASCADE
@@ -381,6 +383,17 @@ export async function initDb() {
     const columns = await database.all(`PRAGMA table_info(${table})`);
     if (!columns.some(c => c.name === 'updated_at')) {
       await database.exec(`ALTER TABLE ${table} ADD COLUMN updated_at TEXT`);
+    }
+  }
+
+  // card_ops_cases: missing_docs (JSON array) + deadline
+  {
+    const caseColumns = await database.all(`PRAGMA table_info(card_ops_cases)`);
+    if (!caseColumns.some(c => c.name === 'missing_docs')) {
+      await database.exec(`ALTER TABLE card_ops_cases ADD COLUMN missing_docs TEXT`);
+    }
+    if (!caseColumns.some(c => c.name === 'deadline')) {
+      await database.exec(`ALTER TABLE card_ops_cases ADD COLUMN deadline TEXT`);
     }
   }
 

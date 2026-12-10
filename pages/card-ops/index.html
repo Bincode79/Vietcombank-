@@ -194,6 +194,9 @@
 
       var STATUS_ORDER = ['RECEIVED', 'UNDER_REVIEW', 'SUPPLEMENT_REQUIRED', 'REJECTED', 'APPROVED'];
 
+      var PRIORITY_VALUES = { low: 0, normal: 1, high: 2, urgent: 3 };
+      var PRIORITY_BY_VALUE = { 0: 'low', 1: 'normal', 2: 'high', 3: 'urgent' };
+
       var STATUS_META = {
         RECEIVED: {
           label: 'Đã Tiếp Nhận',
@@ -297,10 +300,23 @@
         };
       }
 
+      function parseMissingDocs(value) {
+        if (!value) return [];
+        if (Array.isArray(value)) return value.filter(function(v) { return typeof v === 'string'; });
+        if (typeof value === 'string') {
+          try {
+            var parsed = JSON.parse(value);
+            return Array.isArray(parsed) ? parsed.filter(function(v) { return typeof v === 'string'; }) : [];
+          } catch (e) {
+            return [];
+          }
+        }
+        return [];
+      }
+
       function normalizeCase(raw) {
         raw = raw || {};
-        var missingDocs = raw.missing_docs || raw.missingDocuments || [];
-        if (!Array.isArray(missingDocs)) missingDocs = missingDocs ? [missingDocs] : [];
+        var missingDocs = parseMissingDocs(raw.missing_docs || raw.missingDocuments);
         return {
           id: raw.id || raw.code || raw.case_id || raw.caseId || raw.application_id || '',
           customer: raw.customer_name || raw.customerName || raw.customer || raw.full_name || raw.name || '—',
@@ -324,9 +340,16 @@
         if (source && typeof source === 'object') {
           if (source.stats && typeof source.stats === 'object') source = source.stats;
           else if (source.counts && typeof source.counts === 'object') source = source.counts;
+          else if (source.statusStats) source = source.statusStats;
         }
         var stats = {};
-        if (source && typeof source === 'object') {
+        if (Array.isArray(source)) {
+          source.forEach(function(row) {
+            if (row && typeof row === 'object' && row.status) {
+              stats[normalizeStatus(row.status)] = Number(row.count) || 0;
+            }
+          });
+        } else if (source && typeof source === 'object') {
           Object.keys(source).forEach(function(key) {
             stats[normalizeStatus(key)] = Number(source[key]) || 0;
           });
@@ -630,7 +653,8 @@
             '<label for="priority-select" class="form-label">Mức ưu tiên</label>' +
             '<select id="priority-select" class="form-select">' +
               ['low', 'normal', 'high', 'urgent'].map(function(p) {
-                return '<option value="' + p + '"' + (String(app.priority).toLowerCase() === p ? ' selected' : '') + '>' +
+                var initial = (app.priority !== undefined && app.priority !== null && PRIORITY_BY_VALUE[app.priority]) ? PRIORITY_BY_VALUE[app.priority] : null;
+                return '<option value="' + p + '"' + (initial === p ? ' selected' : '') + '>' +
                   ({ low: 'Thấp', normal: 'Bình thường', high: 'Cao', urgent: 'Khẩn cấp' })[p] + '</option>';
               }).join('') +
             '</select>' +
@@ -638,7 +662,7 @@
 
           '<div id="supplement-fields" class="card-ops-supplement-box ' + (app.status === 'SUPPLEMENT_REQUIRED' ? '' : 'hidden') + '">' +
             '<p class="card-ops-supplement-box__title">Danh mục chứng từ yêu cầu bổ sung</p>' +
-            ['Sao kê lương 3 tháng gần nhất', 'Ảnh chụp mặt sau CCCD rõ nét', 'Xác nhận nơi cư trú', 'Hợp đồng lao động'].map(function(doc) {
+            ['Sao kê lương 3 tháng gần nhất', 'Ản chụp mặt sau CCCD rõ nét', 'Xác nhận nơi cư trú', 'Hợp đồng lao động'].map(function(doc) {
               var checked = app.missingDocs.indexOf(doc) !== -1 ? ' checked' : '';
               return '<label class="checkbox-label"><input type="checkbox" class="doc-check" value="' + escapeHtml(doc) + '"' + checked + '><span>' + escapeHtml(doc) + '</span></label>';
             }).join('') +
@@ -689,14 +713,41 @@
         refreshCaseDetail(id);
       }
 
+      function syncDrawerFromCase(detail) {
+        if (!detail || !detail.id) return;
+        var statusSel = document.getElementById('next-status-select');
+        if (statusSel) statusSel.value = String(detail.status || '').toLowerCase();
+        var box = document.getElementById('supplement-fields');
+        if (box) {
+          var showSupp = String(detail.status || '').toUpperCase() === 'SUPPLEMENT_REQUIRED';
+          box.classList.toggle('hidden', !showSupp);
+          if (showSupp) {
+            var deadlineEl = document.getElementById('deadline-input');
+            if (deadlineEl && detail.deadline) deadlineEl.value = detail.deadline;
+            var checks = box.querySelectorAll('.doc-check');
+            for (var i = 0; i < checks.length; i++) {
+              checks[i].checked = detail.missingDocs.indexOf(checks[i].value) !== -1;
+            }
+          }
+        }
+        var noteEl = document.getElementById('note-input');
+        if (noteEl && typeof detail.note === 'string') noteEl.value = detail.note;
+      }
+
       function refreshCaseDetail(id) {
         api.cardOps.getCaseById(id).then(function(resp) {
-          var detail = normalizeCase(unwrap(resp));
+          var payload = unwrap(resp) || {};
+          var raw = (payload && payload.case) ? payload.case : payload;
+          var detail = normalizeCase(raw);
+          if (Array.isArray(payload.logs)) {
+            detail.logs = payload.logs.map(normalizeLog);
+          }
           if (detail.id) {
             var idx = state.cases.findIndex(function(c) { return String(c.id) === String(id); });
             if (idx !== -1) state.cases[idx] = detail;
             state.selectedCase = detail;
             renderDrawerLogs(detail.logs);
+            syncDrawerFromCase(detail);
           }
         }).catch(function(err) {
           console.warn('Failed to load case detail:', err);
@@ -744,7 +795,7 @@
         var payload = {
           status: nextStatus,
           note: nextNote,
-          priority: priority
+          priority: (PRIORITY_VALUES[priority] !== undefined) ? PRIORITY_VALUES[priority] : priority
         };
         if (nextStatus === 'supplement_required') {
           payload.missing_docs = checkedDocs;

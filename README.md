@@ -49,4 +49,4 @@ Sau đó truy cập:
 - **Trang chủ (`index.html`)**: Slider banner, gợi ý truy cập nhanh, lời chào theo giờ, tìm kiếm thẻ, carousel 8 loại thẻ với lọc theo loại/cấp độ/phí năm, modal xem chi tiết/nâng thẻ/huỷ thẻ, tin tức phân trang theo chuyên mục.
 - **Đăng ký thẻ 5 bước (`pages/cards/dang-ky-the/*.html`)**: Luồng UI thử nghiệm dùng dữ liệu giả lập, xác nhận/chỉnh sửa trước khi hoàn tất; không gửi dữ liệu cá nhân tới API và không tạo mã hồ sơ. Không nhập thông tin định danh, liên hệ, tài khoản hay thẻ thật.
 - **VCB Digibank Demo (`pages/auth/login.html` → `dashboard.html`)**: Nút điền nhanh tài khoản thử nghiệm (`demo.vcb`), quản lý tài khoản, chuyển tiền 24/7, thanh toán hóa đơn/nạp thẻ, khóa/mở & chỉnh hạn mức thẻ, mở sổ tiết kiệm, trả dư nợ thẻ, cài đặt và hộp thông báo.
-- **Card Ops (`pages/card-ops/index.html`)**: Thống kê KPI 4 trạng thái, lọc & tìm kiếm theo mã hồ sơ/tên/SĐT/CCCD, drawer cập nhật trạng thái & nhật ký điều phối.
+- **Card Ops (`pages/card-ops/index.html`)**: Thống kê KPI 5 trạng thái, lọc & tìm kiếm theo mã hồ sơ/tên/SĐT/CCCD, drawer cập nhật trạng thái, yêu cầu bổ sung chứng từ/hạn chót và ghi nhận nhật ký điều phối.

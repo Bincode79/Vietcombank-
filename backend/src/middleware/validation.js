@@ -144,6 +144,8 @@ export const cardOpsValidators = {
     body('status').optional().isIn(['received', 'under_review', 'supplement_required', 'rejected', 'approved']).withMessage('Trạng thái không hợp lệ'),
     body('note').optional().trim().isLength({ max: 500 }).withMessage('Ghi chú tối đa 500 ký tự'),
     body('priority').optional().isInt({ min: 0, max: 10 }).withMessage('Độ ưu tiên 0-10'),
+    body('missing_docs').optional().isArray({ max: 20 }).withMessage('Danh mục bổ sung phải là mảng tối đa 20 phần tử'),
+    body('deadline').optional().isString().withMessage('Hạn chót phải là chuỗi'),
     handleValidationErrors
   ]
 };

@@ -156,14 +156,34 @@ async function seed() {
 
   const caseId = crypto.randomUUID();
   await db.run(`
-    INSERT INTO card_ops_cases (id, application_id, customer_name, customer_phone, customer_cccd, card_product, status, priority, created_at, updated_at)
-    VALUES (?, ?, 'Nguyễn Văn Demo', '0912345678', '079200001234', 'Visa Classic', 'under_review', 1, ?, ?)
+    INSERT INTO card_ops_cases (id, application_id, customer_name, customer_phone, customer_cccd, card_product, status, priority, created_at, updated_at, missing_docs, deadline)
+    VALUES (?, ?, 'Nguyễn Văn Demo', '0912345678', '079200001234', 'Visa Classic', 'under_review', 1, ?, ?, NULL, NULL)
   `, caseId, applicationId, daysAgo(2), daysAgo(1));
 
   await db.run(`
     INSERT INTO card_ops_logs (id, case_id, action, old_status, new_status, note, operator, created_at)
     VALUES (?, ?, 'status_change', 'received', 'under_review', 'Bắt đầu thẩm định hồ sơ', ?, ?)
   `, crypto.randomUUID(), caseId, opsUserId, daysAgo(1));
+
+  // Second application + case in supplement_required with missing docs & deadline
+  const applicationId2 = crypto.randomUUID();
+  const referenceId2 = 'VCB-SEED2' + Date.now().toString().slice(-4);
+  await db.run(`
+    INSERT INTO card_applications (id, user_id, card_product_id, card_product_name, full_name, date_of_birth, cccd, phone, email, address, monthly_income, employment_info, status, reference_id, submitted_at)
+    VALUES (?, ?, 'vcb-visa-classic', 'Visa Classic', 'Trần Thị Demo', '1992-03-10', '079200009876', '0919876543', 'ops.vcb@vcb.demo', '45 Lê Lợi, Quận 1, TP.HCM', 42000000, 'Kế toán viên', 'supplement_required', ?, ?)
+  `, applicationId2, demoUserId, referenceId2, daysAgo(1));
+
+  const caseId2 = crypto.randomUUID();
+  const missingDocs2 = '["Sao kê lương 3 tháng gần nhất", "Ản chụp mặt sau CCCD rõ nét"]';
+  await db.run(`
+    INSERT INTO card_ops_cases (id, application_id, customer_name, customer_phone, customer_cccd, card_product, status, priority, created_at, updated_at, missing_docs, deadline)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `, caseId2, applicationId2, 'Trần Thị Demo', '0919876543', '079200009876', 'Visa Classic', 'supplement_required', 2, daysAgo(1), daysAgo(0), missingDocs2, '14/12/2026');
+
+  await db.run(`
+    INSERT INTO card_ops_logs (id, case_id, action, old_status, new_status, note, operator, created_at)
+    VALUES (?, ?, 'status_change', 'under_review', 'supplement_required', 'Yêu cầu bổ sung chứng từ', ?, ?)
+  `, crypto.randomUUID(), caseId2, opsUserId, daysAgo(0));
 
   // User settings
   await db.run(`
