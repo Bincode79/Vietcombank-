@@ -27,7 +27,7 @@ export const authValidators = {
     body('username').trim().isLength({ min: 6, max: 50 }).withMessage('Tên đăng nhập 6-50 ký tự')
       .matches(/^[a-zA-Z0-9_.]+$/).withMessage('Chỉ chứa chữ, số, dấu gạch dưới, chấm'),
     body('email').isEmail().withMessage('Email không hợp lệ').normalizeEmail(),
-    body('phone').matches(/^(0[3|5|7|8|9])+([0-9]{8})$/).withMessage('Số điện thoại Việt Nam không hợp lệ'),
+    body('phone').matches(/^(03|05|07|08|09)[0-9]{8}$/).withMessage('Số điện thoại Việt Nam không hợp lệ'),
     body('password').isLength({ min: 8, max: 50 }).withMessage('Mật khẩu 8-50 ký tự')
       .matches(/[A-Z]/).withMessage('Phải có chữ hoa')
       .matches(/[a-z]/).withMessage('Phải có chữ thường')
@@ -55,7 +55,7 @@ export const cardValidators = {
     body('fullName').trim().isLength({ min: 2, max: 100 }).withMessage('Họ tên 2-100 ký tự'),
     body('dateOfBirth').isISO8601().withMessage('Ngày sinh không hợp lệ'),
     body('cccd').matches(/^[0-9]{12}$/).withMessage('CCCD phải 12 số'),
-    body('phone').matches(/^(0[3|5|7|8|9])+([0-9]{8})$/).withMessage('Số điện thoại không hợp lệ'),
+    body('phone').matches(/^(03|05|07|08|09)[0-9]{8}$/).withMessage('Số điện thoại không hợp lệ'),
     body('email').isEmail().withMessage('Email không hợp lệ').normalizeEmail(),
     body('address').trim().isLength({ min: 10, max: 500 }).withMessage('Địa chỉ 10-500 ký tự'),
     body('monthlyIncome').optional().isNumeric().withMessage('Thu nhập phải là số'),
@@ -94,6 +94,11 @@ export const accountValidators = {
     body('toBankCode').optional().trim().isLength({ max: 10 }).withMessage('Mã ngân hàng tối đa 10 ký tự'),
     body('amount').isFloat({ min: 10000, max: 500000000 }).withMessage('Số tiền 10.000 - 500.000.000 VNĐ'),
     body('purpose').optional().trim().isLength({ max: 200 }).withMessage('Nội dung chuyển khoản tối đa 200 ký tự'),
+    handleValidationErrors
+  ],
+  transferOTP: [
+    body('transferId').isUUID().withMessage('ID giao dịch không hợp lệ'),
+    body('otpCode').isLength({ min: 6, max: 6 }).isNumeric().withMessage('Mã OTP phải là 6 số'),
     handleValidationErrors
   ],
   payBill: [

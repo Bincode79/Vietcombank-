@@ -72,6 +72,61 @@
     });
   }
 
+  // ---------- 1b. Mobile menu extras: hotline + language (top bar is hidden on small screens) ----------
+  (function initMobileMenuExtras() {
+    const menu = document.getElementById('mobileMenu');
+    const list = menu && menu.querySelector('.mobile-menu__list');
+    if (!menu || !list || menu.querySelector('.mobile-menu__extras')) return;
+
+    const extras = document.createElement('div');
+    extras.className = 'mobile-menu__extras';
+
+    const hotline = document.createElement('a');
+    hotline.className = 'mobile-menu__hotline';
+    hotline.href = 'tel:1900545413';
+    hotline.setAttribute('aria-label', 'Gọi hotline Vietcombank 1900 54 54 13');
+    hotline.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span>1900 54 54 13</span>';
+    extras.appendChild(hotline);
+
+    const langGroup = document.createElement('div');
+    langGroup.className = 'mobile-menu__lang';
+    langGroup.setAttribute('role', 'group');
+    langGroup.setAttribute('aria-label', 'Ngôn ngữ');
+    [['vi', 'Tiếng Việt', 'assets/images/VIE.svg'], ['en', 'English', 'assets/images/ENG.svg']].forEach(function(l) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = l[0];
+      b.setAttribute('aria-pressed', l[0] === 'vi' ? 'true' : 'false');
+      const img = document.createElement('img');
+      img.src = '/' + l[2];
+      img.alt = '';
+      img.width = 22;
+      img.height = 15;
+      b.appendChild(img);
+      b.appendChild(document.createTextNode(l[1]));
+      b.addEventListener('click', function() {
+        // Reuse the top-bar selector so there is a single source of truth
+        const src = document.querySelector('#languageSelector a[data-lang="' + l[0] + '"]');
+        if (src) src.click();
+        langGroup.querySelectorAll('button').forEach(function(x) {
+          x.setAttribute('aria-pressed', String(x === b));
+        });
+      });
+      langGroup.appendChild(b);
+    });
+    extras.appendChild(langGroup);
+    list.insertAdjacentElement('afterend', extras);
+  })();
+
+  // ---------- 1c. Header: solid background once scrolled (used by the banner overlay on mobile) ----------
+  (function initHeaderScrollState() {
+    const header = document.getElementById('header');
+    if (!header) return;
+    const update = function() { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  })();
+
   // ---------- 2. Language Selector ----------
   const langSelector = document.getElementById('languageSelector');
   if (langSelector) {
@@ -192,6 +247,36 @@
       runHomeSearch(true);
     });
   }
+
+  // ---------- 5b. Bottom nav (suggestion bar) active state ----------
+  (function suggestionScrollSpy() {
+    const bar = document.getElementById('suggestionBar');
+    if (!bar || !('IntersectionObserver' in window)) return;
+    const items = Array.from(bar.querySelectorAll('.suggestion-bar__item'));
+    const map = new Map();
+    items.forEach(item => {
+      const href = item.getAttribute('href') || '';
+      if (href.startsWith('#')) {
+        const sec = document.getElementById(href.slice(1));
+        if (sec) map.set(sec, item);
+      }
+    });
+    if (!map.size) return;
+    const setActive = item => items.forEach(i => i.classList.toggle('is-active', i === item));
+    const firstHashItem = items.find(i => (i.getAttribute('href') || '').startsWith('#'));
+    if (firstHashItem) setActive(firstHashItem);
+    const visible = new Set();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => e.isIntersecting ? visible.add(e.target) : visible.delete(e.target));
+      let best = null, bestTop = Infinity;
+      visible.forEach(sec => {
+        const t = sec.getBoundingClientRect().top;
+        if (t < bestTop) { bestTop = t; best = sec; }
+      });
+      if (best && map.has(best)) setActive(map.get(best));
+    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+    map.forEach((_, sec) => io.observe(sec));
+  })();
 
   // ---------- 6. Smooth scroll for anchor links & Share buttons ----------
   document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {

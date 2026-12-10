@@ -6,19 +6,19 @@ const CARD_CATALOG = [
   {
     id: 'vcb-visa-infinite',
     slug: 'visa-infinite',
-    name: 'Visa Infinite',
+    name: 'Vibe Platinum',
     type: 'credit',
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
     tierLabel: 'Thượng hạng',
-    image: '/assets/images/cards/visa-infinite.svg',
+    image: '/assets/images/cards/visa-infinite.png',
     shortDesc: 'Thẻ tín dụng cao cấp nhất với đặc quyền sân bay, bảo hiểm du lịch và hoàn tiền.',
     benefits: [
       'Đặc quyền phòng chờ sân bay Priority Pass toàn cầu',
       'Bảo hiểm du lịch toàn diện tới 2 tỷ VNĐ',
       'Hoàn tiền chi tiêu thẻ tới 5%',
       'Không giới hạn giao dịch quốc tế',
-      'Hỗ trợ 24/7 công đoàn Visa Infinite'
+      'Hỗ trợ 24/7 công đoàn Vibe Platinum'
     ],
     annualFee: '4.000.000 VNĐ/năm',
     promo: 'Miễn phí năm đầu',
@@ -38,7 +38,7 @@ const CARD_CATALOG = [
       { label: 'Phí giao dịch quốc tế', value: 'Miễn phí' },
       { label: 'Lãi suất vay tiêu dùng', value: '1.95%/tháng' }
     ],
-    ctaText: 'Đăng ký ngay',
+    ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-infinite.html',
     badge: 'Hot'
   },
@@ -50,7 +50,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
     tierLabel: 'Thượng hạng',
-    image: '/assets/images/cards/visa-platinum.svg',
+    image: '/assets/images/cards/visa-platinum.png',
     shortDesc: 'Thẻ Platinum với ưu đãi phòng chờ nội địa, tích điểm và hoàn tiền hấp dẫn.',
     benefits: [
       'Ưu đãi phòng chờ nội địa tại 15 sân bay',
@@ -77,19 +77,19 @@ const CARD_CATALOG = [
       { label: 'Phí giao dịch quốc tế', value: '1.5%' },
       { label: 'Lãi suất vay tiêu dùng', value: '2.1%/tháng' }
     ],
-    ctaText: 'Đăng ký ngay',
+    ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-platinum.html',
     badge: 'Mới'
   },
   {
     id: 'vcb-visa-classic',
     slug: 'visa-classic',
-    name: 'Visa Classic',
+    name: 'Visa Snack',
     type: 'credit',
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'basic',
     tierLabel: 'Cơ bản',
-    image: '/assets/images/cards/visa-classic.svg',
+    image: '/assets/images/cards/visa-classic.png',
     shortDesc: 'Thẻ tín dụng Visa cơ bản, dễ duyệt, phù hợp người mới bắt đầu.',
     benefits: [
       'Được chấp nhận tại 44 triệu điểm trên toàn cầu',
@@ -115,7 +115,7 @@ const CARD_CATALOG = [
       { label: 'Phí giao dịch quốc tế', value: '2.75%' },
       { label: 'Lãi suất vay tiêu dùng', value: '2.5%/tháng' }
     ],
-    ctaText: 'Đăng ký ngay',
+    ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-classic.html',
     badge: 'Best seller'
   },
@@ -127,7 +127,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'standard',
     tierLabel: 'Tiêu chuẩn',
-    image: '/assets/images/cards/mastercard-gold.svg',
+    image: '/assets/images/cards/mastercard-gold.png',
     shortDesc: 'Thẻ Gold cân bằng giữa quyền lợi và chi phí, phù hợp người đi làm.',
     benefits: [
       'Hoàn tiền chi tiêu tại siêu thị, xăng dầu',
@@ -153,7 +153,7 @@ const CARD_CATALOG = [
       { label: 'Phí giao dịch quốc tế', value: '2%' },
       { label: 'Lãi suất vay tiêu dùng', value: '2.3%/tháng' }
     ],
-    ctaText: 'Đăng ký ngay',
+    ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/mastercard-gold.html',
     badge: 'Miễn phí'
   },
@@ -165,7 +165,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
     tierLabel: 'Thượng hạng',
-    image: '/assets/images/cards/mastercard-world.svg',
+    image: '/assets/images/cards/mastercard-world.png',
     shortDesc: 'Mastercard cao cấp với Lounge Key toàn cầu và hoàn tiền giao dịch quốc tế.',
     benefits: [
       'Truy cập phòng chờ Lounge Key toàn cầu',
@@ -191,7 +191,7 @@ const CARD_CATALOG = [
       { label: 'Phí giao dịch quốc tế', value: 'Miễn phí' },
       { label: 'Lãi suất vay tiêu dùng', value: '2.0%/tháng' }
     ],
-    ctaText: 'Đăng ký ngay',
+    ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/mastercard-world.html',
     badge: 'Hot'
   },
@@ -203,7 +203,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ ghi nợ quốc tế',
     tier: 'standard',
     tierLabel: 'Tiêu chuẩn',
-    image: '/assets/images/cards/debit-visa.svg',
+    image: '/assets/images/cards/debit-visa.png',
     shortDesc: 'Thẻ ghi nợ Visa dùng trực tiếp tiền trong tài khoản, an toàn, tiện lợi.',
     benefits: [
       'Rút tiền mặt miễn phí tại ATM Vietcombank',
@@ -241,7 +241,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ ghi nợ quốc tế',
     tier: 'standard',
     tierLabel: 'Tiêu chuẩn',
-    image: '/assets/images/cards/debit-mastercard.svg',
+    image: '/assets/images/cards/debit-mastercard.png',
     shortDesc: 'Thẻ ghi nợ Mastercard chấp nhận toàn cầu, phù hợp du lịch, mua sắm online.',
     benefits: [
       'Thanh toán toàn cầu qua mạng lưới Mastercard',
@@ -272,14 +272,51 @@ const CARD_CATALOG = [
     badge: 'Mới'
   },
   {
+    id: 'vcb-digicard',
+    slug: 'vcb-digicard',
+    name: 'VCB DigiCard',
+    type: 'debit',
+    typeLabel: 'Thẻ ghi nợ quốc tế',
+    tier: 'standard',
+    tierLabel: 'Tiêu chuẩn',
+    image: '/assets/images/cards/vcb-digicard.png',
+    shortDesc: 'Thẻ ghi nợ Visa thế hệ số, phát hành nhanh trên VCB Digibank, thanh toán không tiếp xúc.',
+    benefits: [
+      'Đăng ký và kích hoạt hoàn toàn trên VCB Digibank',
+      'Thanh toán không tiếp xúc Contactless và ví điện tử',
+      'Quản lý giao dịch, khóa/mở thẻ tức thì trên ứng dụng',
+      'Không phí thường niên',
+      'An toàn với chip EMV và OTP'
+    ],
+    annualFee: 'Miễn phí',
+    promo: 'Phát hành thẻ số nhanh',
+    minAge: 18,
+    requireIncome: false,
+    minIncome: 0,
+    conditions: [
+      'Từ 18 tuổi trở lên',
+      'Có CCCD 12 số còn hiệu lực',
+      'Mở tài khoản thanh toán tại Vietcombank'
+    ],
+    feeDetails: [
+      { label: 'Phí thường niên', value: 'Miễn phí' },
+      { label: 'Phí phát hành thẻ', value: 'Miễn phí (demo)' },
+      { label: 'Rút tiền ATM Vietcombank', value: 'Miễn phí' },
+      { label: 'Phí giao dịch quốc tế', value: '2.75%' }
+    ],
+    ctaText: 'Mở thẻ ngay',
+    ctaLink: '/pages/cards/dang-ky-the/vcb-digicard.html',
+    badge: 'Mới'
+  },
+  {
     id: 'vcb-prepaid-student',
     slug: 'prepaid-student',
-    name: 'Prepaid Sinh Viên',
+    name: 'Visa ĐHQG-HCM',
     type: 'prepaid',
     typeLabel: 'Thẻ trả trước',
     tier: 'basic',
     tierLabel: 'Cơ bản',
-    image: '/assets/images/cards/prepaid-student.svg',
+    image: '/assets/images/cards/prepaid-student.png',
     shortDesc: 'Thẻ trả trước dành cho sinh viên, không cần thu nhập, kiểm soát chi tiêu tốt.',
     benefits: [
       'Không cần chứng minh thu nhập',
@@ -305,7 +342,7 @@ const CARD_CATALOG = [
       { label: 'Rút tiền ATM', value: '1.100 VNĐ/giao dịch' },
       { label: 'Hạn mức giao dịch/ngày', value: '10.000.000 VNĐ' }
     ],
-    ctaText: 'Làm thẻ ngay',
+    ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/prepaid-student.html',
     badge: 'Sinh viên'
   }

@@ -55,6 +55,16 @@ export async function payBill(req, res) {
     const { accountId, billerCode, billerName, customerReference, amount } = req.body;
     const db = await getDb();
 
+    // Verify biller exists
+    const biller = BILLERS.find(b => b.code === billerCode);
+    if (!biller) {
+      return res.status(400).json({
+        success: false,
+        error: 'INVALID_BILLER',
+        message: 'Mã nhà cung cấp dịch vụ không hợp lệ'
+      });
+    }
+
     // Verify account
     const account = await db.get('SELECT * FROM accounts WHERE id = ? AND user_id = ? AND status = \'active\'', accountId, req.currentUser.id);
     if (!account) {

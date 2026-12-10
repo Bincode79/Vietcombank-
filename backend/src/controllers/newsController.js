@@ -19,7 +19,7 @@ const NEWS_DATA = [
       <p>Ông Nguyễn Đức Tiến - Tổng Giám đốc Vietcombank chia sẻ: "Chúng tôi sẽ tiếp tục đầu tư công nghệ, mở rộng hệ sinh thái tài chính số, và đồng hành cùng doanh nghiệp, người dân trong hành trình phát triển bền vững của đất nước."</p>
     `,
     category: 'news',
-    thumbnail: '/assets/images/news/vcb-top3-brand-finance.jpg',
+    thumbnail: '/assets/images/news/news-brand-finance.svg',
     author: 'Phòng Truyền thông VCB',
     status: 'published',
     publishedAt: '2025-01-15T08:00:00.000Z'
@@ -45,7 +45,7 @@ const NEWS_DATA = [
       <p>API chuẩn quốc tế kết nối với 50+ đối tác: điện tử, viễn thông, bảo hiểm, đầu tư, thương mại điện tử. Thanh toán một chạm, nạp ví điện tử, trả góp 0% ngay trên ứng dụng.</p>
     `,
     category: 'news',
-    thumbnail: '/assets/images/news/digibank-5.0.jpg',
+    thumbnail: '/assets/images/news/news-digibank-5.svg',
     author: 'Ban Quản trị VCB Digibank',
     status: 'published',
     publishedAt: '2025-02-20T09:30:00.000Z'
@@ -74,7 +74,7 @@ const NEWS_DATA = [
       <p>Vietcombank phối hợp với IFC (Tổ chức Tài chính Quốc tế) cung cấp tư vấn kỹ thuật miễn phí: định lượng giảm phát thải, báo cáo tác động môi trường, chứng chỉ xanh quốc tế.</p>
     `,
     category: 'news',
-    thumbnail: '/assets/images/news/vcb-green-loan.jpg',
+    thumbnail: '/assets/images/news/news-green-loan.svg',
     author: 'Phòng Tín dụng Doanh nghiệp',
     status: 'published',
     publishedAt: '2025-03-10T10:00:00.000Z'
@@ -103,7 +103,7 @@ const NEWS_DATA = [
       <p>Từ 21 tuổi, thu nhập từ 50 triệu VNĐ/tháng, lịch sử tín dụng tốt. Hồ sơ được xét duyệt ưu tiên trong 24h.</p>
     `,
     category: 'promotion',
-    thumbnail: '/assets/images/news/visa-infinite-launch.jpg',
+    thumbnail: '/assets/images/news/news-visa-infinite-launch.svg',
     author: 'Phòng Thẻ & Thanh toán',
     status: 'published',
     publishedAt: '2025-04-01T08:00:00.000Z'
@@ -135,7 +135,7 @@ const NEWS_DATA = [
       <p>Khách hàng mới chưa từng có tài khoản Vietcombank, từ 15 tuổi trở lên, CCCD chip còn hiệu lực. Quà tặng được ghi nhận trong 3 ngày làm việc.</p>
     `,
     category: 'promotion',
-    thumbnail: '/assets/images/news/mo-tk-online.jpg',
+    thumbnail: '/assets/images/news/promo-open-account.svg',
     author: 'Phòng Bán lẻ & Số',
     status: 'published',
     publishedAt: '2025-05-01T09:00:00.000Z'
@@ -160,7 +160,7 @@ const NEWS_DATA = [
       <p>Thanh toán bằng thẻ Visa/Mastercard Vietcombank trên website/app Trip.com. Mã ưu đãi tự động áp dụng khi chọn thanh toán thẻ VCB. Chương trình có hiệu lực đến 31/12/2025.</p>
     `,
     category: 'promotion',
-    thumbnail: '/assets/images/news/tripcom-travel.jpg',
+    thumbnail: '/assets/images/news/promo-tripcom.svg',
     author: 'Phòng Thẻ & Thanh toán',
     status: 'published',
     publishedAt: '2025-05-15T10:00:00.000Z'
@@ -185,7 +185,7 @@ const NEWS_DATA = [
       <p>Thêm thẻ VCB vào Apple Wallet, chọn Apple Pay tại quầy thanh toán Phúc Long. Ưu đãi tự động áp dụng. Không giới hạn thẻ Visa/Mastercard/Debit/Prepaid VCB.</p>
     `,
     category: 'promotion',
-    thumbnail: '/assets/images/news/applepay-phuclong.jpg',
+    thumbnail: '/assets/images/news/promo-applepay-phuclong.svg',
     author: 'Phòng Thẻ & Thanh toán',
     status: 'published',
     publishedAt: '2025-06-01T08:00:00.000Z'
@@ -219,7 +219,7 @@ const NEWS_DATA = [
       <p>Đăng ký tại VCB Digibank hoặc website vietcombank.com.vn. 1.000 suất tham dự đầu tiên nhận tài liệu phân tích 50 trang và voucher đầu tư 500.000 VNĐ tại VCB Securities.</p>
     `,
     category: 'event',
-    thumbnail: '/assets/images/news/hoi-thao-dau-tu-2025.jpg',
+    thumbnail: '/assets/images/news/event-investment.svg',
     author: 'VCB Securities',
     status: 'published',
     publishedAt: '2025-07-01T14:00:00.000Z'

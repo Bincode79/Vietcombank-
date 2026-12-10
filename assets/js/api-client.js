@@ -236,6 +236,16 @@
       });
     },
 
+    async verifyTransferOTP(transferId, otpCode) {
+      return apiFetch('/accounts/transfer/verify-otp', {
+        method: 'POST',
+        body: JSON.stringify({
+          transferId,
+          otpCode
+        })
+      });
+    },
+
     async getTransferHistory(params = {}) {
       const query = new URLSearchParams(params).toString();
       return apiFetch(`/accounts/transfers/history${query ? '?' + query : ''}`);

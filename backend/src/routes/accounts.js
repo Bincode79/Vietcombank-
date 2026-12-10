@@ -5,6 +5,7 @@ import {
   getTransactions,
   getAccountStats,
   transfer,
+  verifyTransferOTP,
   getTransferHistory
 } from '../controllers/accountsController.js';
 import { authenticateToken, attachUser } from '../middleware/auth.js';
@@ -21,6 +22,7 @@ router.get('/stats', getAccountStats);
 router.get('/:accountId', getAccountById);
 router.get('/:accountId/transactions', accountValidators.getTransactions, getTransactions);
 router.post('/transfer', accountValidators.transfer, transfer);
+router.post('/transfer/verify-otp', accountValidators.transferOTP, verifyTransferOTP);
 router.get('/transfers/history', paginationValidators, getTransferHistory);
 
 export default router;

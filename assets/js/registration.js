@@ -1,6 +1,6 @@
 // =========================================
 // VIETCOMBANK CARD REGISTRATION - JAVASCRIPT
-// Quy trình đăng ký thẻ 5 bước đồng bộ & kiểm tra dữ liệu
+// Quy trình đăng ký thẻ 5 bước: chọn thẻ → thông tin cá nhân & liên hệ → liên kết tài khoản → xác nhận → kết quả
 // Lưu ý bảo mật: Không lưu CCCD, ngày sinh, thu nhập hay thông tin cá nhân vào storage/log.
 // =========================================
 
@@ -11,7 +11,7 @@
   const STEP_TITLES = [
     'Chọn thẻ',
     'Thông tin cá nhân',
-    'Thông tin liên hệ',
+    'Liên kết tài khoản',
     'Xác nhận thông tin',
     'Kết quả'
   ];
@@ -72,7 +72,7 @@
   }
 
   function normalizeAssetPath(path) {
-    if (!path) return '/assets/images/cards/visa-classic.svg';
+    if (!path) return '/assets/images/cards/visa-classic.png';
     return path.startsWith('/') ? path : '/' + path;
   }
 
@@ -86,6 +86,7 @@
     }
     configureDateBounds();
     updateDeliveryUI();
+    updateLinkUI();
     bindEvents();
     goToStep(1, false);
   }
@@ -262,6 +263,7 @@
         const selected = CARDS_DATA.find(c => c.slug === this.dataset.cardSlug);
         if (selected) {
           applyProduct(selected, true);
+          updateLinkUI();
           const switcherPanel = document.getElementById('cardSwitcherPanel');
           const toggleBtn = document.getElementById('toggleCardSwitcher');
           if (switcherPanel) switcherPanel.classList.add('hidden');
@@ -296,6 +298,30 @@
     }
   }
 
+  function updateLinkUI() {
+    // Account number is linked for every card. The payment-card number and the
+    // auto-debit rule only apply to credit cards (link a source to repay the balance).
+    const isCredit = (currentProduct?.type || 'credit') === 'credit';
+    const cardGroup = document.getElementById('linkCardGroup');
+    const cardInput = document.getElementById('linkCardNumber');
+    if (cardGroup) cardGroup.classList.toggle('hidden', !isCredit);
+    if (cardInput) {
+      cardInput.disabled = !isCredit;
+      cardInput.required = isCredit;
+      cardInput.setAttribute('aria-required', String(isCredit));
+      if (!isCredit) clearFieldError(cardInput);
+    }
+    document.getElementById('autoDebitGroup')?.classList.toggle('hidden', !isCredit);
+    const autoDebit = document.getElementById('autoDebitRate');
+    if (autoDebit) autoDebit.disabled = !isCredit;
+  }
+
+  function maskTail(value, keep = 4) {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (!digits) return 'Chưa cung cấp';
+    return '•••• ' + digits.slice(-keep);
+  }
+
   function bindEvents() {
     // Toggle card switcher
     const toggleSwitcherBtn = document.getElementById('toggleCardSwitcher');
@@ -313,6 +339,91 @@
     closeSwitcherBtn?.addEventListener('click', function() {
       switcherPanel?.classList.add('hidden');
       toggleSwitcherBtn?.setAttribute('aria-expanded', 'false');
+    });
+
+    // Mobile: split long steps into pages of .form-section-group blocks
+    const mobileMQ = window.matchMedia('(max-width: 768px)');
+    // Which groups share a page, per step (group indexes). Default: one group per page.
+    const MOBILE_PAGE_LAYOUT = { 2: [[0, 1, 2, 3]] };
+    function pagedGroups(stepEl) {
+      return stepEl ? Array.from(stepEl.querySelectorAll(':scope > .form-section-group')) : [];
+    }
+    function stepPages(stepEl) {
+      const groups = pagedGroups(stepEl);
+      const layout = MOBILE_PAGE_LAYOUT[stepEl.dataset.step];
+      if (!layout) return groups.map(g => [g]);
+      return layout.map(idxs => idxs.map(i => groups[i]).filter(Boolean)).filter(p => p.length);
+    }
+    function showPage(stepEl, idx) {
+      const groups = pagedGroups(stepEl);
+      const pages = stepPages(stepEl);
+      if (pages.length < 2 || !mobileMQ.matches) {
+        if (stepEl.classList.contains('has-pages')) stepEl.classList.remove('has-pages');
+        groups.forEach(g => g.classList.remove('is-page-active'));
+        return;
+      }
+      idx = Math.max(0, Math.min(pages.length - 1, idx));
+      stepEl.dataset.page = String(idx);
+      if (!stepEl.classList.contains('has-pages')) stepEl.classList.add('has-pages');
+      groups.forEach(g => g.classList.toggle('is-page-active', pages[idx].includes(g)));
+      let ind = stepEl.querySelector('.form-page-indicator');
+      if (!ind) {
+        ind = document.createElement('p');
+        ind.className = 'form-page-indicator';
+        groups[0].parentNode.insertBefore(ind, groups[0]);
+      }
+      ind.textContent = 'Phần ' + (idx + 1) + '/' + pages.length;
+    }
+    function validatePage(page) {
+      let ok = true;
+      page.forEach(group => {
+        group.querySelectorAll('input:not([disabled]), select:not([disabled]), textarea:not([disabled])').forEach(f => {
+          if (f.type === 'hidden' || f.type === 'radio' || f.type === 'checkbox') return;
+          if (f.required || f.value.trim()) { if (!validateField(f)) ok = false; }
+        });
+      });
+      if (!ok) page.map(g => g.querySelector('[aria-invalid="true"]')).find(Boolean)?.focus();
+      return ok;
+    }
+    let pagingBack = false;
+    document.addEventListener('click', e => {
+      pagingBack = !!e.target.closest?.('[data-prev-step]');
+    }, true);
+    document.querySelectorAll('.form-step').forEach(stepEl => {
+      if (stepPages(stepEl).length < 2) return;
+      showPage(stepEl, 0);
+      let wasActive = stepEl.classList.contains('active');
+      new MutationObserver(() => {
+        const isActive = stepEl.classList.contains('active');
+        if (isActive && !wasActive) showPage(stepEl, pagingBack ? stepPages(stepEl).length - 1 : 0);
+        wasActive = isActive;
+      }).observe(stepEl, { attributes: true, attributeFilter: ['class'] });
+      stepEl.querySelectorAll('[data-next-step]').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          if (!mobileMQ.matches) return;
+          const pages = stepPages(stepEl);
+          const idx = parseInt(stepEl.dataset.page || '0', 10);
+          if (idx >= pages.length - 1) return;
+          e.stopImmediatePropagation();
+          if (validatePage(pages[idx])) {
+            showPage(stepEl, idx + 1);
+            (document.querySelector('.registration-progress') || stepEl).scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+      stepEl.querySelectorAll('[data-prev-step]').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          if (!mobileMQ.matches) return;
+          const idx = parseInt(stepEl.dataset.page || '0', 10);
+          if (idx <= 0) return;
+          e.stopImmediatePropagation();
+          showPage(stepEl, idx - 1);
+          (document.querySelector('.registration-progress') || stepEl).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    });
+    mobileMQ.addEventListener?.('change', () => {
+      document.querySelectorAll('.form-step').forEach(st => { if (stepPages(st).length > 1) showPage(st, 0); });
     });
 
     // Next / Previous buttons
@@ -337,6 +448,16 @@
     // Delivery option toggle
     form.querySelectorAll('input[name="deliveryOption"]').forEach(opt => {
       opt.addEventListener('change', updateDeliveryUI);
+    });
+
+    // Digits only; group card number in blocks of 4
+    ['linkAccountNumber', 'linkCardNumber'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', function() {
+        const digits = this.value.replace(/\D/g, '');
+        this.value = id === 'linkCardNumber'
+          ? digits.slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ')
+          : digits.slice(0, 19);
+      });
     });
 
     // Copy permanent address to delivery address
@@ -544,15 +665,6 @@
       }
     }
 
-    // Vietnamese mobile phone format
-    if (isValid && field.id === 'phone' && rawValue) {
-      const normalizedPhone = rawValue.replace(/[\s.-]/g, '');
-      if (!/^(0|\+84)(3|5|7|8|9)[0-9]{8}$/.test(normalizedPhone)) {
-        isValid = false;
-        errorMessage = 'Số điện thoại di động Việt Nam không hợp lệ (VD giả lập: 0900000000).';
-      }
-    }
-
     // Optional company phone format
     if (isValid && field.id === 'companyPhone' && rawValue) {
       const normalized = rawValue.replace(/[\s().-]/g, '');
@@ -562,11 +674,19 @@
       }
     }
 
-    // Email format
-    if (isValid && field.type === 'email' && rawValue) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawValue)) {
+    // Linked Vietcombank account number (9–19 digits)
+    if (isValid && field.id === 'linkAccountNumber' && rawValue) {
+      if (!/^[0-9]{9,19}$/.test(rawValue)) {
         isValid = false;
-        errorMessage = 'Email không đúng định dạng (VD: ten@domain.com).';
+        errorMessage = 'Số tài khoản phải gồm 9–19 chữ số.';
+      }
+    }
+
+    // Linked payment card number (16 digits)
+    if (isValid && field.id === 'linkCardNumber' && rawValue) {
+      if (!/^[0-9]{16}$/.test(rawValue.replace(/\s/g, ''))) {
+        isValid = false;
+        errorMessage = 'Số thẻ thanh toán phải gồm đúng 16 chữ số.';
       }
     }
 
@@ -623,18 +743,6 @@
             errorMessage = 'Ngày cấp giấy tờ phải sau ngày sinh tối thiểu 14 năm.';
           }
         }
-      }
-    }
-
-    // Monthly income check against product rule
-    if (isValid && field.type === 'number' && rawValue) {
-      const val = parseFloat(rawValue);
-      const minVal = currentProduct?.requireIncome ? (currentProduct.minIncome || 1000000) : 0;
-      if (isNaN(val) || val < minVal) {
-        isValid = false;
-        errorMessage = currentProduct?.requireIncome
-          ? `Thu nhập tham khảo cho ${currentProduct.name} tối thiểu ${formatCurrency(minVal)}.`
-          : 'Thu nhập phải là số không âm.';
       }
     }
 
@@ -756,6 +864,7 @@
       ? branchSelectEl.options[branchSelectEl.selectedIndex].text
       : data.branchSelect;
     const isBranch = (data.deliveryOption || 'home') === 'branch';
+    const isCreditProduct = (currentProduct?.type || 'credit') === 'credit';
 
     const cardName = currentProduct?.name || data.cardName || 'Thẻ Vietcombank';
     const cardType = currentProduct?.typeLabel || 'Thẻ Vietcombank';
@@ -811,19 +920,19 @@
         <dl class="confirmation-dl">
           <dt>Nghề nghiệp</dt>
           <dd>${escapeHtml(occupationLabels[data.occupation] || 'Chưa chọn')}</dd>
-          <dt>Tên công ty/Tổ chức</dt>
-          <dd>${escapeHtml(data.companyName || 'Chưa cung cấp')}</dd>
+          ${data.companyName ? `<dt>Tên công ty/Tổ chức</dt>
+          <dd>${escapeHtml(data.companyName)}</dd>` : ''}
           <dt>Thu nhập hàng tháng</dt>
           <dd>${escapeHtml(data.monthlyIncome ? formatCurrency(data.monthlyIncome) : (currentProduct?.requireIncome ? 'Chưa cung cấp' : 'Không bắt buộc'))}</dd>
-          <dt>Điện thoại công ty</dt>
-          <dd>${escapeHtml(data.companyPhone || 'Chưa cung cấp')}</dd>
+          ${data.companyPhone ? `<dt>Điện thoại công ty</dt>
+          <dd>${escapeHtml(data.companyPhone)}</dd>` : ''}
         </dl>
       </div>
 
       <div class="confirmation-section">
         <div class="confirmation-section__head">
           <h3>4. Thông tin liên hệ</h3>
-          <button type="button" class="confirmation-edit-btn" data-edit-step="3" data-focus-id="phone">Chỉnh sửa</button>
+          <button type="button" class="confirmation-edit-btn" data-edit-step="2" data-focus-id="phone">Chỉnh sửa</button>
         </div>
         <dl class="confirmation-dl">
           <dt>Số điện thoại</dt>
@@ -836,7 +945,7 @@
       <div class="confirmation-section">
         <div class="confirmation-section__head">
           <h3>5. Hình thức nhận thẻ</h3>
-          <button type="button" class="confirmation-edit-btn" data-edit-step="3" data-focus-id="${isBranch ? 'branchSelect' : 'deliveryAddress'}">Chỉnh sửa</button>
+          <button type="button" class="confirmation-edit-btn" data-edit-step="2" data-focus-id="${isBranch ? 'branchSelect' : 'deliveryAddress'}">Chỉnh sửa</button>
         </div>
         <dl class="confirmation-dl">
           <dt>Phương thức</dt>
@@ -848,7 +957,22 @@
 
       <div class="confirmation-section">
         <div class="confirmation-section__head">
-          <h3>6. Điều khoản và chính sách</h3>
+          <h3>6. Liên kết thanh toán</h3>
+          <button type="button" class="confirmation-edit-btn" data-edit-step="3" data-focus-id="linkAccountNumber">Chỉnh sửa</button>
+        </div>
+        <dl class="confirmation-dl">
+          <dt>Số tài khoản</dt>
+          <dd>${escapeHtml(maskTail(data.linkAccountNumber))}</dd>
+          ${isCreditProduct ? `<dt>Số thẻ thanh toán</dt>
+          <dd>${escapeHtml(maskTail(data.linkCardNumber))}</dd>
+          <dt>Trích nợ tự động</dt>
+          <dd>${data.autoDebitRate === 'minimum' ? 'Thanh toán tối thiểu (5%)' : 'Thanh toán toàn bộ dư nợ (100%)'}</dd>` : ''}
+        </dl>
+      </div>
+
+      <div class="confirmation-section">
+        <div class="confirmation-section__head">
+          <h3>7. Điều khoản và chính sách</h3>
         </div>
         <dl class="confirmation-dl">
           <dt>Điều khoản &amp; Bảo mật</dt>

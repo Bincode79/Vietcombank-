@@ -182,50 +182,32 @@ export async function applyForLoan(req, res) {
       });
     }
 
-    // Create loan application (simplified - in real system would go through approval workflow)
+    // Create loan application with pending status - requires staff approval
     const loanId = crypto.randomUUID();
     const loanAccountId = crypto.randomUUID();
     const loanAccountNumber = 'LN' + Date.now().toString().slice(-10) + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
     const now = new Date().toISOString();
-    
-    // Calculate monthly payment (annuity formula)
+
+    // Calculate monthly payment (annuity formula) for reference
     const monthlyRate = product.interestRate / 100 / 12;
     const monthlyPayment = amount * monthlyRate * Math.pow(1 + monthlyRate, termMonths) / (Math.pow(1 + monthlyRate, termMonths) - 1);
     const nextDueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
-    // Create loan account
+    // Create loan account (pending - not yet active)
     await db.run(`
       INSERT INTO accounts (id, user_id, account_number, account_type, currency, balance, available_balance, interest_rate, status, opened_at)
-      VALUES (?, ?, ?, 'credit', 'VND', ?, ?, ?, 'active', ?)
-    `, loanAccountId, req.currentUser.id, loanAccountNumber, amount, amount, product.interestRate, now);
+      VALUES (?, ?, ?, 'credit', 'VND', 0, 0, ?, 'pending', ?)
+    `, loanAccountId, req.currentUser.id, loanAccountNumber, product.interestRate, now);
 
-    // Create loan record
+    // Create loan record with submitted status
     await db.run(`
       INSERT INTO loans (id, user_id, account_id, product_code, product_name, principal_amount, outstanding_balance, interest_rate, term_months, monthly_payment, next_due_date, status, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?)
     `, loanId, req.currentUser.id, loanAccountId, productCode, product.name, amount, amount, product.interestRate, termMonths, monthlyPayment, nextDueDate, now);
-
-    // Disburse to user's checking account
-    const checkingAccount = await db.get(`
-      SELECT * FROM accounts WHERE user_id = ? AND account_type = 'checking' AND status = 'active'
-      ORDER BY opened_at LIMIT 1
-    `, req.currentUser.id);
-
-    if (checkingAccount) {
-      const newCheckingBalance = checkingAccount.balance + amount;
-      const newCheckingAvailable = checkingAccount.available_balance + amount;
-      await db.run('UPDATE accounts SET balance = ?, available_balance = ?, updated_at = datetime(\'now\') WHERE id = ?', newCheckingBalance, newCheckingAvailable, checkingAccount.id);
-
-      const txnId = crypto.randomUUID();
-      await db.run(`
-        INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, reference_id, category, status, created_at, processed_at)
-        VALUES (?, ?, 'credit', ?, 'VND', ?, ?, ?, 'loan_disbursement', 'completed', ?, ?)
-      `, txnId, checkingAccount.id, amount, newCheckingBalance, `Giải ngân vay ${product.name}`, loanId, now, now);
-    }
 
     res.status(201).json({
       success: true,
-      message: 'Đơn xin vay đã được phê duyệt và giải ngân',
+      message: 'Đơn xin vay đã được gửi và đang chờ phê duyệt',
       data: {
         loanId,
         loanAccountNumber,
@@ -235,7 +217,7 @@ export async function applyForLoan(req, res) {
         termMonths,
         monthlyPayment: Math.round(monthlyPayment),
         nextDueDate,
-        totalPayment: Math.round(monthlyPayment * termMonths)
+        status: 'submitted'
       }
     });
   } catch (error) {
@@ -433,6 +415,126 @@ export async function makeRepayment(req, res) {
     });
   } catch (error) {
     console.error('Make repayment error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'SERVER_ERROR',
+      message: 'Lỗi máy chủ'
+    });
+  }
+}
+
+export async function getPendingLoanApplications(req, res) {
+  try {
+    const { page = 1, limit = 20 } = req.query;
+    const db = await getDb();
+
+    const loans = await db.all(`
+      SELECT l.*, a.account_number, u.full_name, u.phone, u.email, u.cccd
+      FROM loans l
+      JOIN accounts a ON l.account_id = a.id
+      JOIN users u ON l.user_id = u.id
+      WHERE l.status = 'submitted'
+      ORDER BY l.created_at ASC
+      LIMIT ? OFFSET ?
+    `, parseInt(limit), (parseInt(page) - 1) * parseInt(limit));
+
+    const count = (await db.get("SELECT COUNT(*) as count FROM loans WHERE status = 'submitted'")).count;
+
+    res.json({
+      success: true,
+      data: {
+        loans,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: count,
+          totalPages: Math.ceil(count / limit)
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Get pending loan applications error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'SERVER_ERROR',
+      message: 'Lỗi máy chủ'
+    });
+  }
+}
+
+export async function approveLoan(req, res) {
+  try {
+    const { loanId } = req.params;
+    const { approved, interestRate, monthlyPayment, nextDueDate, notes } = req.body;
+    const db = await getDb();
+
+    const loan = await db.get('SELECT * FROM loans WHERE id = ?', loanId);
+    if (!loan) {
+      return res.status(404).json({
+        success: false,
+        error: 'LOAN_NOT_FOUND',
+        message: 'Không tìm thấy khoản vay'
+      });
+    }
+
+    if (loan.status !== 'submitted') {
+      return res.status(400).json({
+        success: false,
+        error: 'LOAN_NOT_SUBMITTED',
+        message: 'Khoản vay không ở trạng thái chờ phê duyệt'
+      });
+    }
+
+    const now = new Date().toISOString();
+    const newStatus = approved === false ? 'rejected' : 'active';
+
+    // Update loan status
+    await db.run(`
+      UPDATE loans
+      SET status = ?, updated_at = datetime('now')
+      WHERE id = ?
+    `, newStatus, loanId);
+
+    // Update loan account status
+    await db.run(`
+      UPDATE accounts
+      SET status = ?, updated_at = datetime('now')
+      WHERE id = ?
+    `, newStatus === 'active' ? 'active' : 'closed', loan.account_id);
+
+    // If approved and loan account has 0 balance, disburse the loan amount
+    if (approved !== false) {
+      const checkingAccount = await db.get(`
+        SELECT * FROM accounts WHERE user_id = ? AND account_type = 'checking' AND status = 'active'
+        ORDER BY opened_at LIMIT 1
+      `, loan.user_id);
+
+      if (checkingAccount) {
+        const newCheckingBalance = checkingAccount.balance + loan.principal_amount;
+        const newCheckingAvailable = checkingAccount.available_balance + loan.principal_amount;
+
+        await db.run('UPDATE accounts SET balance = ?, available_balance = ?, updated_at = datetime(\'now\') WHERE id = ?', newCheckingBalance, newCheckingAvailable, checkingAccount.id);
+
+        const txnId = crypto.randomUUID();
+        await db.run(`
+          INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, reference_id, category, status, created_at, processed_at)
+          VALUES (?, ?, 'credit', ?, 'VND', ?, ?, ?, 'loan_disbursement', 'completed', ?, ?)
+        `, txnId, checkingAccount.id, loan.principal_amount, newCheckingBalance, `Giải ngân vay ${loan.product_name}`, loanId, now, now);
+      }
+    }
+
+    res.json({
+      success: true,
+      message: approved !== false ? 'Đã phê duyệt khoản vay và giải ngân' : 'Đã từ chối khoản vay',
+      data: {
+        loanId,
+        status: newStatus,
+        approvedBy: req.currentUser.id,
+        approvedAt: now
+      }
+    });
+  } catch (error) {
+    console.error('Approve loan error:', error);
     res.status(500).json({
       success: false,
       error: 'SERVER_ERROR',

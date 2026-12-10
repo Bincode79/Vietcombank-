@@ -1,76 +1,282 @@
-/* Homepage-only responsive rules. Shared mobile components remain in style.css. */
+/* ============================================================
+   Homepage mobile layout — single, consolidated source.
+   Shared mobile components live in style.css.
+   Standard: 16px side gutters · tap targets ≥44px · radius 8–12px
+   · no horizontal page scroll (only the card carousel scrolls x).
+   ============================================================ */
+
 @media (max-width: 768px) {
-  html, body { overflow-x: hidden; }
-  body.has-bottom-nav { padding-bottom: 72px; }
+  /* ---- Overflow guards ---- */
+  html, body { overflow-x: clip; }
+  body { overflow-y: visible; }
   .home-page main, .home-page .site-footer { min-width: 0; }
   .home-page .container { width: 100%; min-width: 0; padding-left: 16px; padding-right: 16px; }
-  .main-nav__wrapper { min-width: 0; gap: 8px; }
-  .main-nav__logo img { width: 104px; height: auto; }
-  .demo-badge { flex: 0 0 auto; white-space: nowrap; font-size: 9px; padding: 4px 6px; }
 
-  .hero-mobile .hero__slide { min-height: 220px; }
-  .hero-mobile .hero__image { height: 240px; object-fit: cover; }
-  .hero-mobile .hero__content { padding: 24px 16px 44px; justify-content: center; }
-  .hero-mobile .hero__title { max-width: 100%; font-size: clamp(22px, 6vw, 30px); line-height: 1.18; margin-bottom: 8px; }
-  .hero-mobile .hero__subtitle { max-width: 100%; font-size: 14px; line-height: 1.4; margin-bottom: 14px; }
-  .hero-mobile .hero__content .btn { width: 100%; min-height: 44px; justify-content: center; }
-  .hero-mobile .hero__controls { bottom: 8px; }
+  /* Content clears the fixed bottom nav (suggestion bar) */
+  body.has-bottom-nav { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 
-  .suggestion-bar { padding: 12px 0; }
-  .suggestion-bar__wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .suggestion-bar__item { min-width: 0; min-height: 64px; padding: 10px; gap: 8px; font-size: 13px; }
-  .suggestion-bar__text { overflow-wrap: anywhere; }
-  .suggestion-bar__icon img { width: 40px; height: 40px; }
+  /* Only one bottom nav on the home page: the suggestion bar */
+  .mobile-bottom-nav { display: none !important; }
 
-  .section__header { gap: 10px; align-items: flex-start; }
-  .section__subtitle { overflow-wrap: anywhere; }
-  .cards-filter-scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
-  .cards-filter-scroll::-webkit-scrollbar, .news-tabs::-webkit-scrollbar { display: none; }
-  .cards-filter { width: max-content; min-width: 100%; }
-  .cards-controls-row { display: flex; flex-direction: column; gap: 12px; }
-  .cards-tier-filter { flex-wrap: wrap; }
-  .cards-inline-search { width: 100%; }
-  .cards-carousel-wrapper { margin-left: -16px; margin-right: -16px; overflow: hidden; }
-  .cards-carousel { overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 18px; }
-  .cards-carousel .card-item { flex: 0 0 min(280px, calc(100vw - 40px)); min-width: 0; scroll-snap-align: start; }
-  .card-actions { flex-wrap: wrap; }
-  .card-actions .card-cta { min-height: 44px; flex: 1 1 100%; }
+  /* =========================================================
+     1. HEADER — fixed, compact (~62px), overlays the banner
+     ========================================================= */
+  .home-page #header.site-header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1100;
+    background: linear-gradient(180deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 100%);
+    transition: background-color .2s ease, box-shadow .2s ease;
+  }
+  .home-page .site-header .main-nav { background: transparent; border-bottom: 0; }
+  .main-nav__wrapper { min-width: 0; gap: 8px; padding: 12px 0; }
+  .main-nav__logo img { width: 100px; height: auto; }
+  .demo-badge { flex: 0 0 auto; white-space: nowrap; font-size: 10px; padding: 3px 8px; margin-left: auto; }
+  .home-page .site-header .main-nav__toggle {
+    width: 40px; height: 40px; flex: 0 0 40px; display: inline-flex; align-items: center; justify-content: center;
+    padding: 0; color: var(--vcb-primary); background: rgba(255,255,255,.92); border: 1px solid #d1d5db; border-radius: 8px;
+  }
+  /* scrolled → solid white header with divider */
+  .home-page #header.site-header.is-scrolled { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+  .home-page .site-header.is-scrolled .main-nav { border-bottom: 1px solid #eee; }
+  .home-page .site-header.is-scrolled .main-nav__toggle { color: #333; background: #fff; border-color: #d1d5db; }
+
+  /* =========================================================
+     HERO banner
+     ========================================================= */
+  .hero-mobile .hero__slide { min-height: 78svh; }
+  .hero-mobile .hero__slide::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(5,56,36,0) 45%, rgba(5,56,36,.78) 100%);
+  }
+  .hero-mobile .hero__image { height: 78svh; object-fit: cover; object-position: 82% center; filter: none; }
+  .hero-mobile .hero__content { z-index: 2; padding: 70px 16px 48px; justify-content: flex-end; }
+  .hero-mobile .hero__title {
+    max-width: 100%; font-size: 24px; line-height: 1.2; margin-bottom: 10px; text-wrap: balance;
+    text-shadow: 0 2px 12px rgba(0,0,0,.55);
+  }
+  .hero-mobile .hero__subtitle {
+    max-width: 100%; font-size: 14px; line-height: 1.4; margin-bottom: 16px; color: #fff;
+    text-shadow: 0 1px 6px rgba(0,0,0,.5);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .hero-mobile .hero__content .btn {
+    width: auto; min-width: 160px; min-height: 44px; padding: 0 22px; font-size: 14px;
+    justify-content: center; align-self: flex-start;
+  }
+  .hero-mobile .hero__controls { display: none; }
+
+  /* =========================================================
+     5. BOTTOM NAV — the suggestion bar (fixed, 4 even items)
+     ========================================================= */
+  .suggestion-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: block;
+    padding: 3px 0 max(3px, env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid #e5e7eb; box-shadow: 0 -2px 12px rgba(0,0,0,.08);
+  }
+  .suggestion-bar .container { height: auto; padding-left: 6px; padding-right: 6px; }
+  .suggestion-bar__wrapper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .suggestion-bar__item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 50px; margin: 0; padding: 4px 2px; border: 0; border-radius: 10px;
+    background: transparent; box-shadow: none; text-align: center;
+    font-size: 10.5px; font-weight: 600; line-height: 1.1; color: #6b7280;
+  }
+  .suggestion-bar__item.is-active { color: var(--vcb-primary); }
+  .suggestion-bar__icon { flex: 0 0 24px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+  .suggestion-bar__icon img { width: 22px; height: 22px; }
+  .suggestion-bar__text {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    overflow-wrap: normal; word-break: normal; text-wrap: balance;
+  }
+
+  /* =========================================================
+     4. GREETING + SEARCH — search static, right above products
+     ========================================================= */
+  .home-page .greeting-section { position: relative; padding: 10px 0 2px; }
+  .home-page .greeting-section .container { display: block; }
+  /* Greeting floats on the banner (out of flow, non-interactive) */
+  .home-page .greeting-section #greeting {
+    position: absolute; left: 0; right: 0; top: calc(-78svh + 72px); z-index: 4;
+    padding: 0 16px; gap: 12px; align-items: center; justify-content: flex-start; text-align: left; pointer-events: none;
+  }
+  .home-page .greeting__avatar img { width: 52px; height: 52px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
+  .home-page .greeting__text { text-align: left; }
+  .home-page .greeting__text h2 { color: var(--vcb-primary-dark); font-size: 22px; line-height: 1.2; margin-bottom: 2px; text-shadow: 0 1px 8px rgba(255,255,255,.85); }
+  .home-page .greeting__text p { color: var(--vcb-primary-dark); font-size: 13px; font-weight: 500; text-shadow: 0 1px 8px rgba(255,255,255,.85); }
+  /* Static compact search box (44–48px) */
+  .home-page .search-box {
+    position: static; width: auto; max-width: none; min-width: 0;
+    height: 46px; padding: 4px 12px; gap: 8px; border-radius: 10px; box-sizing: border-box;
+    background: #fff; border: 1px solid #d1d5db; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .home-page .search-box__icon { width: 18px; height: 18px; flex: 0 0 18px; color: var(--vcb-muted); }
+  .home-page .search-box__input { font-size: 15px; min-width: 0; }
+  .home-page .search-box__btn { display: none; } /* Enter submits */
+
+  /* =========================================================
+     2. PRODUCT LIST — header + filters
+     ========================================================= */
+  .home-page #cardsSection { padding-top: 20px; padding-bottom: 18px; }
+  .home-page #cardsSection .section__header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 8px; margin-bottom: 8px; }
+  .home-page #cardsSection .section__icon { display: none; }
+  .home-page #cardsSection .section__title { font-size: 20px; gap: 8px; }
+  .home-page #cardsSection .section__subtitle { grid-column: 1 / -1; order: 3; font-size: 13px; line-height: 1.4; margin-top: 2px; }
+  .home-page #cardsSection #resetCardsFilters { display: none; }
+
+  /* Type chips row hidden on mobile; use Bộ lọc toggle + quick chips */
+  .home-page .cards-filter-scroll { display: none; }
+  .home-page .cards-filter-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+  .home-page .cards-filter-bar::-webkit-scrollbar { display: none; }
+  .home-page .cards-filter-toggle {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: 0; padding: 0 14px;
+    border: 1px solid #d1d5db; border-radius: 20px; background: #fff; color: var(--vcb-primary);
+    font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .home-page .cards-filter-toggle__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--vcb-primary); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+  .home-page .cards-filter-toggle__badge[hidden] { display: none; }
+  .home-page .cards-filter-toggle__chev { transition: transform .2s ease; }
+  .home-page .cards-filter-toggle[aria-expanded="true"] .cards-filter-toggle__chev { transform: rotate(180deg); }
+  .home-page .cards-quick-btn {
+    flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+    border: 1px solid #d1d5db; border-radius: 20px; background: #fff; color: #333;
+    font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .home-page .cards-quick-btn.active { background: linear-gradient(135deg, #0c7a4d, var(--vcb-primary)); border-color: transparent; color: #fff; }
+
+  /* Collapsible detailed filter panel */
+  .home-page .cards-controls-row { display: none; flex-direction: column; gap: 8px; margin: 8px 0; padding: 10px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f9fafb; }
+  .home-page .cards-controls-row.is-open { display: flex; }
+  .home-page .cards-tier-filter { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; }
+  .home-page .cards-tier-filter .tier-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .home-page .cards-tier-filter .tier-select { width: 100%; min-width: 0; height: 44px; font-size: 14px; padding: 0 10px; border-radius: 10px; }
+  .home-page .cards-tier-filter .tier-select--type { display: block; }
+  .home-page .cards-tier-filter #tierFilter,
+  .home-page #feeFilter, .home-page label[for="feeFilter"] { display: none; }
+  .home-page .cards-inline-search { width: 100%; max-width: none; min-width: 0; }
+  .home-page .cards-inline-search input { height: 44px; font-size: 14px; }
+  .home-page .cards-results-meta { font-size: 12px; margin: 6px 0 8px; color: #6b7280; }
+
+  /* =========================================================
+     3. PRODUCT CARDS — carousel (1 card/view, precise snap)
+     ========================================================= */
+  .home-page .cards-carousel-wrapper { position: relative; margin: 0; }
+  .home-page .cards-carousel {
+    display: flex; gap: 16px; overflow-x: auto; overflow-y: visible;
+    scroll-snap-type: x mandatory; scroll-padding-left: 16px;
+    margin: 0 -16px; padding: 4px 16px 14px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .home-page .cards-carousel::-webkit-scrollbar { display: none; }
+  .home-page .cards-carousel .card-item {
+    flex: 0 0 calc(100vw - 32px); width: calc(100vw - 32px); max-width: 420px;
+    height: auto; scroll-snap-align: start;
+  }
+  .home-page .card-item .card-inner { padding: 12px; height: auto; box-sizing: border-box; }
+
+  /* Card image: fixed ratio, never stretched */
+  .home-page .card-item .card-visual {
+    height: auto; aspect-ratio: 1.6 / 1; min-height: 0; margin-bottom: 10px; padding: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .home-page .card-item .card-visual img { width: 100%; height: 100%; object-fit: contain; }
+
+  /* Card text: tight spacing, left aligned, no clipped benefits */
+  .home-page .card-item .card-info { padding: 0; text-align: left; display: flex; flex-direction: column; }
+  .home-page .card-item .card-badge { padding: 2px 10px; font-size: 11px; }
+  .home-page .card-item .card-name { font-size: 18px; margin: 0 0 4px; text-align: left; }
+  .home-page .card-item .card-desc {
+    font-size: 14px; line-height: 1.4; margin: 0 0 8px; text-align: left;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .home-page .card-item .card-benefits { gap: 5px; margin: 0 0 10px; align-items: flex-start; }
+  .home-page .card-item .card-benefits li {
+    display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.4;
+    text-align: left; white-space: normal; overflow: visible; text-overflow: clip;
+  }
+  .home-page #cardsSection .card-item .card-detail-trigger { display: none; }
+
+  /* Fees / cashback / interest-free highlights */
+  .home-page .card-item .card-meta { display: flex; flex-direction: row; gap: 8px; margin-top: 4px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
+  .home-page .card-item .card-stat { flex: 1 1 0; padding: 8px; align-items: flex-start; text-align: left; }
+  .home-page .card-stat__label { font-size: 10.5px; line-height: 1.25; color: #555; }
+  .home-page .card-stat__value { font-size: 15px; }
+  .home-page .card-item .card-fee { display: flex; flex-direction: column; }
+  .home-page .card-item .card-promo { font-size: 12px; }
+
+  /* Black, legible card text */
+  .home-page #cardsSection .card-item .card-name,
+  .home-page #cardsSection .card-item .card-benefits li,
+  .home-page #cardsSection .card-item .card-stat__value { color: #111; }
+  .home-page #cardsSection .card-item .card-desc { color: #222; }
+
+  /* Actions: two equal buttons (Mở thẻ / Tìm hiểu thêm) */
+  .home-page .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding-top: 8px; flex-wrap: nowrap; }
+  .home-page .card-actions .card-cta { flex: none; width: 100%; min-height: 44px; height: auto; padding: 8px; font-size: 13px; gap: 5px; }
+  .home-page .card-actions .card-cta svg { width: 14px; height: 14px; }
+  .home-page .card-actions .card-cta--more { display: inline-flex; border: 1px solid var(--vcb-primary); background: #fff; color: var(--vcb-primary); }
+  .home-page .card-actions .card-cta[data-action="upgrade"],
+  .home-page .card-actions .card-cta[data-action="cancel"] { display: none; }
+
+  /* Carousel nav: arrows hidden (swipe), dots centered */
+  .home-page .cards-carousel-wrapper .carousel-btn { display: none; }
+  .home-page .carousel-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+
+  /* CTA banner */
   .cards-cta-banner { flex-direction: column; align-items: stretch; gap: 12px; }
   .cards-cta-banner .btn { min-height: 44px; width: 100%; }
 
-  .news-tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; }
+  /* =========================================================
+     NEWS section
+     ========================================================= */
+  .news-tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .news-tabs::-webkit-scrollbar { display: none; }
   .news-tab { flex: 0 0 auto; min-height: 44px; }
   .news-grid { grid-template-columns: 1fr; gap: 16px; }
   .news-image { aspect-ratio: 16 / 9; }
   .news-image img { width: 100%; height: 100%; object-fit: cover; }
   .news-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .footer__grid { grid-template-columns: 1fr; gap: 24px; }
-  .footer__bottom { min-width: 0; }
+
+  /* =========================================================
+     FOOTER
+     ========================================================= */
+  .site-footer { padding-top: 28px; }
+  .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; padding-bottom: 20px; }
+  .footer__col--brand, .footer__col--apps, .footer__grid > .footer__col:nth-child(4) { grid-column: 1 / -1; }
+  .footer__logo { display: inline-block; }
+  .footer__logo img { width: 128px; height: auto; filter: brightness(0) invert(1); }
+  .footer__tagline { margin: 10px 0; font-size: 13px; line-height: 1.45; }
+  .footer__contact p { font-size: 13px; margin-bottom: 0; }
+  .footer__contact a { display: inline-flex; align-items: center; min-height: 32px; }
+  .footer__social { gap: 12px; margin-top: 10px; }
+  .footer__social-link { width: 44px; height: 44px; border-radius: 10px; }
+  .footer__title { font-size: 14px; margin-bottom: 6px; line-height: 1.3; }
+  .footer__links { gap: 0; }
+  .footer__links a { display: flex; align-items: center; min-height: 40px; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+  .footer__grid > .footer__col:nth-child(4) .footer__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .footer__app-links { flex-direction: row; gap: 8px; }
+  .footer__app-links .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; font-size: 13px; justify-content: center; white-space: nowrap; }
+  .footer__app-note { font-size: 12px; line-height: 1.45; }
+  .footer__bottom { font-size: 12px; line-height: 1.5; padding-top: 16px; min-width: 0; }
+  .footer__links-inline a { display: inline-flex; align-items: center; min-height: 40px; }
   .footer__legal, .footer__links-inline { overflow-wrap: anywhere; }
+
+  /* =========================================================
+     MODAL (bottom sheet)
+     ========================================================= */
   .modal-overlay { align-items: flex-end; padding: 0; }
   .modal-container { width: 100%; max-width: 100%; max-height: 100dvh; border-radius: 16px 16px 0 0; display: flex; flex-direction: column; }
   .modal-body { overflow-y: auto; }
   .modal-footer { position: sticky; bottom: 0; z-index: 1; background: #fff; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 
+/* ---- Small phones ---- */
 @media (max-width: 480px) {
-  .home-page .container { padding-left: 12px; padding-right: 12px; }
   .main-nav__logo img { width: 96px; }
-  .demo-badge { font-size: 8px; }
-  .suggestion-bar__wrapper { gap: 8px; }
-  .suggestion-bar__item { min-height: 72px; align-items: flex-start; }
-  .hero-mobile .hero__image { height: 220px; }
-  .hero-mobile .hero__content { padding-left: 14px; padding-right: 14px; }
-  .hero-mobile .hero__title { font-size: 22px; }
+  .demo-badge { font-size: 9px; }
+  .hero-mobile .hero__title { font-size: 23px; }
   .hero-mobile .hero__subtitle { font-size: 13px; }
-  .cards-carousel .card-item { flex-basis: min(270px, calc(100vw - 32px)); }
+  .home-page .card-item .card-name { font-size: 17px; }
   .footer__col { min-width: 0; }
   .footer__links a { overflow-wrap: anywhere; }
-}
-
-@media (min-width: 430px) and (max-width: 768px) {
-  .suggestion-bar__wrapper { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .suggestion-bar__item { flex-direction: column; align-items: center; text-align: center; }
 }
 
 @media (min-width: 769px) {

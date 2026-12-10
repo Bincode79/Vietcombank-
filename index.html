@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam">
   <meta property="og:description" content="Ngân hàng thương mại cổ phần Ngoại thương Việt Nam - Dịch vụ ngân hàng số toàn diện">
-  <meta property="og:image" content="assets/images/Desktop_HahaVisa.jpg">
+  <meta property="og:image" content="assets/images/vcb-logo.png">
   <meta property="og:url" content="http://localhost:8000/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam">
@@ -127,11 +127,11 @@
       <div class="hero__slider" id="heroSlider" role="region" aria-label="Banner quảng cáo">
         <div class="hero__slides">
           <div class="hero__slide active">
-            <img src="assets/images/KHCN_MB-NGANG_Dark.jpg" alt="VCB Digibank - Ngân hàng số trên điện thoại" class="hero__image">
+            <img src="assets/images/Desktop_HahaVisa.jpg" alt="Thẻ Vietcombank - Ưu đãi Visa" class="hero__image">
             <div class="hero__content">
-              <h2 class="hero__title">VCB Digibank 5.0 - Ngân hàng trong tầm tay</h2>
-              <p class="hero__subtitle">Đăng nhập FaceID, quản lý thẻ trực quan, phân tích chi tiêu AI</p>
-              <a href="/pages/news/tin-tuc/digibank-5.0.html" class="btn btn--outline btn--lg">Tìm hiểu thêm</a>
+              <h2 class="hero__title">Thẻ Visa Vietcombank - Sống chill, chi tiêu thảnh thơi</h2>
+              <p class="hero__subtitle">Đa dạng thẻ tín dụng, ghi nợ với ưu đãi hoàn tiền và đăng ký online</p>
+              <a href="#cardsSection" class="btn btn--outline btn--lg">Khám phá thẻ</a>
             </div>
           </div>
         </div>
@@ -222,7 +222,7 @@
               <span class="section__icon" aria-hidden="true">
                 <img src="assets/images/icons/cards-section.svg" alt="" width="28" height="28" loading="lazy">
               </span>
-              Thẻ Vietcombank
+              Danh sách sản phẩm
             </h2>
             <p class="section__subtitle">Đa dạng loại thẻ, ưu đãi độc quyền, đăng ký online 5 phút</p>
           </div>
@@ -259,8 +259,26 @@
         </div>
 
         <!-- Tier, Fee & Search Filters -->
-        <div class="cards-controls-row">
+        <div class="cards-filter-bar">
+        <button type="button" class="cards-filter-toggle" id="cardsFilterToggle" aria-expanded="false" aria-controls="cardsControlsRow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+          <span>Bộ lọc</span>
+          <span class="cards-filter-toggle__badge" id="cardsFilterBadge" hidden>0</span>
+          <svg class="cards-filter-toggle__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <button type="button" class="cards-quick-btn" data-quick-type="credit" aria-pressed="false">Thẻ tín dụng</button>
+        <button type="button" class="cards-quick-btn" data-quick-type="debit" aria-pressed="false">Thẻ thanh toán</button>
+        </div>
+        <div class="cards-controls-row" id="cardsControlsRow">
           <div class="cards-tier-filter" role="group" aria-label="Bộ lọc chi tiết thẻ">
+            <label for="cardTypeSelect" class="tier-label tier-label--type">Loại thẻ:</label>
+            <select id="cardTypeSelect" class="tier-select tier-select--type" aria-label="Chọn loại thẻ">
+              <option value="all">Tất cả loại thẻ</option>
+              <option value="credit">Thẻ tín dụng</option>
+              <option value="debit">Thẻ ghi nợ</option>
+              <option value="prepaid">Thẻ trả trước</option>
+            </select>
+
             <label for="tierFilter" class="tier-label">Cấp thẻ:</label>
             <select id="tierFilter" class="tier-select" aria-label="Chọn cấp thẻ">
               <option value="all">Tất cả cấp độ</option>
@@ -407,12 +425,12 @@
         <div class="footer__col">
           <h3 class="footer__title">Dịch vụ thẻ trực tuyến</h3>
           <ul class="footer__links">
-            <li><a href="/pages/cards/dang-ky-the/visa-infinite.html">Đăng ký Visa Infinite</a></li>
+            <li><a href="/pages/cards/dang-ky-the/visa-infinite.html">Đăng ký Vibe Platinum</a></li>
             <li><a href="/pages/cards/dang-ky-the/mastercard-world.html">Đăng ký Mastercard World</a></li>
             <li><a href="/pages/cards/dang-ky-the/visa-platinum.html">Đăng ký Visa Platinum</a></li>
-            <li><a href="/pages/cards/dang-ky-the/visa-classic.html">Đăng ký Visa Classic</a></li>
+            <li><a href="/pages/cards/dang-ky-the/visa-classic.html">Đăng ký Visa Snack</a></li>
             <li><a href="/pages/cards/dang-ky-the/debit-visa.html">Đăng ký Debit Visa</a></li>
-            <li><a href="/pages/cards/dang-ky-the/prepaid-student.html">Thẻ Prepaid Sinh viên</a></li>
+            <li><a href="/pages/cards/dang-ky-the/prepaid-student.html">Visa ĐHQG-HCM</a></li>
           </ul>
         </div>
 
@@ -466,7 +484,7 @@
     <a href="#cardsSection" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sản phẩm thẻ</span></a>
     <a href="/pages/cards/dang-ky-the/visa-classic.html" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Đăng ký thẻ</span></a>
     <a href="#newsSection" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Tin tức</span></a>
-    <a href="/pages/auth/login.html" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><polyline points="13 6 19 12 13 18"/></svg><span>Đăng nhập</span></a>
+    <a href="/pages/tra-cuu/" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Tra cứu</span></a>
   </nav>
 
   <!-- =========================================

@@ -37,6 +37,12 @@
     return apiCardsData.length > 0 ? apiCardsData : CARDS_DATA;
   }
 
+  function getHighlights(card) {
+    if (card.highlights && card.highlights.length) return card.highlights;
+    const local = (typeof CARDS_DATA !== 'undefined' ? CARDS_DATA : []).find(c => c.id === card.id);
+    return (local && local.highlights) || [];
+  }
+
   function esc(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -208,11 +214,16 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
             <div class="card-meta">
+              ${(getHighlights(card).length) ? getHighlights(card).map(h => `
+              <div class="card-stat">
+                <span class="card-stat__label">${esc(h.label)}</span>
+                <span class="card-stat__value">${esc(h.value)}</span>
+              </div>`).join('') : `
               <div class="card-fee">
                 <span class="fee-label">Phí năm (tham khảo)</span>
                 <span class="fee-value">${esc(card.annualFee)}</span>
               </div>
-              <div class="card-promo">${esc(card.promo)}</div>
+              <div class="card-promo">${esc(card.promo)}</div>`}
             </div>
             <!-- 3 hành động chính -->
             <div class="card-actions">
@@ -223,6 +234,7 @@
                 </svg>
                 ${esc(card.ctaText || 'Mở thẻ')}
               </a>
+              <button type="button" class="card-cta btn btn-outline card-cta--more" data-action="detail" data-card-id="${esc(card.id)}">Tìm hiểu thêm</button>
               <button type="button" class="card-cta btn btn-secondary" data-action="upgrade" data-card-id="${esc(card.id)}">
                 <svg class="icon-upgrade" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M10 3v14M4 10h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -264,10 +276,17 @@
     updateCarousel(false);
   }
 
+  function getCarouselGap(carousel) {
+    const cs = getComputedStyle(carousel);
+    const g = parseFloat(cs.columnGap || cs.gap);
+    return Number.isNaN(g) ? 20 : g;
+  }
+
   function getVisibleCount(carousel) {
     const firstCard = carousel.querySelector('.card-item');
-    const cardStep = firstCard ? firstCard.offsetWidth + 20 : 320;
-    return Math.max(1, Math.floor((carousel.clientWidth + 20) / cardStep));
+    const gap = getCarouselGap(carousel);
+    const cardStep = firstCard ? firstCard.offsetWidth + gap : 320;
+    return Math.max(1, Math.floor((carousel.clientWidth + gap) / cardStep));
   }
 
   function bindActionButtons() {
@@ -324,7 +343,7 @@
               <img src="${esc(card.image)}" alt="${esc(card.name)}" width="160" height="100">
               <div>
                 <span class="option-tier ${esc(card.tier)}">${getTierLabel(card.tier)}</span>
-                <h3 style="margin:6px 0 4px;color:#074C31;">${esc(card.name)}</h3>
+                <h3 style="margin:6px 0 4px;color:#1a1a1a;">${esc(card.name)}</h3>
                 <p style="font-size:13px;color:#555;margin:0;">${esc(card.shortDesc)}</p>
               </div>
             </div>
@@ -346,14 +365,14 @@
                 <strong>Duyệt 5–15 phút</strong>
               </div>
             </div>
-            <h4 style="margin:12px 0 8px;color:#074C31;">Quyền lợi nổi bật</h4>
+            <h4 style="margin:12px 0 8px;color:#1a1a1a;">Quyền lợi nổi bật</h4>
             <ul class="card-detail-benefits">
               ${(card.benefits || []).map(b => `<li>${esc(b)}</li>`).join('')}
             </ul>
           </div>
           <footer class="modal-footer">
             <button type="button" class="btn btn-secondary modal-close-btn">Đóng</button>
-            <a href="${esc(card.ctaLink)}" class="btn btn-primary">${esc(card.ctaText || 'Đăng ký ngay')}</a>
+            <a href="${esc(card.ctaLink)}" class="btn btn-primary">${esc(card.ctaText || 'Mở thẻ ngay')}</a>
           </footer>
         </div>
       </div>
@@ -572,7 +591,7 @@
 
     const cards = carousel.querySelectorAll('.card-item');
     const firstCard = cards[0];
-    const cardStep = firstCard ? firstCard.offsetWidth + 20 : 320;
+    const cardStep = firstCard ? firstCard.offsetWidth + getCarouselGap(carousel) : 320;
     state.cardsPerView = getVisibleCount(carousel);
 
     const maxSlide = Math.max(0, cards.length - state.cardsPerView);
@@ -603,6 +622,8 @@
     const cardSearch = document.getElementById('cardSearchInput');
     const homeSearch = document.getElementById('homeSearch');
     if (tierSelect) tierSelect.value = 'all';
+    const typeSelectEl = document.getElementById('cardTypeSelect');
+    if (typeSelectEl) typeSelectEl.value = 'all';
     if (feeSelect) feeSelect.value = 'all';
     if (cardSearch) cardSearch.value = '';
     if (homeSearch) homeSearch.value = '';
@@ -628,6 +649,55 @@
 
   function bindEvents() {
     bindFilterTabs();
+
+    // Mobile: collapsible filter panel with active-filter badge
+    const filterToggle = document.getElementById('cardsFilterToggle');
+    const controlsRow = document.getElementById('cardsControlsRow');
+    const filterBadge = document.getElementById('cardsFilterBadge');
+    if (filterToggle && controlsRow) {
+      const quickBtns = document.querySelectorAll('.cards-quick-btn');
+      const syncQuick = function() {
+        const t = document.getElementById('cardTypeSelect');
+        quickBtns.forEach(function(b) {
+          const on = !!t && t.value === b.dataset.quickType;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+      };
+      quickBtns.forEach(function(b) {
+        b.addEventListener('click', function() {
+          const t = document.getElementById('cardTypeSelect');
+          if (!t) return;
+          t.value = t.value === b.dataset.quickType ? 'all' : b.dataset.quickType;
+          t.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+      const updateBadge = function() {
+        syncQuick();
+        const t = document.getElementById('cardTypeSelect');
+        const f = document.getElementById('feeFilter');
+        const q = document.getElementById('cardSearchInput');
+        const n = (t && t.value !== 'all' ? 1 : 0) + (f && f.value !== 'all' ? 1 : 0) + (q && q.value.trim() ? 1 : 0);
+        if (filterBadge) { filterBadge.textContent = String(n); filterBadge.hidden = n === 0; }
+      };
+      filterToggle.addEventListener('click', function() {
+        const open = this.getAttribute('aria-expanded') !== 'true';
+        this.setAttribute('aria-expanded', String(open));
+        controlsRow.classList.toggle('is-open', open);
+      });
+      controlsRow.addEventListener('input', updateBadge);
+      controlsRow.addEventListener('change', updateBadge);
+      document.getElementById('resetCardsFilters')?.addEventListener('click', function() { setTimeout(updateBadge, 0); });
+    }
+
+    // Mobile type dropdown drives the same filter as the (hidden) type tabs
+    const typeSelect = document.getElementById('cardTypeSelect');
+    if (typeSelect) {
+      typeSelect.addEventListener('change', function() {
+        const tab = document.querySelector('.filter-tab[data-type="' + this.value + '"]');
+        if (tab) tab.click();
+      });
+    }
 
     document.querySelectorAll('.tier-pill input').forEach(input => {
       input.addEventListener('change', function() {

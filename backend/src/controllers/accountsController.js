@@ -1,6 +1,86 @@
 import crypto from 'crypto';
 import { getDb } from '../config/database.js';
 
+// Daily transfer limit constant (500 million VND per day)
+const DAILY_TRANSFER_LIMIT = 500000000;
+
+// Generate 6-digit OTP
+function generateOTP() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+// Store OTP code in database
+async function storeOTP(db, userId, type, referenceId = null) {
+  const otpId = crypto.randomUUID();
+  const code = generateOTP();
+  const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString(); // 5 minutes expiry
+
+  await db.run(
+    `INSERT INTO otp_codes (id, user_id, code, type, reference_id, expires_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    otpId, userId, code, type, referenceId, expiresAt
+  );
+
+  return code;
+}
+
+// Verify OTP code
+async function verifyOTP(db, userId, code, type) {
+  const nowISO = new Date().toISOString();
+
+  const otp = await db.get(
+    `SELECT * FROM otp_codes
+     WHERE user_id = ? AND code = ? AND type = ? AND is_used = 0 AND expires_at > ?
+     ORDER BY created_at DESC LIMIT 1`,
+    userId, code, type, nowISO
+  );
+
+  if (!otp) {
+    return { valid: false, message: 'Mã OTP không hợp lệ hoặc đã hết hạn' };
+  }
+
+  // Mark OTP as used
+  await db.run('UPDATE otp_codes SET is_used = 1 WHERE id = ?', otp.id);
+
+  return { valid: true, otpId: otp.id };
+}
+
+// Get or create daily transfer limit record
+async function getOrCreateDailyLimit(db, userId) {
+  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+  let limit = await db.get(
+    'SELECT * FROM daily_transfer_limits WHERE user_id = ? AND date = ?',
+    userId, today
+  );
+
+  if (!limit) {
+    const limitId = crypto.randomUUID();
+    await db.run(
+      `INSERT INTO daily_transfer_limits (id, user_id, date, total_transferred, transfer_count)
+       VALUES (?, ?, ?, 0, 0)`,
+      limitId, userId, today
+    );
+    limit = { id: limitId, user_id: userId, date: today, total_transferred: 0, transfer_count: 0 };
+  }
+
+  return limit;
+}
+
+// Update daily transfer limit
+async function updateDailyLimit(db, userId, amount) {
+  const today = new Date().toISOString().slice(0, 10);
+
+  await db.run(
+    `UPDATE daily_transfer_limits
+     SET total_transferred = total_transferred + ?,
+         transfer_count = transfer_count + 1,
+         updated_at = datetime('now')
+     WHERE user_id = ? AND date = ?`,
+    amount, userId, today
+  );
+}
+
 export async function getAccounts(req, res) {
   try {
     if (!req.currentUser) {
@@ -297,7 +377,9 @@ export async function transfer(req, res) {
       toAccountName,
       toBankCode,
       amount,
-      purpose
+      purpose,
+      otpCode,
+      skipOTP = false
     } = req.body;
 
     const db = await getDb();
@@ -325,14 +407,56 @@ export async function transfer(req, res) {
       });
     }
 
+    // Check daily transfer limit
+    const dailyLimit = await getOrCreateDailyLimit(db, req.currentUser.id);
+    const projectedTotal = dailyLimit.total_transferred + totalAmount;
+    if (projectedTotal > DAILY_TRANSFER_LIMIT) {
+      return res.status(400).json({
+        success: false,
+        error: 'DAILY_TRANSFER_LIMIT_EXCEEDED',
+        message: `Vượt quá hạn mức chuyển khoản ngày (${DAILY_TRANSFER_LIMIT.toLocaleString('vi-VN')} VNĐ). Đã chuyển: ${dailyLimit.total_transferred.toLocaleString('vi-VN')} VNĐ`
+      });
+    }
+
+    // OTP verification required for transfers above 50 million VND or external transfers
+    const requiresOTP = totalAmount > 50000000 || !isInternal;
+
+    if (!skipOTP && requiresOTP) {
+      // Generate and store OTP
+      await storeOTP(db, req.currentUser.id, 'transfer');
+
+      return res.status(200).json({
+        success: false,
+        error: 'OTP_REQUIRED',
+        message: 'Yêu cầu xác thực OTP',
+        data: {
+          otpRequired: true,
+          transferId: null,
+          expiresIn: 300000
+        }
+      });
+    }
+
+    if (otpCode && requiresOTP) {
+      // Verify OTP
+      const otpResult = await verifyOTP(db, req.currentUser.id, otpCode, 'transfer');
+      if (!otpResult.valid) {
+        return res.status(400).json({
+          success: false,
+          error: 'INVALID_OTP',
+          message: otpResult.message
+        });
+      }
+    }
+
     // Create transfer record
     const transferId = crypto.randomUUID();
     const now = new Date().toISOString();
 
     await db.run(`
-      INSERT INTO transfers (id, from_account_id, to_account_number, to_account_name, to_bank_code, amount, fee, currency, purpose, status, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'VND', ?, 'pending', ?)
-    `, transferId, fromAccountId, toAccountNumber, toAccountName, toBankCode || 'VCB', amount, fee, purpose || '', now);
+      INSERT INTO transfers (id, from_account_id, to_account_number, to_account_name, to_bank_code, amount, fee, currency, purpose, status, created_at, otp_verified)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'VND', ?, 'pending', ?, ?)
+    `, transferId, fromAccountId, toAccountNumber, toAccountName, toBankCode || 'VCB', amount, fee, purpose || '', now, requiresOTP ? 1 : 0);
 
     // For internal transfers, process immediately
     if (isInternal) {
@@ -382,37 +506,191 @@ export async function transfer(req, res) {
       }
     }
 
-    // External transfer - would integrate with NAPAS in real system
-    // For demo, we simulate processing
-    setTimeout(async () => {
-      const newFromBalance = fromAccount.balance - totalAmount;
-      const newFromAvailable = fromAccount.available_balance - totalAmount;
-      
-      await db.run('UPDATE accounts SET balance = ?, available_balance = ?, updated_at = datetime(\'now\') WHERE id = ?', newFromBalance, newFromAvailable, fromAccountId);
+    // External transfer - process synchronously to avoid race conditions
+    const newFromBalance = fromAccount.balance - totalAmount;
+    const newFromAvailable = fromAccount.available_balance - totalAmount;
 
-      const debitTxnId = crypto.randomUUID();
-      await db.run(`
-        INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, reference_id, counterparty_account, counterparty_name, counterparty_bank, category, status, created_at, processed_at)
-        VALUES (?, ?, 'transfer_out', ?, 'VND', ?, ?, ?, ?, ?, ?, 'transfer', 'completed', ?, ?)
-      `, debitTxnId, fromAccountId, totalAmount, newFromBalance, `Chuyển khoản tới ${toAccountName}`, transferId, toAccountNumber, toAccountName, toBankCode || 'Other', new Date().toISOString(), new Date().toISOString());
+    await db.run('UPDATE accounts SET balance = ?, available_balance = ?, updated_at = datetime(\'now\') WHERE id = ?', newFromBalance, newFromAvailable, fromAccountId);
 
-      await db.run('UPDATE transfers SET status = ?, completed_at = ? WHERE id = ?', 'completed', new Date().toISOString(), transferId);
-    }, 2000);
+    const debitTxnId = crypto.randomUUID();
+    await db.run(`
+      INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, reference_id, counterparty_account, counterparty_name, counterparty_bank, category, status, created_at, processed_at)
+      VALUES (?, ?, 'transfer_out', ?, 'VND', ?, ?, ?, ?, ?, ?, 'transfer', 'completed', ?, ?)
+    `, debitTxnId, fromAccountId, totalAmount, newFromBalance, `Chuyển khoản tới ${toAccountName}`, transferId, toAccountNumber, toAccountName, toBankCode || 'Other', now, now);
+
+    await db.run('UPDATE transfers SET status = ?, completed_at = ? WHERE id = ?', 'completed', now, transferId);
+
+    // Update daily transfer limit
+    await updateDailyLimit(db, req.currentUser.id, totalAmount);
 
     res.json({
       success: true,
-      message: 'Chuyển khoản đã được tiếp nhận, đang xử lý',
+      message: 'Chuyển khoản thành công',
       data: {
         transferId,
         amount,
         fee,
         totalAmount,
-        status: 'processing',
-        estimatedCompletion: new Date(Date.now() + 2 * 60 * 1000).toISOString()
+        status: 'completed',
+        newBalance: newFromBalance
       }
     });
   } catch (error) {
     console.error('Transfer error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'SERVER_ERROR',
+      message: 'Lỗi máy chủ'
+    });
+  }
+}
+
+export async function verifyTransferOTP(req, res) {
+  try {
+    if (!req.currentUser) {
+      return res.status(401).json({
+        success: false,
+        error: 'UNAUTHORIZED',
+        message: 'Chưa đăng nhập'
+      });
+    }
+
+    const { transferId, otpCode } = req.body;
+    const db = await getDb();
+
+    if (!transferId || !otpCode) {
+      return res.status(400).json({
+        success: false,
+        error: 'MISSING_FIELDS',
+        message: 'transferId và otpCode là bắt buộc'
+      });
+    }
+
+    // Verify OTP
+    const otpResult = await verifyOTP(db, req.currentUser.id, otpCode, 'transfer');
+    if (!otpResult.valid) {
+      return res.status(400).json({
+        success: false,
+        error: 'INVALID_OTP',
+        message: otpResult.message
+      });
+    }
+
+    // Find the pending transfer
+    const transfer = await db.get('SELECT * FROM transfers WHERE id = ? AND from_account_id IN (SELECT id FROM accounts WHERE user_id = ?)', transferId, req.currentUser.id);
+    if (!transfer) {
+      return res.status(404).json({
+        success: false,
+        error: 'TRANSFER_NOT_FOUND',
+        message: 'Không tìm thấy giao dịch chuyển khoản'
+      });
+    }
+
+    if (transfer.status !== 'pending') {
+      return res.status(400).json({
+        success: false,
+        error: 'TRANSFER_ALREADY_PROCESSED',
+        message: 'Giao dịch đã được xử lý'
+      });
+    }
+
+    // Get source account
+    const fromAccount = await db.get('SELECT * FROM accounts WHERE id = ? AND user_id = ?', transfer.from_account_id, req.currentUser.id);
+    if (!fromAccount) {
+      return res.status(404).json({
+        success: false,
+        error: 'SOURCE_ACCOUNT_NOT_FOUND',
+        message: 'Tài khoản nguồn không tìm thấy'
+      });
+    }
+
+    const isInternal = !transfer.to_bank_code || transfer.to_bank_code === 'VCB';
+    const fee = transfer.fee || 0;
+    const totalAmount = transfer.amount + fee;
+
+    if (fromAccount.available_balance < totalAmount) {
+      return res.status(400).json({
+        success: false,
+        error: 'INSUFFICIENT_BALANCE',
+        message: 'Số dư không đủ để thực hiện giao dịch'
+      });
+    }
+
+    const now = new Date().toISOString();
+
+    if (isInternal) {
+      // Internal transfer
+      const toAccount = await db.get('SELECT * FROM accounts WHERE account_number = ?', transfer.to_account_number);
+
+      if (toAccount) {
+        const newFromBalance = fromAccount.balance - totalAmount;
+        const newFromAvailable = fromAccount.available_balance - totalAmount;
+        const newToBalance = toAccount.balance + transfer.amount;
+        const newToAvailable = toAccount.available_balance + transfer.amount;
+
+        await db.run('UPDATE accounts SET balance = ?, available_balance = ?, updated_at = datetime(\'now\') WHERE id = ?', newFromBalance, newFromAvailable, fromAccount.id);
+        await db.run('UPDATE accounts SET balance = ?, available_balance = ?, updated_at = datetime(\'now\') WHERE id = ?', newToBalance, newToAvailable, toAccount.id);
+
+        const debitTxnId = crypto.randomUUID();
+        const creditTxnId = crypto.randomUUID();
+
+        await db.run(`
+          INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, reference_id, counterparty_account, counterparty_name, category, status, created_at, processed_at)
+          VALUES (?, ?, 'transfer_out', ?, 'VND', ?, ?, ?, ?, ?, 'transfer', 'completed', ?, ?)
+        `, debitTxnId, fromAccount.id, totalAmount, newFromBalance, `Chuyển khoản tới ${transfer.to_account_name}`, transfer.id, transfer.to_account_number, transfer.to_account_name, now, now);
+
+        await db.run(`
+          INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, reference_id, counterparty_account, counterparty_name, category, status, created_at, processed_at)
+          VALUES (?, ?, 'transfer_in', ?, 'VND', ?, ?, ?, ?, ?, 'transfer', 'completed', ?, ?)
+        `, creditTxnId, toAccount.id, transfer.amount, newToBalance, `Nhận chuyển khoản từ ${req.currentUser.full_name || 'Khách hàng'}`, transfer.id, fromAccount.account_number, fromAccount.account_number, now, now);
+
+        await db.run('UPDATE transfers SET status = ?, completed_at = ?, otp_verified = 1 WHERE id = ?', 'completed', now, transfer.id);
+        await updateDailyLimit(db, req.currentUser.id, totalAmount);
+
+        return res.json({
+          success: true,
+          message: 'Chuyển khoản nội bộ thành công',
+          data: {
+            transferId: transfer.id,
+            amount: transfer.amount,
+            fee,
+            totalAmount,
+            status: 'completed',
+            newBalance: newFromBalance
+          }
+        });
+      }
+    }
+
+    // External transfer
+    const newFromBalance = fromAccount.balance - totalAmount;
+    const newFromAvailable = fromAccount.available_balance - totalAmount;
+
+    await db.run('UPDATE accounts SET balance = ?, available_balance = ?, updated_at = datetime(\'now\') WHERE id = ?', newFromBalance, newFromAvailable, fromAccount.id);
+
+    const debitTxnId = crypto.randomUUID();
+    await db.run(`
+      INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, reference_id, counterparty_account, counterparty_name, counterparty_bank, category, status, created_at, processed_at)
+      VALUES (?, ?, 'transfer_out', ?, 'VND', ?, ?, ?, ?, ?, ?, 'transfer', 'completed', ?, ?)
+    `, debitTxnId, fromAccount.id, totalAmount, newFromBalance, `Chuyển khoản tới ${transfer.to_account_name}`, transfer.id, transfer.to_account_number, transfer.to_account_name, transfer.to_bank_code || 'Other', now, now);
+
+    await db.run('UPDATE transfers SET status = ?, completed_at = ?, otp_verified = 1 WHERE id = ?', 'completed', now, transfer.id);
+    await updateDailyLimit(db, req.currentUser.id, totalAmount);
+
+    res.json({
+      success: true,
+      message: 'Chuyển khoản thành công',
+      data: {
+        transferId: transfer.id,
+        amount: transfer.amount,
+        fee,
+        totalAmount,
+        status: 'completed',
+        newBalance: newFromBalance
+      }
+    });
+  } catch (error) {
+    console.error('Verify transfer OTP error:', error);
     res.status(500).json({
       success: false,
       error: 'SERVER_ERROR',

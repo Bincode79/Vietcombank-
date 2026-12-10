@@ -328,6 +328,36 @@ export async function initDb() {
     )
   `);
 
+  // OTP codes table (for transaction verification)
+  await database.exec(`
+    CREATE TABLE IF NOT EXISTS otp_codes (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      code TEXT NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('transfer', 'payment', 'login', 'card_op')),
+      reference_id TEXT,
+      expires_at TEXT NOT NULL,
+      is_used INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
+
+  // Daily transfer limits table
+  await database.exec(`
+    CREATE TABLE IF NOT EXISTS daily_transfer_limits (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      date TEXT NOT NULL,
+      total_transferred REAL DEFAULT 0,
+      transfer_count INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      UNIQUE(user_id, date)
+    )
+  `);
+
   // Create indexes
   await database.exec(`
     CREATE INDEX IF NOT EXISTS idx_accounts_user_id ON accounts(user_id);
@@ -341,6 +371,9 @@ export async function initDb() {
     CREATE INDEX IF NOT EXISTS idx_notifications_is_read ON notifications(is_read);
     CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+    CREATE INDEX IF NOT EXISTS idx_otp_codes_user_id ON otp_codes(user_id);
+    CREATE INDEX IF NOT EXISTS idx_otp_codes_expires_at ON otp_codes(expires_at);
+    CREATE INDEX IF NOT EXISTS idx_daily_transfer_limits_user_date ON daily_transfer_limits(user_id, date);
   `);
 
   // Idempotent migrations for existing databases
