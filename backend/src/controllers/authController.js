@@ -89,7 +89,7 @@ export async function login(req, res) {
     const user = await db.get(`
       SELECT id, username, email, phone, password_hash, full_name, role, status, failed_login_attempts, locked_until
       FROM users 
-      WHERE username = ? OR email = ? OR phone = ?
+      WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE OR phone = ?
     `, username, username, username);
 
     if (!user) {
