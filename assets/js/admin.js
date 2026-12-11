@@ -41,7 +41,7 @@
     });
     if (focus) tab.focus();
     var key = tab.dataset.tab;
-    if (!loaded[key]) { loaded[key]=true; ({cards:loadAllCards,loans:loadLoans,support:loadSupport}[key]||function(){})(); }
+    if (!loaded[key]) { loaded[key]=true; ({cards:loadAllCards,loans:loadLoans,support:loadSupport,users:loadUsersTab}[key]||function(){})(); }
   }
   tabs.forEach(function(tab,i){
     tab.addEventListener('click',function(){activateTab(tab,false);});
@@ -54,7 +54,7 @@
   });
 
   /* ---------- Shared summary state ---------- */
-  var summary = {cardStats:null, cardTotal:null, loansTotal:null, supportPending:null};
+  var summary = {cardStats:null, cardTotal:null, loansTotal:null, supportPending:null, usersTotal:null, usersLocked:null};
   function renderOverview(){
     var grid=document.getElementById('overview-kpis'), queue=document.getElementById('overview-queue');
     function val(v){return v==null?'—':v;}
@@ -72,16 +72,18 @@
       ['Chờ thẩm định thẻ','Hồ sơ đang xét duyệt','UNDER_REVIEW','cards'],
       ['Yêu cầu bổ sung chứng từ','Khách hàng chưa nộp đủ giấy tờ','SUPPLEMENT_REQUIRED','cards'],
       ['Khoản vay chờ phê duyệt','Đề nghị vay cá nhân','__loans','loans'],
-      ['Hỗ trợ khách hàng','Câu hỏi từ chat trang chủ chưa phản hồi','__support','support']
+      ['Hỗ trợ khách hàng','Câu hỏi từ chat trang chủ chưa phản hồi','__support','support'],
+      ['Tài khoản bị khóa','Người dùng đang bị khóa cần xem xét mở khóa','__locked','users']
     ];
     queue.innerHTML=rows.map(function(r){
-      var n = r[2]==='__loans'?summary.loansTotal:r[2]==='__support'?summary.supportPending:(summary.cardStats?summary.cardStats[r[2]]||0:null);
+      var n = r[2]==='__loans'?summary.loansTotal:r[2]==='__support'?summary.supportPending:r[2]==='__locked'?summary.usersLocked:(summary.cardStats?summary.cardStats[r[2]]||0:null);
       return '<li><span><span class="admin-queue__name">'+esc(r[0])+'</span><br><span class="admin-queue__meta">'+esc(r[1])+'</span></span><span class="admin-queue__count">'+(n==null?'—':n)+' hồ sơ</span><button type="button" class="btn-secondary-card-ops" data-goto="'+r[3]+'">Mở xử lý</button></li>';
     }).join('');
     queue.querySelectorAll('[data-goto]').forEach(function(b){b.addEventListener('click',function(){activateTab(tabs.filter(function(t){return t.dataset.tab===b.dataset.goto;})[0],false);});});
     setCount('count-cards', summary.cardStats?openCards:null);
     setCount('count-loans', summary.loansTotal);
     setCount('count-support', summary.supportPending);
+    setCount('count-users', summary.usersLocked);
   }
 
   /* ---------- Card Ops (mirrors pages/card-ops behaviour, compact) ---------- */
@@ -227,9 +229,154 @@
   }
   document.getElementById('refreshSupport').addEventListener('click',function(){loadSupport();});
 
+  /* ---------- Admin stats (overview) ---------- */
+  var myId = currentUser && currentUser.id ? String(currentUser.id) : '';
+  function renderAdminStats(d){
+    var grid=document.getElementById('admin-stats-grid'), chart=document.getElementById('admin-users-chart');
+    if(!grid||!d){return;}
+    var u=d.users||{}, a=d.accounts||{};
+    var items=[
+      ['Tổng người dùng', u.total!=null?u.total:'—'],
+      ['Đang hoạt động', u.active!=null?u.active:'—'],
+      ['Bị khóa', u.locked!=null?u.locked:'—'],
+      ['Tổng tài khoản ngân hàng', a.total!=null?a.total:'—'],
+      ['Số dư toàn hệ thống', a.balanceTotal!=null?fmtMoney(a.balanceTotal):'—'],
+      ['Hồ sơ thẻ điều phối', d.cardOpsCases!=null?d.cardOpsCases:'—'],
+      ['Quản trị viên', u.admins!=null?u.admins:'—'],
+      ['Điều phối viên (staff)', u.staff!=null?u.staff:'—']
+    ];
+    grid.innerHTML=items.map(function(x){return'<div class="admin-stat"><div class="admin-stat__label">'+esc(x[0])+'</div><div class="admin-stat__value">'+esc(x[1])+'</div></div>';}).join('');
+    var rows=Array.isArray(u.newLast7Days)?u.newLast7Days:[];
+    if(!rows.length){chart.innerHTML='<span class="admin-chart__empty">Chưa có người dùng mới trong 7 ngày gần nhất.</span>';return;}
+    var max=Math.max.apply(null,rows.map(function(r){return Number(r.count)||0;}).concat([1]));
+    chart.innerHTML=rows.map(function(r){var h=Math.max(4,Math.round(((Number(r.count)||0)/max)*64));return'<div class="admin-chart__bar-wrap"><span class="admin-chart__count">'+esc(r.count)+'</span><span class="admin-chart__bar" style="height:'+h+'px" aria-hidden="true"></span><span>'+esc(String(r.day||'').slice(5))+'</span></div>';}).join('');
+  }
+  function loadAdminStats(){
+    if(!api.admin||!api.admin.getStats)return Promise.resolve();
+    return api.admin.getStats().then(function(resp){
+      var d=unwrap(resp);renderAdminStats(d);
+      if(d&&d.users){summary.usersTotal=d.users.total;summary.usersLocked=d.users.locked||0;renderOverview();}
+    }).catch(function(err){console.info('Admin stats unavailable:',err);var g=document.getElementById('admin-stats-grid');if(g)g.innerHTML='<p class="card-ops-empty">Chưa tải được thống kê vận hành.</p>';});
+  }
+  var refBtn=document.getElementById('refreshOverview');
+  if(refBtn)refBtn.addEventListener('click',function(){setStatus('Đang làm mới tổng quan...');loadStats();loadAdminStats();});
+
+  /* ---------- Users (admin) ---------- */
+  var ROLE_META={customer:{label:'Khách hàng',cls:''},staff:{label:'Điều phối viên',cls:'admin-badge--staff'},admin:{label:'Quản trị viên',cls:'admin-badge--admin'}};
+  var STATUS_LABEL={active:'Hoạt động',inactive:'Tạm ngưng',locked:'Bị khóa'};
+  var ust={role:'ALL',page:1,perPage:10,users:[],total:0,totalPages:1,timer:null};
+  function roleBadge(role){var m=ROLE_META[role]||{label:role,cls:''};return'<span class="admin-badge '+m.cls+'">'+esc(m.label)+'</span>';}
+  function statusBadge(s){var cls=s==='active'?'admin-badge--active':s==='locked'?'admin-badge--locked':'admin-badge--inactive';return'<span class="admin-badge '+cls+'">'+esc(STATUS_LABEL[s]||s)+'</span>';}
+  function userActions(u){
+    var self=String(u.id)===myId;
+    var dis=self?' disabled':'', disTitle=self?' title="Không thao tác trên tài khoản của chính mình"':'';
+    var roleSel='<select data-user-role="'+esc(u.id)+'" aria-label="Đổi quyền cho '+esc(u.full_name||u.username)+'"'+dis+disTitle+'>'+Object.keys(ROLE_META).map(function(r){return'<option value="'+r+'"'+(u.role===r?' selected':'')+'>'+ROLE_META[r].label+'</option>';}).join('')+'</select>';
+    var toggle=u.status==='active'
+      ?'<button type="button" class="btn-danger-card-ops" data-user-toggle="'+esc(u.id)+'"'+dis+disTitle+'>Khóa</button>'
+      :'<button type="button" class="btn-card-ops" data-user-toggle="'+esc(u.id)+'"'+dis+disTitle+'>Mở khóa</button>';
+    var revoke='<button type="button" class="btn-secondary-card-ops" data-user-revoke="'+esc(u.id)+'"'+dis+disTitle+'>Đăng xuất tất cả</button>';
+    return'<span class="admin-user-actions">'+roleSel+toggle+revoke+'</span>';
+  }
+  function renderRolePills(){
+    var c=document.getElementById('user-role-pills');if(!c)return;
+    var list=[{k:'ALL',l:'Tất cả'},{k:'customer',l:'Khách hàng'},{k:'staff',l:'Điều phối viên'},{k:'admin',l:'Quản trị viên'}];
+    c.innerHTML=list.map(function(p){return'<button type="button" aria-pressed="'+(ust.role===p.k)+'" data-ur="'+p.k+'" class="filter-pill '+(ust.role===p.k?'active':'')+'">'+esc(p.l)+'</button>';}).join('');
+    c.querySelectorAll('[data-ur]').forEach(function(b){b.addEventListener('click',function(){ust.role=b.dataset.ur;ust.page=1;renderRolePills();loadUsers();});});
+  }
+  function renderUserPagination(){
+    var bar=document.getElementById('user-pagination-bar');if(!bar)return;
+    if(ust.totalPages<=1){bar.innerHTML='';return;}
+    var s=Math.max(1,ust.page-2),e=Math.min(ust.totalPages,s+4);s=Math.max(1,e-4),h='';
+    h='<span class="card-ops-count" style="margin-right:8px;">Trang '+ust.page+'/'+ust.totalPages+'</span>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-upg="'+(ust.page-1)+'"'+(ust.page<=1?' disabled':'')+'>‹ Trước</button>';
+    for(var x=s;x<=e;x++)h+='<button type="button" class="btn-secondary-card-ops" data-upg="'+x+'"'+(x===ust.page?' disabled aria-current="page"':'')+'>'+x+'</button>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-upg="'+(ust.page+1)+'"'+(ust.page>=ust.totalPages?' disabled':'')+'>Sau ›</button>';
+    bar.innerHTML=h;
+    bar.querySelectorAll('[data-upg]').forEach(function(b){b.addEventListener('click',function(){var p=parseInt(b.dataset.upg,10);if(p>=1&&p<=ust.totalPages){ust.page=p;loadUsers();}});});
+  }
+  function renderUsers(){
+    var tb=document.getElementById('users-tbody'),mw=document.getElementById('users-cards-mobile'),cnt=document.getElementById('users-count');
+    if(cnt)cnt.textContent=ust.total+' người dùng';
+    if(!ust.users.length){
+      if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Không tìm thấy người dùng phù hợp.</td></tr>';
+      if(mw)mw.innerHTML='<div class="card-ops-case-card card-ops-empty">Không tìm thấy người dùng phù hợp.</div>';
+      renderUserPagination();return;
+    }
+    tb.innerHTML=ust.users.map(function(u){
+      var self=String(u.id)===myId;
+      return'<tr class="table-row"><td class="table-cell"><p class="card-ops-customer-name">'+esc(u.full_name||'—')+(self?' <span class="admin-self">(Bạn)</span>':'')+'</p><p class="card-ops-customer-meta">@'+esc(u.username)+'</p></td>'
+        +'<td class="table-cell"><p>'+esc(u.email||'—')+'</p><p class="card-ops-customer-meta">'+esc(u.phone||'—')+'</p></td>'
+        +'<td class="table-cell">'+roleBadge(u.role)+'</td><td class="table-cell">'+statusBadge(u.status)+'</td>'
+        +'<td class="table-cell text-right admin-mono">'+esc(u.account_count!=null?u.account_count:0)+'</td>'
+        +'<td class="table-cell card-ops-mono">'+esc(u.last_login_at?fmtDate(u.last_login_at):'Chưa đăng nhập')+'</td>'
+        +'<td class="table-cell text-right">'+userActions(u)+'</td></tr>';
+    }).join('');
+    mw.innerHTML=ust.users.map(function(u){
+      var self=String(u.id)===myId;
+      return'<article class="card-ops-case-card"><div class="card-ops-case-card__header"><span class="card-ops-case-card__id">'+esc(u.full_name||u.username)+(self?' (Bạn)':'')+'</span><span>'+statusBadge(u.status)+'</span></div>'
+        +'<div class="card-ops-case-card__body">'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Liên hệ</span><span class="card-ops-case-card__value">'+esc(u.email||'—')+' • '+esc(u.phone||'—')+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Quyền</span><span class="card-ops-case-card__value">'+roleBadge(u.role)+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Tài khoản</span><span class="card-ops-case-card__value">'+esc(u.account_count!=null?u.account_count:0)+' tài khoản</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Đăng nhập cuối</span><span class="card-ops-case-card__value">'+esc(u.last_login_at?fmtDate(u.last_login_at):'Chưa đăng nhập')+'</span></div></div>'
+        +'<div class="card-ops-case-card__footer">'+userActions(u)+'</div></article>';
+    }).join('');
+    bindUserActions();renderUserPagination();
+  }
+  function bindUserActions(){
+    document.querySelectorAll('#panel-users [data-user-role]').forEach(function(sel){
+      sel.addEventListener('change',function(){
+        var id=sel.dataset.userRole, old=(ust.users.find(function(x){return String(x.id)===String(id);})||{}).role;
+        if(sel.value===old)return;
+        if(!window.confirm('Đổi quyền người dùng này thành "'+ROLE_META[sel.value].label+'"?')){sel.value=old;return;}
+        sel.disabled=true;
+        api.admin.updateUser(id,{role:sel.value}).then(function(){setStatus('Đã đổi quyền người dùng.');refreshAfterUserChange();}).catch(function(err){setStatus(err.message||'Đổi quyền thất bại.');sel.disabled=false;});
+      });
+    });
+    document.querySelectorAll('#panel-users [data-user-toggle]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var id=btn.dataset.userToggle, u=ust.users.find(function(x){return String(x.id)===String(id);});if(!u)return;
+        var next=u.status==='active'?'locked':'active';
+        if(!window.confirm(next==='locked'?'Khóa tài khoản này? Người dùng sẽ bị đăng xuất khỏi mọi thiết bị.':'Mở khóa tài khoản này (xóa cả đếm lần đăng nhập sai)?'))return;
+        btn.disabled=true;
+        api.admin.updateUser(id,{status:next}).then(function(){setStatus(next==='active'?'Đã mở khóa tài khoản.':'Đã khóa tài khoản.');refreshAfterUserChange();}).catch(function(err){setStatus(err.message||'Cập nhật trạng thái thất bại.');btn.disabled=false;});
+      });
+    });
+    document.querySelectorAll('#panel-users [data-user-revoke]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var id=btn.dataset.userRevoke;
+        if(!window.confirm('Đăng xuất người dùng này khỏi tất cả thiết bị?'))return;
+        btn.disabled=true;
+        api.admin.revokeUserSessions(id).then(function(r){var n=unwrap(r);setStatus('Đã đăng xuất khỏi '+(n&&n.revoked!=null?n.revoked:0)+' phiên.');btn.disabled=false;}).catch(function(err){setStatus(err.message||'Đăng xuất thất bại.');btn.disabled=false;});
+      });
+    });
+  }
+  function refreshAfterUserChange(){loaded.users=false;loadUsers();loadAdminStats();}
+  function loadUsers(){
+    var tb=document.getElementById('users-tbody');
+    if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Đang tải người dùng...</td></tr>';
+    var params={page:ust.page,limit:ust.perPage};
+    if(ust.role!=='ALL')params.role=ust.role;
+    var q=document.getElementById('user-search-box').value.trim();if(q)params.search=q;
+    return api.admin.getUsers(params).then(function(resp){
+      var payload=unwrap(resp)||{},pag=payload.pagination||{};
+      ust.users=Array.isArray(payload.users)?payload.users:pickArr(payload);
+      ust.total=Number(pag.total!=null?pag.total:ust.users.length)||ust.users.length;
+      ust.totalPages=Math.max(1,Number(pag.totalPages)||Math.ceil(ust.total/ust.perPage));
+      ust.page=Number(pag.page||ust.page)||ust.page;
+      summary.usersTotal=ust.total;
+      renderUsers();
+    }).catch(function(err){console.info('Admin users unavailable:',err);if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Chưa tải được danh sách người dùng. Hãy kiểm tra kết nối rồi mở lại tab.</td></tr>';renderUserPagination();});
+  }
+  function loadUsersTab(){renderRolePills();loadUsers();}
+  var usb=document.getElementById('user-search-box');
+  if(usb)usb.addEventListener('input',function(){clearTimeout(ust.timer);ust.timer=setTimeout(function(){ust.page=1;loadUsers();},350);});
+
+
   /* ---------- Boot: overview prefetch (stats + counts, fail-soft) ---------- */
   document.getElementById('logoutBtn').addEventListener('click',function(){api.logout().finally(function(){window.location.href='../auth/login.html';});});
   renderOverview();
+  loadAdminStats();
   // Prefetch summaries so tab badges/overview are meaningful on first open.
   loadStats();
   api.cardOps.getCases({page:1,limit:1}).then(function(r){var p=unwrap(r),pag=(p&&p.pagination)||p||{};summary.cardTotal=Number(pag.total!=null?pag.total:p.total)||summary.cardTotal;renderOverview();}).catch(function(){});

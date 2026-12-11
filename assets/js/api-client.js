@@ -474,6 +474,29 @@
     }
   };
 
+  // Admin API (admin only)
+  const admin = {
+    async getStats() {
+      return apiFetch('/admin/stats');
+    },
+
+    async getUsers(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/admin/users${query ? '?' + query : ''}`);
+    },
+
+    async updateUser(userId, data) {
+      return apiFetch(`/admin/users/${userId}`, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
+    },
+
+    async revokeUserSessions(userId) {
+      return apiFetch(`/admin/users/${userId}/revoke-sessions`, { method: 'POST' });
+    }
+  };
+
   // Notifications API
   const notifications = {
     async getNotifications(params = {}) {
@@ -516,6 +539,7 @@
     loans,
     news,
     cardOps,
+    admin,
     notifications,
     supportInbox: () => apiFetch('/notifications/support'),
     supportStatus: token => apiFetch('/notifications/support/status', { method: 'POST', body: JSON.stringify({ token }) }),

@@ -171,3 +171,26 @@ export const paginationValidators = [
   query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
   handleValidationErrors
 ];
+
+export const adminValidators = {
+  listUsers: [
+    query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+    query('search').optional().trim().isLength({ max: 100 }).withMessage('Tìm kiếm tối đa 100 ký tự'),
+    query('role').optional().isIn(['customer', 'staff', 'admin']).withMessage('Quyền không hợp lệ'),
+    query('status').optional().isIn(['active', 'inactive', 'locked']).withMessage('Trạng thái không hợp lệ'),
+    handleValidationErrors
+  ],
+  userId: [
+    param('userId').trim().notEmpty().isLength({ max: 100 }).withMessage('ID người dùng không hợp lệ'),
+    handleValidationErrors
+  ],
+  updateUser: [
+    param('userId').trim().notEmpty().isLength({ max: 100 }).withMessage('ID người dùng không hợp lệ'),
+    body('role').optional().isIn(['customer', 'staff', 'admin']).withMessage('Quyền không hợp lệ'),
+    body('status').optional().isIn(['active', 'inactive', 'locked']).withMessage('Trạng thái không hợp lệ'),
+    body().custom((_, { req }) => req.body.role || req.body.status)
+      .withMessage('Phải cung cấp role hoặc status'),
+    handleValidationErrors
+  ]
+};

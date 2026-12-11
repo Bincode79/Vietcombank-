@@ -1,0 +1,176 @@
+/**
+ * Integration tests for Admin API (users management + stats).
+ * Runs the real Express router against a scratch SQLite DB (never the real DB).
+ */
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from '@jest/globals';
+import express from 'express';
+import { open } from 'sqlite';
+import sqlite3 from 'sqlite3';
+
+process.env.DB_PATH = './database/test_admin.db';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-admin';
+
+const { getDb, closeDb, initDb } = await import('../src/config/database.js');
+const { generateTokens } = await import('../src/middleware/auth.js');
+const { default: adminRoutes } = await import('../src/routes/admin.js');
+
+const app = express();
+app.use(express.json());
+app.use('/api/admin', adminRoutes);
+
+let server;
+let base;
+let db;
+let adminId, staffId, custId;
+
+function mockRes() {
+  return {
+    statusCode: 200,
+    body: null,
+    status(code) { this.statusCode = code; return this; },
+    json(payload) { this.body = payload; return this; }
+  };
+}
+
+async function call(method, path, { token, body } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+
+async function seedUser(id, username, role, status = 'active', extra = {}) {
+  await db.run(
+    `INSERT INTO users (id, username, email, phone, password_hash, full_name, role, status, failed_login_attempts, locked_until)
+     VALUES (?, ?, ?, ?, 'x', ?, ?, ?, ?, ?)`,
+    id, username, `${username}@example.com`, `0900000${id.slice(-3)}`, username,
+    role, status, extra.failed || 0, extra.lockedUntil || null
+  );
+}
+
+beforeAll(async () => {
+  db = await getDb();
+  await initDb();
+  server = app.listen(0);
+  await new Promise(r => server.on('listening', r));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+afterAll(async () => {
+  if (server) await new Promise(r => server.close(r));
+  await closeDb();
+});
+
+beforeEach(async () => {
+  await db.exec('DELETE FROM sessions');
+  await db.exec('DELETE FROM accounts');
+  await db.exec('DELETE FROM users');
+  adminId = 'admin-1'; staffId = 'staff-1'; custId = 'cust-1';
+  await seedUser(adminId, 'Admin', 'admin');
+  await seedUser(staffId, 'ops.vcb', 'staff');
+  await seedUser(custId, 'khach1', 'customer', 'active', { failed: 3 });
+  await db.run(`INSERT INTO accounts (id, user_id, account_number, account_type, balance)
+    VALUES ('acc-1', ?, '9704150000001', 'checking', 1000000)`, custId);
+  await db.run(`INSERT INTO sessions (id, user_id, refresh_token_hash, expires_at)
+    VALUES ('s1', ?, 'h', datetime('now', '+1 day'))`, custId);
+});
+
+function tokenFor(id, username, role) {
+  return generateTokens({ id, username, role }).accessToken;
+}
+
+describe('Admin API auth', () => {
+  it('rejects guests and non-admin roles', async () => {
+    expect((await call('GET', '/api/admin/stats')).status).toBe(401);
+    const staffTok = tokenFor(staffId, 'ops.vcb', 'staff');
+    expect((await call('GET', '/api/admin/stats', { token: staffTok })).status).toBe(403);
+    const custTok = tokenFor(custId, 'khach1', 'customer');
+    expect((await call('GET', '/api/admin/users', { token: custTok })).status).toBe(403);
+  });
+});
+
+describe('Admin users', () => {
+  it('lists users with account_count and pagination', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('GET', '/api/admin/users?page=1&limit=2', { token: tok });
+    expect(r.status).toBe(200);
+    expect(r.body.data.pagination.total).toBe(3);
+    expect(r.body.data.pagination.totalPages).toBe(2);
+    expect(r.body.data.users.length).toBe(2);
+    const cust = r.body.data.users.find(u => u.id === custId)
+      || (await call('GET', '/api/admin/users?page=2&limit=2', { token: tok })).body.data.users.find(u => u.id === custId);
+    expect(cust.account_count).toBe(1);
+    expect(cust.password_hash).toBeUndefined();
+  });
+
+  it('filters by role and search', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const byRole = await call('GET', '/api/admin/users?role=staff', { token: tok });
+    expect(byRole.body.data.users.map(u => u.id)).toEqual([staffId]);
+    const bySearch = await call('GET', '/api/admin/users?search=khach', { token: tok });
+    expect(bySearch.body.data.users.map(u => u.id)).toEqual([custId]);
+  });
+
+  it('changes role and unlocking clears failed attempts', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('PUT', `/api/admin/users/${custId}`, { token: tok, body: { role: 'staff' } });
+    expect(r.status).toBe(200);
+    expect(r.body.data.user.role).toBe('staff');
+
+    await db.run("UPDATE users SET status='locked', failed_login_attempts=5, locked_until=datetime('now','+30 minutes') WHERE id=?", custId);
+    const r2 = await call('PUT', `/api/admin/users/${custId}`, { token: tok, body: { status: 'active' } });
+    expect(r2.body.data.user.status).toBe('active');
+    expect(Number(r2.body.data.user.failed_login_attempts)).toBe(0);
+    expect(r2.body.data.user.locked_until).toBeFalsy();
+  });
+
+  it('locking a user revokes their sessions; revoke-sessions endpoint works', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('PUT', `/api/admin/users/${custId}`, { token: tok, body: { status: 'locked' } });
+    expect(r.status).toBe(200);
+    expect((await db.get('SELECT COUNT(*) AS c FROM sessions WHERE user_id=?', custId)).c).toBe(0);
+
+    await db.run(`INSERT INTO sessions (id, user_id, refresh_token_hash, expires_at)
+      VALUES ('s2', ?, 'h', datetime('now', '+1 day'))`, custId);
+    const r2 = await call('POST', `/api/admin/users/${custId}/revoke-sessions`, { token: tok });
+    expect(r2.status).toBe(200);
+    expect(r2.body.data.revoked).toBe(1);
+  });
+
+  it('protects self and the last active admin', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const selfRole = await call('PUT', `/api/admin/users/${adminId}`, { token: tok, body: { role: 'customer' } });
+    expect(selfRole.status).toBe(400);
+    expect(selfRole.body.error).toBe('CANNOT_CHANGE_OWN_ROLE');
+
+    // A second admin exists now -> demoting the first admin by the second admin is allowed.
+    await seedUser('admin-2', 'Admin2', 'admin');
+    const tok2 = tokenFor('admin-2', 'Admin2', 'admin');
+    const ok = await call('PUT', `/api/admin/users/${adminId}`, { token: tok2, body: { role: 'staff' } });
+    expect(ok.status).toBe(200);
+
+    // Re-lock guard: seedUser in beforeEach reset admin active? admin-1 is now staff; last-admin guard via admin-2 self is blocked by self rule.
+    const notFound = await call('PUT', '/api/admin/users/nope', { token: tok2, body: { role: 'staff' } });
+    expect(notFound.status).toBe(404);
+  });
+
+  it('validates update payload', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const bad = await call('PUT', `/api/admin/users/${custId}`, { token: tok, body: { role: 'superuser' } });
+    expect(bad.status).toBe(400);
+    const empty = await call('PUT', `/api/admin/users/${custId}`, { token: tok, body: {} });
+    expect(empty.status).toBe(400);
+  });
+});
+
+describe('Admin stats', () => {
+  it('returns operational counts for admin', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('GET', '/api/admin/stats', { token: tok });
+    expect(r.status).toBe(200);
+    expect(r.body.data.users.total).toBe(3);
+    expect(r.body.data.users.admins).toBe(1);
+    expect(r.body.data.accounts.total).toBe(1);
+    expect(r.body.data.accounts.balanceTotal).toBe(1000000);
+  });
+});

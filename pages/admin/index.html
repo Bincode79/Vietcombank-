@@ -63,12 +63,26 @@
       <button type="button" role="tab" id="tab-cards" aria-controls="panel-cards" aria-selected="false" tabindex="-1" data-tab="cards">Hồ sơ thẻ <span class="admin-tab-count" id="count-cards" hidden></span></button>
       <button type="button" role="tab" id="tab-loans" aria-controls="panel-loans" aria-selected="false" tabindex="-1" data-tab="loans">Khoản vay chờ duyệt <span class="admin-tab-count" id="count-loans" hidden></span></button>
       <button type="button" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1" data-tab="support">Hộp thư hỗ trợ <span class="admin-tab-count" id="count-support" hidden></span></button>
+      <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1" data-tab="users">Người dùng <span class="admin-tab-count admin-tab-count--soft" id="count-users" hidden></span></button>
     </div>
 
     <!-- TỔNG QUAN -->
     <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
       <div class="admin-kpi-grid" id="overview-kpis" aria-label="Chỉ số vận hành">
         <p class="card-ops-empty">Đang tải chỉ số...</p>
+      </div>
+      <div class="admin-card">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 class="card-ops-card__title">Thống kê vận hành</h2>
+            <p class="card-ops-card__subtitle">Người dùng, tài khoản và tăng trưởng gần đây</p>
+          </div>
+          <button type="button" id="refreshOverview" class="btn-secondary-card-ops">Làm mới</button>
+        </div>
+        <div class="admin-stats-grid" id="admin-stats-grid" aria-label="Thống kê vận hành">
+          <p class="card-ops-empty">Đang tải thống kê...</p>
+        </div>
+        <div class="admin-chart" id="admin-users-chart" aria-label="Người dùng mới trong 7 ngày gần nhất"></div>
       </div>
       <div class="admin-card">
         <div class="card-ops-card__head">
@@ -138,6 +152,40 @@
           </table>
         </div>
         <div class="card-ops-case-cards admin-case-cards" id="loans-cards-mobile" aria-label="Danh sách khoản vay dạng thẻ"></div>
+      </section>
+    </section>
+
+    <!-- NGƯỜI DÙNG -->
+    <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" tabindex="0" hidden>
+      <section class="card-ops-toolbar" aria-label="Tìm kiếm và lọc người dùng">
+        <div class="card-ops-pills" id="user-role-pills" role="group" aria-label="Lọc theo quyền"></div>
+        <div class="card-ops-search">
+          <svg class="card-ops-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <label for="user-search-box" class="visually-hidden">Tìm kiếm người dùng</label>
+          <input type="text" id="user-search-box" class="card-ops-search__input" placeholder="Tìm tên đăng nhập, họ tên, email hoặc SĐT...">
+        </div>
+      </section>
+      <section class="card-ops-card" aria-labelledby="usersTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="usersTitle" class="card-ops-card__title">Danh sách người dùng</h2>
+            <p class="card-ops-card__subtitle">Đổi quyền, khóa/mở khóa tài khoản và đăng xuất khỏi mọi thiết bị</p>
+          </div>
+          <span id="users-count" class="card-ops-count"></span>
+        </div>
+        <div class="card-ops-table-wrap">
+          <table class="card-ops-table">
+            <thead><tr class="table-header">
+              <th class="table-cell" scope="col">Người dùng</th><th class="table-cell" scope="col">Liên hệ</th>
+              <th class="table-cell" scope="col">Quyền</th><th class="table-cell" scope="col">Trạng thái</th>
+              <th class="table-cell text-right" scope="col">Tài khoản</th><th class="table-cell" scope="col">Đăng nhập cuối</th>
+              <th class="table-cell text-right" scope="col">Thao tác</th>
+            </tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+        <div id="user-pagination-bar" class="card-ops-pagination"></div>
+        <div class="card-ops-case-cards admin-case-cards" id="users-cards-mobile" aria-label="Danh sách người dùng dạng thẻ"></div>
       </section>
     </section>
 
