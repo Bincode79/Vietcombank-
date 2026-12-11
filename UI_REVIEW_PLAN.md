@@ -163,3 +163,9 @@ Cổng kiểm tra mỗi đợt: 6 route không lỗi console (trừ warning back
 - Ô `#dob` ở cả 9 trang đăng ký đổi từ `<input type="date">` sang text `DD/MM/YYYY`: tự thêm `/` khi nhập (kèm đệm số 0 cho ngày/tháng một chữ số), kiểm tra ngày thật theo lịch và tuổi tối thiểu theo sản phẩm, chuyển sang ISO `YYYY-MM-DD` khi gửi (`dmyToIso`). Bỏ thuộc tính `max` gốc của date input; giới hạn tuổi vẫn kiểm tra trong `validateField`.
 - Ô `#gender` trước đây thiếu `name` (FormData không đọc được) và bắt buộc gây đỏ lỗi khi trống: bỏ bắt buộc, thêm `name="gender"` và gợi ý. Nhập đủ CCCD 12 số tự điền giới tính theo chữ số thứ 4 của CCCD (0/2 Nam, 1/3 Nữ); CCCD chỉ chứa năm sinh nên ngày/tháng vẫn nhập tay (đã sửa sau kiểm thử trình duyệt phát hiện không điền ngày tháng từ CCCD).
 - Kiểm chứng: Jest 28/28; trình duyệt gõ `15031990` thành `15/03/1990`, CCCD chữ số 4 = 0 tự chọn Nam, = 1 tự chọn Nữ, không tràn ngang. Script `?v=format4`.
+
+## Đợt 14 — Nơi cấp CCCD thành danh sách chọn (11-12-2026)
+
+- Ô `#idIssuePlace` ở cả 9 trang đăng ký đổi từ text tự do sang `<select>` với 3 cơ quan cấp: Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư; Cục Cảnh sát quản lý hành chính về trật tự xã hội; Bộ Công an. Bỏ bắt buộc và dấu `*`, thêm `name` + gợi ý; trước đây ô thiếu `name` nên FormData không đọc được giá trị.
+- Kiểm tra chỉ chấp nhận giá trị trong danh sách; bước xác nhận vẫn hiện "Ngày cấp / Nơi cấp", và nơi cấp được nối vào `employmentInfo` khi gửi hồ sơ. Script `?v=format5`.
+- Kiểm chứng: Jest 28/28; trình duyệt thấy select 4 mục (gồm placeholder), chọn "Bộ Công an" hợp lệ không báo lỗi, không tràn ngang.

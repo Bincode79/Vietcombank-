@@ -929,11 +929,16 @@
       }
     }
 
-    // ID issue place min length
+    // ID issue place: dropdown of issuing authorities (optional, no free-text validation)
     if (isValid && field.id === 'idIssuePlace' && rawValue) {
-      if (rawValue.length < 3) {
+      const allowed = [
+        'Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư',
+        'Cục Cảnh sát quản lý hành chính về trật tự xã hội',
+        'Bộ Công an'
+      ];
+      if (!allowed.includes(rawValue)) {
         isValid = false;
-        errorMessage = 'Vui lòng nhập đầy đủ nơi cấp giấy tờ.';
+        errorMessage = 'Vui lòng chọn nơi cấp trong danh sách.';
       }
     }
 
@@ -1264,6 +1269,7 @@
     const employmentInfo = [
       data.occupation ? `Nghề nghiệp: ${occupationLabels[data.occupation] || data.occupation}` : '',
       data.gender ? `Giới tính: ${data.gender === 'male' ? 'Nam' : data.gender === 'female' ? 'Nữ' : 'Khác'}` : '',
+      data.idIssuePlace ? `Nơi cấp CCCD: ${data.idIssuePlace}` : '',
       data.maritalStatus ? `Tình trạng hôn nhân: ${data.maritalStatus}` : ''
     ].filter(Boolean).join(' · ');
     const income = parseInt((data.monthlyIncome || '').toString().replace(/[^0-9]/g, ''), 10);

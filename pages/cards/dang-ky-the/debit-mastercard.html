@@ -293,8 +293,14 @@
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-group">
-                  <label for="idIssuePlace" class="form-label">Nơi cấp <span class="required" aria-hidden="true">*</span></label>
-                  <input type="text" id="idIssuePlace" class="form-input" placeholder="Như ghi trên CCCD, ví dụ: TP. Hồ Chí Minh" required aria-required="true">
+                  <label for="idIssuePlace" class="form-label">Nơi cấp</label>
+                  <select id="idIssuePlace" name="idIssuePlace" class="form-select" aria-describedby="idIssuePlaceHint">
+                    <option value="">Chọn nơi cấp ghi trên CCCD</option>
+                    <option value="Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư">Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư</option>
+                    <option value="Cục Cảnh sát quản lý hành chính về trật tự xã hội">Cục Cảnh sát quản lý hành chính về trật tự xã hội</option>
+                    <option value="Bộ Công an">Bộ Công an</option>
+                  </select>
+                  <span class="form-hint" id="idIssuePlaceHint">Chọn cơ quan cấp ghi trên CCCD của bạn.</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
               </div>
@@ -678,6 +684,6 @@
   </nav>
   <script src="../../../assets/data/cards.js"></script>
   <script src="../../../script.js?v=suggest-fix-1"></script>
-  <script src="../../../assets/js/registration.js?v=format4"></script>
+  <script src="../../../assets/js/registration.js?v=format5"></script>
 </body>
 </html>
