@@ -28,7 +28,7 @@ npm run dev            # node --watch, hoặc: npm start
 ```
 
 - Tài khoản demo sau seed: `demo.vcb` / `demo1234` (khách hàng), `ops.vcb` / `Ops@1234` (Card Ops). Chỉ dùng cho demo cục bộ.
-- Build/đóng gói: không có bước build cho frontend. `./build.sh` chỉ cài backend + tạo `.env` từ mẫu; production dùng `docker-compose up -d` (backend :3000 + nginx phục vụ tĩnh :80, proxy `/api/` sang backend). Dockerfile backend: `node:20-alpine`, `npm ci --only=production`.
+- Build/đóng gói: không có bước build cho frontend. `./build.sh` chỉ cài backend + tạo `backend/.env` từ mẫu; production dùng Docker Compose đọc `.env` ở **thư mục gốc repo** (tạo từ `.env.example` ở gốc, đặt `JWT_SECRET` thật và `CORS_ORIGIN` đúng origin frontend) rồi `docker compose up -d --build` (backend :3000 + nginx phục vụ tĩnh :80, proxy `/api/` sang backend; `FRONTEND_PORT`/`BACKEND_PORT` đổi cổng host khi bị trùng). Dockerfile backend: `node:20-alpine`, `npm ci --only=production`, gồm cả `database/migrate.js`/`seed.js`.
 
 ## Cấu trúc thư mục
 

@@ -118,7 +118,7 @@ app.use((err, req, res, next) => {
 // Initialize database and start server
 async function startServer() {
   try {
-    initDb();
+    await initDb();
     console.log('Database initialized');
     
     const server = app.listen(PORT, () => {
