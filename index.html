@@ -195,6 +195,12 @@
             </span>
             <span class="suggestion-bar__text">Tin nổi bật</span>
           </a>
+          <a href="#fxRatesSection" class="suggestion-bar__item">
+            <span class="suggestion-bar__icon">
+                <img src="assets/images/icons/news-section.svg" alt="" width="28" height="28" loading="lazy">
+            </span>
+            <span class="suggestion-bar__text">Tỷ giá &amp; Lãi suất</span>
+          </a>
           <a href="pages/cards/dang-ky-the/visa-classic.html" class="suggestion-bar__item">
             <span class="suggestion-bar__icon">
                 <img src="assets/images/Dangkytructuyen.svg" alt="" width="28" height="28" loading="lazy">
@@ -399,6 +405,81 @@
         <!-- Load More -->
         <div class="news-load-more text-center">
           <button class="btn btn--outline-primary" id="loadMoreNews">Xem thêm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FX Rates & Savings Interest Section -->
+    <section class="section section--fx" id="fxRatesSection" aria-labelledby="fxRatesTitle">
+      <div class="container">
+        <header class="section__header">
+          <div>
+            <h2 id="fxRatesTitle" class="section__title">
+              <span class="section__icon" aria-hidden="true">
+                <img src="assets/images/icons/news-section.svg" alt="" width="28" height="28" loading="lazy">
+              </span>
+              Tỷ giá &amp; Lãi suất
+            </h2>
+            <p class="section__subtitle">Tỷ giá ngoại tệ tham khảo và lãi suất tiết kiệm cá nhân áp dụng tại Vietcombank</p>
+          </div>
+        </header>
+
+        <div class="fx-grid">
+          <div class="fx-panel">
+            <h3 class="fx-panel__title">Tỷ giá ngoại tệ (VND)</h3>
+            <div class="fx-table-wrap">
+              <table class="fx-table">
+                <thead>
+                  <tr><th scope="col">Ngoại tệ</th><th scope="col">Mua chuyển khoản</th><th scope="col">Bán chuyển khoản</th></tr>
+                </thead>
+                <tbody id="fxRatesBody">
+                  <tr><td colspan="3" class="fx-muted">Đang cập nhật tỷ giá…</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fx-note" id="fxRatesUpdated">Tỷ giá tham khảo, có thể thay đổi trong ngày nghiệp vụ.</p>
+          </div>
+
+          <div class="fx-panel">
+            <h3 class="fx-panel__title">Lãi suất tiết kiệm cá nhân</h3>
+            <div class="fx-table-wrap">
+              <table class="fx-table">
+                <thead>
+                  <tr><th scope="col">Kỳ hạn</th><th scope="col">Lãi suất (%/năm)</th></tr>
+                </thead>
+                <tbody id="savingsRatesBody">
+                  <tr><td colspan="2" class="fx-muted">Đang cập nhật lãi suất…</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fx-note">Số tiền gửi tối thiểu 1.000.000 ₫. Lãi suất cố định trong suốt kỳ hạn.</p>
+          </div>
+
+          <div class="fx-panel">
+            <h3 class="fx-panel__title">Tính lãi gửi tiết kiệm</h3>
+            <form id="fxCalcForm" novalidate>
+              <div class="fx-form-group">
+                <label for="fxCalcAmount">Số tiền gửi (VNĐ)</label>
+                <input type="text" inputmode="numeric" id="fxCalcAmount" value="100.000.000" aria-describedby="fxCalcError">
+              </div>
+              <div class="fx-form-group">
+                <label for="fxCalcTerm">Kỳ hạn</label>
+                <select id="fxCalcTerm">
+                  <option value="1">1 tháng — 3,5%/năm</option>
+                  <option value="3">3 tháng — 4,2%/năm</option>
+                  <option value="6">6 tháng — 4,8%/năm</option>
+                  <option value="12" selected>12 tháng — 5,5%/năm</option>
+                  <option value="24">24 tháng — 6,0%/năm</option>
+                </select>
+              </div>
+              <p class="fx-error" id="fxCalcError" role="alert" hidden></p>
+              <button type="submit" class="btn btn--outline-primary fx-calc-btn">Tính lãi dự kiến</button>
+            </form>
+            <div class="fx-result" id="fxCalcResult" aria-live="polite" hidden>
+              <p>Tiền lãi dự kiến: <strong id="fxCalcInterest">—</strong></p>
+              <p>Tổng nhận khi đáo hạn: <strong id="fxCalcTotal">—</strong></p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

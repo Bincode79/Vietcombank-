@@ -6656,6 +6656,141 @@ footer#footer {
   background: var(--vcb-bg);
 }
 
+.section--fx {
+  background: var(--vcb-surface);
+}
+
+.fx-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.fx-panel {
+  background: var(--vcb-surface);
+  border: 1px solid var(--vcb-border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.fx-panel__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--vcb-primary-dark);
+  margin: 0 0 14px;
+}
+
+.fx-table-wrap {
+  overflow-x: auto;
+}
+
+.fx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.fx-table th,
+.fx-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--vcb-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.fx-table th {
+  color: var(--vcb-text-secondary);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.fx-table td:nth-child(2),
+.fx-table td:nth-child(3),
+.fx-table th:nth-child(2),
+.fx-table th:nth-child(3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-muted {
+  color: var(--vcb-muted);
+}
+
+.fx-note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--vcb-muted);
+}
+
+.fx-form-group {
+  margin-bottom: 14px;
+}
+
+.fx-form-group label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--vcb-text);
+  margin-bottom: 6px;
+}
+
+.fx-form-group input,
+.fx-form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--vcb-border-strong);
+  border-radius: 10px;
+  font-size: 14.5px;
+  color: var(--vcb-text);
+  background: var(--vcb-surface);
+}
+
+.fx-form-group input:focus,
+.fx-form-group select:focus {
+  outline: none;
+  border-color: var(--vcb-primary);
+  box-shadow: 0 0 0 3px rgb(var(--vcb-primary-rgb) / 0.12);
+}
+
+.fx-form-group input[aria-invalid="true"] {
+  border-color: var(--vcb-danger);
+}
+
+.fx-error {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--vcb-danger-text);
+}
+
+.fx-calc-btn {
+  width: 100%;
+}
+
+.fx-result {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--vcb-success-bg);
+  border: 1px solid var(--vcb-success-border);
+  font-size: 14.5px;
+}
+
+.fx-result p {
+  margin: 4px 0;
+}
+
+.fx-result strong {
+  color: var(--vcb-success-text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 992px) {
+  .fx-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .section--internal {
   padding: 28px 0;
   background: var(--vcb-surface);

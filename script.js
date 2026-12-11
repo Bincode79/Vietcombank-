@@ -346,6 +346,92 @@
     map.forEach((_, sec) => io.observe(sec));
   })();
 
+  // ---------- 5c. FX rates & savings interest (homepage utility) ----------
+  (function initFxSection() {
+      const fxBody = document.getElementById('fxRatesBody');
+      const savingsBody = document.getElementById('savingsRatesBody');
+      if (!fxBody || !savingsBody) return;
+      const fmtInt = n => Math.round(n).toLocaleString('vi-VN');
+      const fmtRate = n => String(n).replace('.', ',');
+
+      // Static reference table (no live feed in this local build).
+      const FX_RATES = [
+        { code: 'USD', name: 'Đô la Mỹ (USD)', buy: 26180, sell: 26590 },
+        { code: 'EUR', name: 'Euro (EUR)', buy: 30420, sell: 31580 },
+        { code: 'JPY', name: 'Yên Nhật (100 JPY)', buy: 17680, sell: 18490 },
+        { code: 'GBP', name: 'Bảng Anh (GBP)', buy: 34260, sell: 35520 },
+        { code: 'AUD', name: 'Đô la Úc (AUD)', buy: 17120, sell: 17810 },
+        { code: 'SGD', name: 'Đô la Singapore (SGD)', buy: 20340, sell: 20980 }
+      ];
+      fxBody.innerHTML = FX_RATES.map(r =>
+        '<tr><td>' + escapeHtml(r.name) + '</td><td>' + fmtInt(r.buy) + '</td><td>' + fmtInt(r.sell) + '</td></tr>'
+      ).join('');
+      const fxUpdated = document.getElementById('fxRatesUpdated');
+      if (fxUpdated) {
+        fxUpdated.textContent = 'Tỷ giá tham khảo áp dụng ' + new Date().toLocaleDateString('vi-VN') + ', có thể thay đổi trong ngày nghiệp vụ.';
+      }
+
+      // Mirrors SAVINGS_PRODUCTS in backend/src/controllers/savingsController.js
+      const SAVINGS_RATES = [
+        { term: 'Không kỳ hạn', rate: 0.5 },
+        { term: '1 tháng', rate: 3.5 },
+        { term: '3 tháng', rate: 4.2 },
+        { term: '6 tháng', rate: 4.8 },
+        { term: '12 tháng', rate: 5.5 },
+        { term: '24 tháng', rate: 6.0 }
+      ];
+      savingsBody.innerHTML = SAVINGS_RATES.map(r =>
+        '<tr><td>' + escapeHtml(r.term) + '</td><td>' + fmtRate(r.rate) + '%</td></tr>'
+      ).join('');
+
+      // Savings calculator: principal * rate * months / 1200 (rate is %/year).
+      const RATE_BY_MONTHS = { 1: 3.5, 3: 4.2, 6: 4.8, 12: 5.5, 24: 6.0 };
+      const form = document.getElementById('fxCalcForm');
+      const amountInput = document.getElementById('fxCalcAmount');
+      const termSelect = document.getElementById('fxCalcTerm');
+      const errorEl = document.getElementById('fxCalcError');
+      const resultEl = document.getElementById('fxCalcResult');
+      const interestEl = document.getElementById('fxCalcInterest');
+      const totalEl = document.getElementById('fxCalcTotal');
+      const MIN_AMOUNT = 1000000;
+      function parseAmount(value) {
+        return Number(String(value).replace(/[^0-9]/g, '')) || 0;
+      }
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+        amountInput.setAttribute('aria-invalid', 'true');
+        resultEl.hidden = true;
+      }
+      amountInput.addEventListener('input', function() {
+        const raw = String(amountInput.value).replace(/[^0-9]/g, '');
+        if (raw && document.activeElement === amountInput) {
+          amountInput.value = Number(raw).toLocaleString('vi-VN');
+        }
+        errorEl.hidden = true;
+        amountInput.removeAttribute('aria-invalid');
+      });
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const principal = parseAmount(amountInput.value);
+        if (principal < MIN_AMOUNT) {
+          showError('Số tiền gửi tối thiểu là ' + fmtInt(MIN_AMOUNT) + ' ₫.');
+          amountInput.focus();
+          return;
+        }
+        const months = Number(termSelect.value);
+        const rate = RATE_BY_MONTHS[months];
+        if (!rate) {
+          showError('Vui lòng chọn kỳ hạn gửi.');
+          return;
+        }
+        const interest = principal * rate * months / 1200;
+        interestEl.textContent = fmtInt(interest) + ' ₫';
+        totalEl.textContent = fmtInt(principal + interest) + ' ₫';
+        resultEl.hidden = false;
+      });
+    })();
+
   // ---------- 6. Smooth scroll for anchor links & Share buttons ----------
   document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
     anchor.addEventListener('click', function(e) {
