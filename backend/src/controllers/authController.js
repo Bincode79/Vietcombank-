@@ -100,7 +100,15 @@ export async function login(req, res) {
       });
     }
 
-    // Check if account is locked
+    // Check if account is locked. A lock whose locked_until has passed
+    // auto-unlocks (reset attempts + status) so the user is not locked forever.
+    const lockExpired = user.locked_until && new Date(user.locked_until) <= new Date();
+    if (lockExpired && user.status === 'locked') {
+      await db.run('UPDATE users SET failed_login_attempts = 0, locked_until = NULL, status = ? WHERE id = ?', 'active', user.id);
+      user.status = 'active';
+      user.locked_until = null;
+      user.failed_login_attempts = 0;
+    }
     if (user.status === 'locked' || (user.locked_until && new Date(user.locked_until) > new Date())) {
       return res.status(403).json({
         success: false,
