@@ -561,6 +561,11 @@
       else if (digits.length === 7) this.value = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/20' + digits.slice(4);
     });
 
+    // Linked card holder: automatic uppercase, as embossed on the card
+    document.getElementById('linkCardHolder')?.addEventListener('input', function() {
+      this.value = this.value.toUpperCase();
+    });
+
     // Linked card dates: MM/YY with automatic slash while typing
     ['linkCardIssue', 'linkCardExpiry'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', function() {
