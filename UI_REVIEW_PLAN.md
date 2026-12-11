@@ -157,3 +157,9 @@ Cổng kiểm tra mỗi đợt: 6 route không lỗi console (trừ warning back
 - Kiểm tra: nếu nhập thì phải > 0 và là số tròn nghìn (cả frontend lẫn backend `INVALID_DESIRED_LIMIT`). Hiển thị ở bước xác nhận ("3. Thông tin nghề nghiệp") khi có giá trị.
 - Backend: thêm cột `desired_credit_limit` vào `card_applications` (kèm migration idempotent cho DB cũ), validator `desiredCreditLimit`, lưu trong `applyForCard`, và trả về trong các truy vấn case của Card Ops. Drawer chi tiết hồ sơ ở Card Ops và tab Hồ sơ thẻ của Admin hiện dòng "Hạn mức mong muốn" khi khách có nhập.
 - Kiểm chứng: Jest 28/28; API thật lưu 50.000.000 vào hồ sơ và từ chối 50.000.123; trình duyệt gõ `50000000` thành `50.000.000`, không tràn ngang.
+
+## Đợt 13 — Ngày sinh DD/MM/YYYY tự gạch + giới tính tự điền từ CCCD (11-12-2026)
+
+- Ô `#dob` ở cả 9 trang đăng ký đổi từ `<input type="date">` sang text `DD/MM/YYYY`: tự thêm `/` khi nhập (kèm đệm số 0 cho ngày/tháng một chữ số), kiểm tra ngày thật theo lịch và tuổi tối thiểu theo sản phẩm, chuyển sang ISO `YYYY-MM-DD` khi gửi (`dmyToIso`). Bỏ thuộc tính `max` gốc của date input; giới hạn tuổi vẫn kiểm tra trong `validateField`.
+- Ô `#gender` trước đây thiếu `name` (FormData không đọc được) và bắt buộc gây đỏ lỗi khi trống: bỏ bắt buộc, thêm `name="gender"` và gợi ý. Nhập đủ CCCD 12 số tự điền giới tính theo chữ số thứ 4 của CCCD (0/2 Nam, 1/3 Nữ); CCCD chỉ chứa năm sinh nên ngày/tháng vẫn nhập tay (đã sửa sau kiểm thử trình duyệt phát hiện không điền ngày tháng từ CCCD).
+- Kiểm chứng: Jest 28/28; trình duyệt gõ `15031990` thành `15/03/1990`, CCCD chữ số 4 = 0 tự chọn Nam, = 1 tự chọn Nữ, không tràn ngang. Script `?v=format4`.

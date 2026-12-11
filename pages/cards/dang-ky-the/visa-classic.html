@@ -243,20 +243,21 @@
                 </div>
                 <div class="form-group">
                   <label for="dob" class="form-label">Ngày sinh <span class="required" aria-hidden="true">*</span></label>
-                  <input type="date" id="dob" class="form-input" required aria-required="true" max="2008-12-09">
+                  <input type="text" id="dob" name="dob" class="form-input" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="bday" required aria-required="true" aria-describedby="dobHint">
                   <span class="form-hint" id="dobHint">Yêu cầu tối thiểu 18 tuổi theo điều kiện sản phẩm</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="gender" class="form-label">Giới tính <span class="required" aria-hidden="true">*</span></label>
-                  <select id="gender" class="form-select" required aria-required="true">
+                  <label for="gender" class="form-label">Giới tính</label>
+                  <select id="gender" name="gender" class="form-select" aria-describedby="genderHint">
                     <option value="">Chọn giới tính</option>
                     <option value="male">Nam</option>
                     <option value="female">Nữ</option>
                     <option value="other">Khác</option>
                   </select>
+                  <span class="form-hint" id="genderHint">Có thể chọn sau; giới tính tự được điền khi nhập đủ số CCCD 12 số.</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-group">
@@ -675,6 +676,6 @@
   </nav>
   <script src="../../../assets/data/cards.js"></script>
   <script src="../../../script.js?v=suggest-fix-1"></script>
-  <script src="../../../assets/js/registration.js?v=format2"></script>
+  <script src="../../../assets/js/registration.js?v=format4"></script>
 </body>
 </html>

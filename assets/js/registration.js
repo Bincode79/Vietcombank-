@@ -244,12 +244,7 @@
     const minAge = product.minAge || 18;
     const dobInput = document.getElementById('dob');
     const dobHint = document.getElementById('dobHint');
-    if (dobInput) {
-      const today = new Date();
-      const maxDob = new Date(today.getFullYear() - minAge, today.getMonth(), today.getDate());
-      dobInput.max = maxDob.toISOString().split('T')[0];
-      if (dobInput.value) validateField(dobInput);
-    }
+    if (dobInput && dobInput.value) validateField(dobInput);
     if (dobHint) {
       dobHint.textContent = `Yêu cầu tối thiểu ${minAge} tuổi theo điều kiện sản phẩm`;
     }
@@ -510,8 +505,24 @@
     });
 
     // CCCD: digits only, max 12
-    document.getElementById('idNumber')?.addEventListener('input', function() {
+    const idInputEl = document.getElementById('idNumber');
+    const dobEl = document.getElementById('dob');
+    const genderEl = document.getElementById('gender');
+    let lastPrefillCccd = '';
+    idInputEl?.addEventListener('input', function() {
       this.value = this.value.replace(/\D/g, '').slice(0, 12);
+      const v = this.value;
+      if (v.length === 12 && v !== lastPrefillCccd) {
+        lastPrefillCccd = v;
+        // CCCD digit 4 encodes gender+century (0 Nam TK20, 1 Nữ TK20, 2 Nam TK21, 3 Nữ TK21).
+        // CCCD only encodes birth YEAR (digits 5-6), not day/month, so DOB is left for manual entry.
+        if (genderEl) {
+          const g = v[3];
+          if (g === '0' || g === '2') genderEl.value = 'male';
+          else if (g === '1' || g === '3') genderEl.value = 'female';
+          validateField(genderEl);
+        }
+      }
     });
 
     // Digits only; group card number in blocks of 4
@@ -529,6 +540,24 @@
       const digits = this.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 15);
       this.value = digits ? new Intl.NumberFormat('vi-VN').format(Number(digits)) : '';
     }));
+
+    // Date of birth: DD/MM/YYYY with automatic slashes while typing
+    document.getElementById('dob')?.addEventListener('input', function() {
+      let digits = this.value.replace(/[^0-9]/g, '').slice(0, 8);
+      if (digits.length === 1 && Number(digits) > 3) digits = '0' + digits;
+      else if (digits.length === 3 && Number(digits[2]) > 1) digits = digits.slice(0, 2) + '0' + digits.slice(2);
+      const dd = digits.slice(0, 2), mm = digits.slice(2, 4), yyyy = digits.slice(4);
+      let out = dd;
+      if (mm) out += '/' + String(Math.min(12, Math.max(1, parseInt(mm, 10) || 1))).padStart(2, '0');
+      if (yyyy) out += '/' + yyyy;
+      this.value = out;
+    });
+    document.getElementById('dob')?.addEventListener('blur', function() {
+      const digits = this.value.replace(/[^0-9]/g, '');
+      if (digits.length === 3) this.value = digits.slice(0, 2) + '/0' + digits.slice(2) + '/';
+      else if (digits.length === 6) this.value = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/19' + digits.slice(4);
+      else if (digits.length === 7) this.value = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/20' + digits.slice(4);
+    });
 
     // Linked card dates: MM/YY with automatic slash while typing
     ['linkCardIssue', 'linkCardExpiry'].forEach(id => {
@@ -910,10 +939,13 @@
 
     // Date of birth vs product minimum age
     if (isValid && field.id === 'dob' && rawValue) {
-      const dob = parseIsoDate(rawValue);
+      const dob = parseDmyDate(rawValue);
       const today = new Date();
       const minAge = currentProduct?.minAge || 18;
-      if (!dob || dob > today) {
+      if (!dob) {
+        isValid = false;
+        errorMessage = 'Ngày sinh phải đủ định dạng DD/MM/YYYY.';
+      } else if (dob > today) {
         isValid = false;
         errorMessage = 'Ngày sinh không hợp lệ.';
       } else {
@@ -937,7 +969,7 @@
         errorMessage = 'Ngày cấp không thể ở trong tương lai.';
       } else {
         const dobVal = document.getElementById('dob')?.value;
-        const dob = dobVal ? parseIsoDate(dobVal) : null;
+        const dob = dobVal ? parseDmyDate(dobVal) : null;
         if (dob) {
           const minIssueDate = new Date(dob.getFullYear() + 14, dob.getMonth(), dob.getDate());
           if (issueDate < minIssueDate) {
@@ -955,6 +987,21 @@
     }
 
     return isValid;
+  }
+
+  function parseDmyDate(str) {
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(str || '')) return null;
+    const [d, m, y] = str.split('/').map(Number);
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+
+  function dmyToIso(str) {
+    const dt = parseDmyDate(str);
+    if (!dt) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
   }
 
   function parseIsoDate(str) {
@@ -1225,7 +1272,7 @@
     return {
       cardProductId: productSlug,
       fullName: (data.fullName || '').trim(),
-      dateOfBirth: data.dob || '',
+      dateOfBirth: dmyToIso(data.dob || '') || (data.dob || ''),
       cccd: (data.idNumber || '').replace(/\s/g, ''),
       phone: (data.phone || '').replace(/[^0-9+]/g, '').replace(/^\+84/, '0'),
       email: (data.email || '').trim(),
