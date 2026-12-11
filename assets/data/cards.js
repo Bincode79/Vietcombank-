@@ -1,5 +1,5 @@
 // Vietcombank Cards Data - Static demo catalog for homepage & registration pages
-// Màu sắc brand: #0055A5 (xanh đậm), #5B9BD5 (xanh nhạt)
+// Màu sắc brand: xanh lá Vietcombank (#006838 / #004F2E, accent #A1C038)
 // Lưu ý: Thông tin phí, hạn mức và ưu đãi mang tính chất tham khảo mô phỏng.
 
 const CARDS_DATA = [

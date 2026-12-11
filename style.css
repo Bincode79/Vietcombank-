@@ -10,8 +10,10 @@
 
 
 :root {
+  /* Vietcombank brand greens (logo #004F2E / #84C654 family): keep the
+     site's established primary/accent hues, only align the dark anchor. */
   --vcb-primary: #006838;
-  --vcb-primary-dark: #004D2B;
+  --vcb-primary-dark: #004F2E;
   --vcb-accent: #A1C038;
   --vcb-gradient: linear-gradient(86.7deg, var(--vcb-primary) 0.85%, var(--vcb-accent) 98.94%);
   --vcb-surface: #ffffff;
@@ -35,7 +37,7 @@
   --vcb-surface-alt: #F0F5FB;
   --vcb-bg-soft: #EDF2F9;
   --vcb-border-strong: #d1d5db;
-  --vcb-primary-light: #4CAF50;
+  --vcb-primary-light: #1E9E57;
   --vcb-primary-tint: #EAF6EF;
   --vcb-primary-border: #CDE8CD;
   --vcb-accent-soft: #F0F6FD;
@@ -59,7 +61,7 @@
   --vcb-danger-text: #991b1b;
   --vcb-danger-border: #fecaca;
   --vcb-primary-rgb: 0 104 56;
-  --vcb-primary-dark-rgb: 0 77 43;
+  --vcb-primary-dark-rgb: 0 79 46;
   --vcb-accent-rgb: 161 192 56;
   --vcb-danger-rgb: 220 38 38;
   --vcb-focus: 0 0 0 3px rgba(0, 104, 56, 0.45);
@@ -5976,12 +5978,12 @@ footer#footer {
   transform: translateY(-50%);
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--vcb-primary-dark, #004d2b);
+  background: var(--vcb-primary-dark, #004F2E);
   color: #fff;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(0, 77, 43, 0.3);
+  box-shadow: 0 4px 14px rgba(0, 79, 46, 0.3);
   animation: guide-label-hint 2.4s ease-in-out infinite;
 }
 .guide-launch.is-opened .guide-launch__label { display: none; }
@@ -5998,10 +6000,10 @@ footer#footer {
   border: 0;
   border-radius: 50%;
   background: var(--vcb-primary);
-  box-shadow: 0 6px 20px rgba(0, 77, 43, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 79, 46, 0.35);
   transition: transform .15s ease, box-shadow .15s ease;
 }
-.guide-launch:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 26px rgba(0, 77, 43, 0.45); }
+.guide-launch:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 26px rgba(0, 79, 46, 0.45); }
 .guide-launch:active { cursor: grabbing; }
 .guide-launch img { display: block; object-fit: contain; }
 
@@ -6065,7 +6067,7 @@ footer#footer {
 #pageGuide .guide-close:hover { background: rgba(255, 255, 255, 0.3); }
 
 #pageGuide [hidden] { display: none !important; }
-#pageGuide .guide-gate__title { color: var(--vcb-primary-dark, #004d2b); }
+#pageGuide .guide-gate__title { color: var(--vcb-primary-dark, #004F2E); }
 .guide-gate {
   padding: 28px 20px 24px;
   display: flex;
@@ -6092,10 +6094,10 @@ footer#footer {
   transition: color .15s ease, background-color .15s ease, transform .15s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.guide-gate__close:hover { color: var(--vcb-primary-dark, #004d2b); background: #f0fdf4; }
+.guide-gate__close:hover { color: var(--vcb-primary-dark, #004F2E); background: #f0fdf4; }
 .guide-gate__close:active { transform: scale(.92); }
 .guide-gate__logo { margin: 0 auto 12px; display: block; }
-.guide-gate__title { font-size: 17px; font-weight: 700; color: var(--vcb-primary-dark, #004d2b); margin: 0 0 6px; }
+.guide-gate__title { font-size: 17px; font-weight: 700; color: var(--vcb-primary-dark, #004F2E); margin: 0 0 6px; }
 .guide-gate__desc { font-size: 13px; color: var(--vcb-muted, #6b7280); line-height: 1.5; margin: 0 0 18px; }
 .guide-gate__field { text-align: left; margin-bottom: 12px; }
 .guide-gate__field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--vcb-text, #1f2937); margin-bottom: 5px; }
@@ -7583,7 +7585,7 @@ footer#footer {
   .mobile-bottom-nav__item.is-active,
   .mobile-bottom-nav__link.is-active,
   .mobile-bottom-nav__link[aria-current="page"] {
-    color: var(--vcb-primary-dark, #004d2b);
+    color: var(--vcb-primary-dark, #004F2E);
     background: rgb(var(--vcb-primary-rgb) / 0.10);
     font-weight: 700;
   }
@@ -7632,7 +7634,7 @@ footer#footer {
   /* --- Admin Shell Theme Override (for card-ops page) --- */
   .admin-shell {
     --vcb-primary: #006838;
-    --vcb-primary-dark: #004D2B;
+    --vcb-primary-dark: #004F2E;
     --vcb-accent: #A1C038;
     --vcb-surface: #fff;
     --vcb-bg: #F4F7FB;

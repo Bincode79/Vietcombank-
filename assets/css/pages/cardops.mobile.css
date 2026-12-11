@@ -7,17 +7,17 @@
 /* ---- Admin theme variables (fallback if .admin-shell hooks not in style.css) ---- */
 .admin-shell {
   --admin-bg: #f6f8f7;
-  --admin-banner-bg: #004D2B;
+  --admin-banner-bg: #004F2E;
   --admin-banner-text: #A1C038;
   --admin-banner-border: #A1C038;
   --admin-accent: #006838;
-  --admin-accent-hover: #004D2B;
+  --admin-accent-hover: #004F2E;
   --admin-surface: #fff;
   --admin-border: #e5e7eb;
   --admin-text: #1f2937;
   --admin-text-muted: #6b7280;
   --admin-primary: #006838;
-  --admin-primary-hover: #004D2B;
+  --admin-primary-hover: #004F2E;
   --admin-focus: #A1C038;
 }
 

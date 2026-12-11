@@ -99,7 +99,7 @@ Quan hệ với `IMPLEMENTATION_PLAN.md`: kế hoạch này bổ sung các hạn
 - Ảnh: hero JPG nén 318KB→238KB (1600px/q72); `vcb-logo.png` 506KB → `vcb-logo.jpg` 91KB cho og:image (đã đổi ref, xóa PNG gốc). Card PNG thử resize nhưng sips làm file to hơn → giữ nguyên bản gốc. `Ava_AGODA*.jpg` thực chất là AVIF — giữ nguyên.
 
 **Đợt 4 — Đồng bộ nhận diện VCB (10-12-2026):**
-- Phát hiện palette sai: site dùng xanh lá `#074C31`/lime `#A1C038` thay vì xanh dương VCB. Đã đổi `:root` + `.admin-shell` override + `cardops.mobile.css` + hardcode trong `cards.js`/`cards.js data` sang palette VCB: primary `#0055A5`, dark `#003E7E`, accent `#5B9BD5`, tint `#E8F0FA`/`#F0F6FD`, rgb triplets, shadow rgba.
+- ~~Phát hiện palette sai: site dùng xanh lá thay vì xanh dương VCB~~ **ĐÍNH CHÍNH (11-12-2026): premise này SAI.** Bằng chứng: logo PNG/SVG trong repo toàn xanh lá (`#004F2E`/`#007848`, 4800/4800 pixel không có pixel nào trội xanh dương) và nguồn brand độc lập cũng ghi Vietcombank primary = `#004F2E`. Xanh dương `#0055A5` chưa từng được áp (commit thực tế giữ xanh lá) — giữ nguyên palette xanh lá, chỉ chuẩn hóa neo tối `#004D2B` → `#004F2E`, `--vcb-primary-light` `#4CAF50` → `#1E9E57` và sửa comment sai trong `assets/data/cards.js`.
 - Giữ nguyên semantic success (xanh lá) cho trạng thái thành công/thu nhập.
 - Verify: console sạch trên index/dashboard/cards/tra-cuu.
 
