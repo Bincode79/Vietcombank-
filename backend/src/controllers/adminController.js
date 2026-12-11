@@ -1,4 +1,5 @@
 import { getDb } from '../config/database.js';
+import { generateTokens, storeRefreshToken } from '../middleware/auth.js';
 import { randomUUID } from 'crypto';
 
 export async function logAdminAction(req, action, targetType, targetId, detail) {
@@ -153,6 +154,48 @@ export async function revokeUserSessions(req, res) {
     });
   } catch (error) {
     console.error('Admin revoke sessions error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
+  }
+}
+
+export async function impersonateUser(req, res) {
+  try {
+    const db = await getDb();
+    const { userId } = req.params;
+    const actor = req.currentUser;
+
+    if (!actor) {
+      return res.status(401).json({ success: false, error: 'UNAUTHORIZED', message: 'Chưa đăng nhập' });
+    }
+    if (String(actor.id) === String(userId)) {
+      return res.status(400).json({ success: false, error: 'CANNOT_IMPERSONATE_SELF', message: 'Bạn đang đăng nhập bằng chính tài khoản này' });
+    }
+
+    const target = await db.get(
+      'SELECT id, username, email, phone, full_name, role, status FROM users WHERE id = ?',
+      userId
+    );
+    if (!target) {
+      return res.status(404).json({ success: false, error: 'USER_NOT_FOUND', message: 'Không tìm thấy người dùng' });
+    }
+    if (target.role === 'admin') {
+      return res.status(400).json({ success: false, error: 'CANNOT_IMPERSONATE_ADMIN', message: 'Không thể đăng nhập thay quản trị viên khác' });
+    }
+    if (target.status !== 'active') {
+      return res.status(400).json({ success: false, error: 'ACCOUNT_INACTIVE', message: 'Tài khoản người dùng đang bị khóa hoặc tạm ngưng' });
+    }
+
+    const tokens = generateTokens({ id: target.id, username: target.username, role: target.role });
+    await storeRefreshToken(target.id, tokens.refreshToken, req);
+    await logAdminAction(req, 'user.impersonate', 'user', target.id, `Đăng nhập thay ${target.username}`);
+
+    res.json({
+      success: true,
+      message: `Đã đăng nhập thay ${target.full_name || target.username}`,
+      data: { user: target, ...tokens }
+    });
+  } catch (error) {
+    console.error('Admin impersonate user error:', error);
     res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
   }
 }

@@ -342,8 +342,12 @@
       ?'<button type="button" class="btn-danger-card-ops" data-user-toggle="'+esc(u.id)+'"'+dis+disTitle+'>Khóa</button>'
       :'<button type="button" class="btn-card-ops" data-user-toggle="'+esc(u.id)+'"'+dis+disTitle+'>Mở khóa</button>';
     var revoke='<button type="button" class="btn-secondary-card-ops" data-user-revoke="'+esc(u.id)+'"'+dis+disTitle+'>Đăng xuất tất cả</button>';
+    var impersonateBlocked=self||u.role==='admin'||u.status!=='active';
+    var impDis=impersonateBlocked?' disabled':'';
+    var impTitle=self?' title="Bạn đang đăng nhập bằng tài khoản này"':u.role==='admin'?' title="Không đăng nhập thay quản trị viên khác"':u.status!=='active'?' title="Tài khoản đang bị khóa hoặc tạm ngưng"':'';
+    var impersonate='<button type="button" class="btn-secondary-card-ops" data-user-impersonate="'+esc(u.id)+'"'+impDis+impTitle+'>Đăng nhập thay</button>';
     var detail='<button type="button" class="btn-secondary-card-ops" data-user-detail="'+esc(u.id)+'">Chi tiết</button>';
-    return'<span class="admin-user-actions">'+detail+roleSel+toggle+revoke+'</span>';
+    return'<span class="admin-user-actions">'+detail+roleSel+toggle+revoke+impersonate+'</span>';
   }
   function renderRolePills(){
     var c=document.getElementById('user-role-pills');if(!c)return;
@@ -419,6 +423,23 @@
         if(!window.confirm('Đăng xuất người dùng này khỏi tất cả thiết bị?'))return;
         btn.disabled=true;
         api.admin.revokeUserSessions(id).then(function(r){var n=unwrap(r);setStatus('Đã đăng xuất khỏi '+(n&&n.revoked!=null?n.revoked:0)+' phiên.');btn.disabled=false;}).catch(function(err){setStatus(err.message||'Đăng xuất thất bại.');btn.disabled=false;});
+      });
+    });
+    document.querySelectorAll('#panel-users [data-user-impersonate]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var id=btn.dataset.userImpersonate;
+        var u=ust.users.find(function(x){return String(x.id)===String(id);});
+        if(!u)return;
+        var label=u.full_name||u.username;
+        if(!window.confirm('Đăng nhập thay '+label+' (@'+u.username+')? Bạn sẽ vào VCB Digibank với quyền của người dùng này.'))return;
+        btn.disabled=true;
+        setStatus('Đang đăng nhập thay '+label+'...');
+        api.admin.impersonateUser(id).then(function(){
+          window.location.href='../../dashboard.html';
+        }).catch(function(err){
+          setStatus(err.message||'Đăng nhập thay thất bại.');
+          btn.disabled=false;
+        });
       });
     });
   }

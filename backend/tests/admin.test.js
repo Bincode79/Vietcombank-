@@ -157,6 +157,48 @@ describe('Admin users', () => {
     expect(notFound.status).toBe(404);
   });
 
+  it('đăng nhập thay người dùng đang hoạt động và ghi nhật ký', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const sessionsBefore = (await db.get('SELECT COUNT(*) AS c FROM sessions WHERE user_id=?', custId)).c;
+    const r = await call('POST', `/api/admin/users/${custId}/impersonate`, { token: tok });
+    expect(r.status).toBe(200);
+    expect(r.body.data.user.id).toBe(custId);
+    expect(r.body.data.user.username).toBe('khach1');
+    expect(r.body.data.user.password_hash).toBeUndefined();
+    expect(r.body.data.accessToken).toBeTruthy();
+    expect(r.body.data.refreshToken).toBeTruthy();
+    const decoded = JSON.parse(Buffer.from(r.body.data.accessToken.split('.')[1], 'base64url').toString());
+    expect(decoded.id).toBe(custId);
+    expect(decoded.role).toBe('customer');
+    const sessionsAfter = (await db.get('SELECT COUNT(*) AS c FROM sessions WHERE user_id=?', custId)).c;
+    expect(sessionsAfter).toBe(sessionsBefore + 1);
+    const logs = await call('GET', '/api/admin/audit-logs?action=impersonate', { token: tok });
+    expect(logs.body.data.pagination.total).toBe(1);
+    expect(logs.body.data.logs[0].actor_username).toBe('Admin');
+  });
+
+  it('chặn đăng nhập thay chính mình, admin khác và tài khoản không hoạt động', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const self = await call('POST', `/api/admin/users/${adminId}/impersonate`, { token: tok });
+    expect(self.status).toBe(400);
+    expect(self.body.error).toBe('CANNOT_IMPERSONATE_SELF');
+
+    await seedUser('admin-2', 'Admin2', 'admin');
+    const otherAdmin = await call('POST', '/api/admin/users/admin-2/impersonate', { token: tok });
+    expect(otherAdmin.status).toBe(400);
+    expect(otherAdmin.body.error).toBe('CANNOT_IMPERSONATE_ADMIN');
+
+    await db.run("UPDATE users SET status='locked' WHERE id=?", custId);
+    const locked = await call('POST', `/api/admin/users/${custId}/impersonate`, { token: tok });
+    expect(locked.status).toBe(400);
+    expect(locked.body.error).toBe('ACCOUNT_INACTIVE');
+
+    const missing = await call('POST', '/api/admin/users/khong-ton-tai/impersonate', { token: tok });
+    expect(missing.status).toBe(404);
+    const staffTok = tokenFor(staffId, 'ops.vcb', 'staff');
+    expect((await call('POST', `/api/admin/users/${custId}/impersonate`, { token: staffTok })).status).toBe(403);
+  });
+
   it('validates update payload', async () => {
     const tok = tokenFor(adminId, 'Admin', 'admin');
     const bad = await call('PUT', `/api/admin/users/${custId}`, { token: tok, body: { role: 'superuser' } });

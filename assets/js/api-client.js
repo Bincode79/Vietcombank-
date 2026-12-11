@@ -501,6 +501,16 @@
       return apiFetch(`/admin/users/${userId}/revoke-sessions`, { method: 'POST' });
     },
 
+    async impersonateUser(userId) {
+      const data = await apiFetch(`/admin/users/${userId}/impersonate`, { method: 'POST' });
+      const payload = data.data || {};
+      if (payload.accessToken && payload.refreshToken && payload.user) {
+        setTokens(payload.accessToken, payload.refreshToken);
+        setCurrentUser(payload.user);
+      }
+      return data;
+    },
+
     async getArticles(params = {}) {
       const query = new URLSearchParams(params).toString();
       return apiFetch(`/admin/articles${query ? '?' + query : ''}`);

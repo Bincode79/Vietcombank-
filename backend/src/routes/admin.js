@@ -3,6 +3,7 @@ import {
   listUsers,
   updateUser,
   revokeUserSessions,
+  impersonateUser,
   getUserDetail,
   getAdminStats,
   broadcastNotification,
@@ -25,6 +26,7 @@ router.get('/stats', adminValidators.stats, getAdminStats);
 router.get('/users', adminValidators.listUsers, listUsers);
 router.put('/users/:userId', adminValidators.updateUser, updateUser);
 router.post('/users/:userId/revoke-sessions', adminValidators.userId, revokeUserSessions);
+router.post('/users/:userId/impersonate', adminValidators.userId, impersonateUser);
 router.get('/users/:userId', adminValidators.userId, getUserDetail);
 router.post('/notifications/broadcast', adminValidators.broadcast, broadcastNotification);
 router.get('/audit-logs', adminValidators.listAuditLogs, listAuditLogs);
