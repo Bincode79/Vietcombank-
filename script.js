@@ -911,7 +911,16 @@
 
     function renderLoansPanel() {
       const panel = document.querySelector('#section-loans .dash-grid-2 > .dash-panel:last-child');
-      if (!panel || !dashState.loans.length) return;
+      if (!panel) return;
+      if (!dashState.loans.length) {
+        panel.innerHTML = `
+          <h3 class="dash-panel__title">Hạn mức vay tín chấp ưu đãi</h3>
+          <p class="dash-muted">Bạn chưa có khoản vay cá nhân nào. Khi đăng ký vay tín chấp, dư nợ và lịch trả góp sẽ hiển thị tại đây.</p>
+          <p class="dash-muted">Hạn mức tham khảo: <strong>300.000.000 ₫</strong> (Lãi suất từ 8.5%/năm).</p>
+          <a href="tel:1900545413" class="btn btn-secondary">Liên hệ tư vấn 1900 54 54 13</a>
+        `;
+        return;
+      }
       panel.innerHTML = `
         <h3 class="dash-panel__title">Khoản vay của bạn</h3>
         <ul class="dash-list">
