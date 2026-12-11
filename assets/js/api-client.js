@@ -551,8 +551,15 @@
     replyToSupport: (requestId, answer) => apiFetch('/notifications/support/reply', {
       method: 'POST', body: JSON.stringify({ requestId, answer })
     }),
-    sendSupportTopic: topic => apiFetch('/notifications/support', {
-      method: 'POST', body: JSON.stringify({ topic })
+    sendSupportTopic: (topic, opts = {}) => apiFetch('/notifications/support', {
+      method: 'POST', body: JSON.stringify({ topic, message: opts.message || '', name: opts.name || '', phone: opts.phone || '' })
+    }),
+    sendSupportMessage: (token, message) => apiFetch('/notifications/support/message', {
+      method: 'POST', body: JSON.stringify({ token, message })
+    }),
+    supportThread: requestId => apiFetch(`/notifications/support/thread/${requestId}`),
+    sendAdminMessage: (requestId, message) => apiFetch('/notifications/support/admin-message', {
+      method: 'POST', body: JSON.stringify({ requestId, message })
     }),
     isLoggedIn,
     getCurrentUser,

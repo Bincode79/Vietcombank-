@@ -204,28 +204,83 @@
     }).catch(function(err){console.info('Admin pending loans unavailable:',err);if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Chưa tải được danh sách khoản vay. Hãy kiểm tra kết nối rồi mở lại tab.</td></tr>';});
   }
 
-  /* ---------- Support inbox ---------- */
+  /* ---------- Support chat with guests ---------- */
+  var supportAnswers=[];
+  var activeChatId=null;
+  var chatPollTimer=null;
+  function chatBubble(m){
+    var who=m.sender==='admin'?'admin':'guest';
+    var label=who==='admin'?'Admin':'Khách';
+    return'<div class="admin-chat-msg admin-chat-msg--'+who+'"><span class="admin-chat-msg__meta">'+esc(label)+' · '+esc(fmtDate(m.created_at))+'</span><p>'+esc(m.message||'')+'</p></div>';
+  }
+  function renderChatThread(messages){
+    var box=document.getElementById('adminChatThread');if(!box)return;
+    box.innerHTML=messages&&messages.length?messages.map(chatBubble).join(''):'<p class="card-ops-empty">Chưa có tin nhắn trong phiên này.</p>';
+    box.scrollTop=box.scrollHeight;
+  }
+  function openChatThread(requestId){
+    if(!requestId)return;
+    activeChatId=requestId;
+    var panel=document.getElementById('adminChatPanel');
+    if(panel)panel.hidden=false;
+    document.getElementById('adminChatTitle').textContent='Phiên chat';
+    document.getElementById('adminChatMeta').textContent='Đang tải hội thoại...';
+    var quick=document.getElementById('adminChatQuick');
+    if(quick)quick.innerHTML=supportAnswers.map(function(a,i){return'<button type="button" class="btn-secondary-card-ops" data-quick-answer="'+i+'">'+esc(a.slice(0,42))+'…</button>';}).join('');
+    if(quick)quick.querySelectorAll('[data-quick-answer]').forEach(function(b){b.addEventListener('click',function(){var inp=document.getElementById('adminChatInput');inp.value=supportAnswers[Number(b.dataset.quickAnswer)]||'';inp.focus();});});
+    refreshChatThread();
+    clearInterval(chatPollTimer);
+    chatPollTimer=setInterval(function(){if(activeChatId===requestId&&panel&&!panel.hidden)refreshChatThread();},8000);
+    var inp=document.getElementById('adminChatInput');if(inp)inp.focus();
+    if(panel)panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function refreshChatThread(){
+    if(!activeChatId||!api.supportThread)return Promise.resolve();
+    return api.supportThread(activeChatId).then(function(resp){
+      var data=resp||{};
+      var msgs=Array.isArray(data.messages)?data.messages:[];
+      if(data.reply&&!msgs.some(function(m){return m.sender==='admin'&&m.message===data.reply;}))msgs.push({sender:'admin',message:data.reply,created_at:''});
+      renderChatThread(msgs);
+      var g=data.guest||{};
+      document.getElementById('adminChatMeta').textContent=[g.name?[g.name,g.phone].filter(Boolean).join(' · '):'',g.topic?'Chủ đề: '+g.topic:''].filter(Boolean).join(' — ')||'Khách từ chat trang chủ';
+      document.getElementById('adminChatTitle').textContent=g.name?('Chat với '+g.name):'Phiên chat với khách';
+    }).catch(function(err){console.info('Admin chat thread unavailable:',err);var m=document.getElementById('adminChatMeta');if(m)m.textContent='Chưa tải được hội thoại. Hãy thử Làm mới.';});
+  }
+  function closeChatThread(){
+    activeChatId=null;clearInterval(chatPollTimer);
+    var panel=document.getElementById('adminChatPanel');if(panel)panel.hidden=true;
+  }
+  var closeChatBtn=document.getElementById('closeAdminChatBtn');
+  if(closeChatBtn)closeChatBtn.addEventListener('click',closeChatThread);
+  var chatForm=document.getElementById('adminChatForm');
+  if(chatForm)chatForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var inp=document.getElementById('adminChatInput');var text=inp.value.trim();
+    if(!text||!activeChatId)return;
+    var btn=document.getElementById('adminChatSendBtn');btn.disabled=true;
+    api.sendAdminMessage(activeChatId,text).then(function(){inp.value='';setStatus('Đã gửi tin nhắn cho khách.');refreshChatThread();}).catch(function(err){setStatus(err.message||'Chưa gửi được tin nhắn.');}).finally(function(){btn.disabled=false;inp.focus();});
+  });
   function loadSupport(){
-    var list=document.getElementById('supportItems');list.innerHTML='<li>Đang tải yêu cầu...</li>';
+    var list=document.getElementById('supportItems');list.innerHTML='<li>Đang tải phiên chat...</li>';
     return api.supportInbox().then(function(resp){
-      var items=(resp&&resp.items)||[],answers=(resp&&resp.answers)||[];
+      var items=(resp&&resp.items)||[];supportAnswers=(resp&&resp.answers)||[];
       summary.supportPending=items.filter(function(i){return !i.reply;}).length;
       renderOverview();
-      if(!items.length){list.textContent='Chưa có yêu cầu hỗ trợ.';return;}
+      if(!items.length){list.textContent='Chưa có phiên chat nào từ trang chủ.';return;}
       list.replaceChildren.apply(list,items.map(function(item){
         var row=document.createElement('li');
-        row.textContent=(item.created_at||'')+' UTC · '+(item.message||'');
-        if(item.reply)row.append(' · '+item.reply);
-        else if(item.reference_id){
-          var sel=document.createElement('select');sel.setAttribute('aria-label','Câu trả lời cho: '+(item.message||''));
-          answers.forEach(function(a){sel.add(new Option(a,a));});
-          var send=document.createElement('button');send.type='button';send.className='btn-card-ops';send.textContent='Gửi phản hồi';
-          send.addEventListener('click',function(){send.disabled=true;api.replyToSupport(item.reference_id,sel.value).then(function(){setStatus('Đã gửi phản hồi hỗ trợ.');loaded.support=false;loadSupport();}).catch(function(){send.textContent='Chưa gửi được · Làm mới để kiểm tra';send.disabled=false;});});
-          row.append(sel,send);
+        var name=item.guest_name||'Khách trang chủ';
+        var meta=[item.guest_phone||'',item.guest_topic||''].filter(Boolean).join(' · ');
+        var preview=item.last_message||item.message||'';
+        row.textContent=name+(meta?' ('+meta+')':'')+' · '+(item.last_at||item.created_at||'')+' · '+preview;
+        if(item.reference_id){
+          var open=document.createElement('button');open.type='button';open.className='btn-card-ops';open.textContent='Mở chat';
+          open.addEventListener('click',function(){openChatThread(item.reference_id);});
+          row.append(open);
         }
         return row;
       }));
-    }).catch(function(err){console.info('Admin support inbox unavailable:',err);list.textContent='Chưa tải được yêu cầu hỗ trợ. Hãy thử Làm mới.';});
+    }).catch(function(err){console.info('Admin support inbox unavailable:',err);list.textContent='Chưa tải được phiên chat. Hãy thử Làm mới.';});
   }
   document.getElementById('refreshSupport').addEventListener('click',function(){loadSupport();});
 

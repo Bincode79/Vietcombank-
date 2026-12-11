@@ -6289,6 +6289,7 @@ footer#footer {
   border: 1px solid var(--vcb-info-border);
   border-radius: 8px;
 }
+.guide-support-thread { display: flex; flex-direction: column; gap: 6px; }
 
 .guide-composer {
   display: flex;

@@ -204,12 +204,28 @@
       <section class="admin-card" aria-labelledby="supportTitle">
         <div class="card-ops-card__head">
           <div>
-            <h2 id="supportTitle" class="card-ops-card__title">Yêu cầu từ chat trang chủ</h2>
-            <p class="card-ops-card__subtitle">Phản hồi cho khách hàng bằng mẫu câu trả lời sẵn</p>
+            <h2 id="supportTitle" class="card-ops-card__title">Chat với khách từ trang chủ</h2>
+            <p class="card-ops-card__subtitle">Mở một phiên để xem toàn bộ tin nhắn. Gửi tin tự do hoặc dùng mẫu trả lời nhanh.</p>
           </div>
           <button type="button" id="refreshSupport" class="btn-secondary-card-ops">Làm mới</button>
         </div>
         <ul id="supportItems" class="admin-support-list" aria-live="polite"></ul>
+        <div id="adminChatPanel" class="admin-chat-panel" hidden>
+          <div class="admin-chat-panel__head">
+            <div>
+              <h3 id="adminChatTitle" class="card-ops-card__title">Phiên chat</h3>
+              <p id="adminChatMeta" class="card-ops-card__subtitle"></p>
+            </div>
+            <button type="button" id="closeAdminChatBtn" class="btn-secondary-card-ops">Đóng phiên</button>
+          </div>
+          <div id="adminChatThread" class="admin-chat-thread" aria-live="polite"></div>
+          <form id="adminChatForm" class="admin-chat-form">
+            <label class="visually-hidden" for="adminChatInput">Tin nhắn gửi khách</label>
+            <input type="text" id="adminChatInput" class="card-ops-search__input" placeholder="Nhập tin nhắn gửi khách..." maxlength="1000" autocomplete="off">
+            <button type="submit" class="btn-card-ops" id="adminChatSendBtn">Gửi</button>
+          </form>
+          <div id="adminChatQuick" class="admin-chat-quick" aria-label="Mẫu trả lời nhanh"></div>
+        </div>
       </section>
     </section>
   </main>

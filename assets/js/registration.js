@@ -524,6 +524,36 @@
       });
     });
 
+    // Income: digits only in value, thousand separators (.) while typing
+    const incomeInputEl = document.getElementById('monthlyIncome');
+    incomeInputEl?.addEventListener('input', function() {
+      const digits = this.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 15);
+      this.value = digits ? new Intl.NumberFormat('vi-VN').format(Number(digits)) : '';
+    });
+
+    // Linked card dates: MM/YY with automatic slash while typing
+    ['linkCardIssue', 'linkCardExpiry'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', function() {
+        let digits = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+        if (digits.length === 1 && Number(digits) > 1) digits = '0' + digits;
+        if (digits.length > 2) {
+          const mm = digits.slice(0, 2), yy = digits.slice(2);
+          const month = Math.min(12, Math.max(1, parseInt(mm, 10) || 1));
+          this.value = String(month).padStart(2, '0') + '/' + yy;
+        } else {
+          this.value = digits;
+        }
+      });
+      document.getElementById(id)?.addEventListener('blur', function() {
+        const digits = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+        if (digits.length === 3) this.value = digits.slice(0, 2) + '/0' + digits.slice(2);
+        else if (digits.length === 4) {
+          const month = Math.min(12, Math.max(1, parseInt(digits.slice(0, 2), 10) || 1));
+          this.value = String(month).padStart(2, '0') + '/' + digits.slice(2);
+        }
+      });
+    });
+
     // Copy permanent address to delivery address
     document.getElementById('copyHomeAddressBtn')?.addEventListener('click', function() {
       const permanentAddr = document.getElementById('address')?.value.trim() || '';
@@ -807,6 +837,46 @@
       if (!/^[0-9]{16}$/.test(rawValue.replace(/\s/g, ''))) {
         isValid = false;
         errorMessage = 'Số thẻ thanh toán phải gồm đúng 16 chữ số.';
+      }
+    }
+
+    // Linked card issue date MM/YY (optional unless filled)
+    if (isValid && field.id === 'linkCardIssue' && rawValue) {
+      const m = rawValue.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+      if (!m) {
+        isValid = false;
+        errorMessage = 'Ngày phát hành phải đúng định dạng MM/YY.';
+      }
+    }
+
+    // Linked card expiry MM/YY (required, not in the past)
+    if (isValid && field.id === 'linkCardExpiry' && rawValue) {
+      const m = rawValue.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+      if (!m) {
+        isValid = false;
+        errorMessage = 'Ngày hết hạn phải đúng định dạng MM/YY.';
+      } else {
+        const expiry = new Date(2000 + Number(m[2]), Number(m[1]), 0);
+        const now = new Date();
+        const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        if (expiry < currentMonth) {
+          isValid = false;
+          errorMessage = 'Thẻ liên kết đã hết hạn.';
+        }
+      }
+    }
+
+    // Monthly income minimum (formatted value with thousand separators)
+    if (isValid && field.id === 'monthlyIncome' && rawValue) {
+      const digits = rawValue.replace(/[^0-9]/g, '');
+      const amount = digits ? Number(digits) : NaN;
+      const minIncome = currentProduct?.requireIncome ? (currentProduct.minIncome || 0) : 0;
+      if (!Number.isFinite(amount) || amount <= 0) {
+        isValid = false;
+        errorMessage = 'Thu nhập hàng tháng phải là số lớn hơn 0.';
+      } else if (minIncome > 0 && amount < minIncome) {
+        isValid = false;
+        errorMessage = `Thu nhập tối thiểu cho sản phẩm này là ${formatCurrency(minIncome)}.`;
       }
     }
 
@@ -1135,7 +1205,7 @@
       data.gender ? `Giới tính: ${data.gender === 'male' ? 'Nam' : data.gender === 'female' ? 'Nữ' : 'Khác'}` : '',
       data.maritalStatus ? `Tình trạng hôn nhân: ${data.maritalStatus}` : ''
     ].filter(Boolean).join(' · ');
-    const income = parseFloat((data.monthlyIncome || '').toString().replace(/[^0-9.]/g, ''));
+    const income = parseInt((data.monthlyIncome || '').toString().replace(/[^0-9]/g, ''), 10);
     return {
       cardProductId: productSlug,
       fullName: (data.fullName || '').trim(),
@@ -1279,7 +1349,7 @@
 
   function formatCurrency(str) {
     if (str === undefined || str === null || str === '') return 'Chưa cung cấp';
-    const num = parseFloat(str);
+    const num = parseFloat(String(str).replace(/[^0-9.]/g, ''));
     if (isNaN(num)) return String(str);
     return new Intl.NumberFormat('vi-VN').format(num) + ' VNĐ';
   }

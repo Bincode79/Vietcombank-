@@ -841,22 +841,57 @@
       if (launcher.style.left) placeLauncher(launcher.offsetLeft, launcher.offsetTop);
     });
     const requests = JSON.parse(sessionStorage.getItem('guideRequests') || '[]');
+    let activeRequestIndex = requests.length ? requests.length - 1 : -1;
+    function guestInfo() {
+      try { return JSON.parse(sessionStorage.getItem('guideUser') || 'null') || {}; } catch { return {}; }
+    }
     async function refreshReplies() {
       const history = document.getElementById('supportHistory');
-      const rows = await Promise.all(requests.map(async request => {
-        const row = document.createElement('p');
-        let status = request.reply;
-        if (!status) {
-          try {
-            const result = await VCB.api.supportStatus(request.token);
-            request.reply = result.reply;
-            status = result.reply || 'Đang chờ hệ thống phản hồi.';
-          } catch { status = 'Chưa tải được phản hồi.'; }
+      history.replaceChildren();
+      if (!requests.length) return;
+      const rows = [];
+      for (let i = 0; i < requests.length; i++) {
+        const request = requests[i];
+        const row = document.createElement('div');
+        row.className = 'guide-support-thread';
+        try {
+          const result = await VCB.api.supportStatus(request.token);
+          request.reply = result.reply;
+          const messages = Array.isArray(result.messages) && result.messages.length
+            ? result.messages
+            : (result.reply ? [{ sender: 'admin', message: result.reply }] : []);
+          if (messages.length) {
+            messages.forEach(m => {
+              const p = document.createElement('p');
+              p.textContent = (m.sender === 'admin' ? 'Admin: ' : 'Bạn: ') + m.message;
+              row.append(p);
+            });
+          } else {
+            row.textContent = request.topic + ' · Đang chờ Admin phản hồi.';
+          }
+        } catch {
+          row.textContent = request.topic + ' · Chưa tải được hội thoại.';
         }
-        row.textContent = request.topic + ' · ' + status;
-        return row;
-      }));
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'guide-forward';
+        openBtn.textContent = i === activeRequestIndex ? 'Đang chat trong phiên này' : 'Tiếp tục phiên này';
+        openBtn.disabled = i === activeRequestIndex;
+        openBtn.addEventListener('click', () => { activeRequestIndex = i; refreshReplies(); });
+        row.append(openBtn);
+        rows.push(row);
+      }
       history.replaceChildren(...rows);
+    }
+    async function ensureChatThread(firstMessage) {
+      if (activeRequestIndex >= 0 && requests[activeRequestIndex]) return requests[activeRequestIndex];
+      const info = guestInfo();
+      const { token } = await VCB.api.sendSupportTopic('support', { message: firstMessage || '', name: info.name || '', phone: info.phone || '' });
+      const entry = { token, topic: firstMessage ? firstMessage.slice(0, 120) : 'Hỗ trợ & liên hệ' };
+      requests.push(entry);
+      activeRequestIndex = requests.length - 1;
+      sessionStorage.setItem('guideRequests', JSON.stringify(requests));
+      return entry;
     }
     let refreshTimer;
     guide.addEventListener('toggle', () => {
@@ -946,15 +981,15 @@
       const forward = document.createElement('button');
       forward.type = 'button';
       forward.className = 'guide-forward';
-      forward.textContent = 'Gửi chủ đề này đến Hệ thống';
+      forward.textContent = 'Chat với Admin về chủ đề này';
       forward.onclick = async () => {
         forward.disabled = true;
         try {
-          const { token } = await VCB.api.sendSupportTopic(key);
-          requests.push({ token, topic: label });
-          sessionStorage.setItem('guideRequests', JSON.stringify(requests));
+          const wasNew = !(activeRequestIndex >= 0 && requests[activeRequestIndex]);
+          const entry = await ensureChatThread('');
+          if (!wasNew) await VCB.api.sendSupportMessage(entry.token, 'Chủ đề: ' + label);
           refreshReplies();
-          forward.textContent = 'Đã gửi chủ đề đến Hệ thống';
+          forward.textContent = 'Đã mở phiên chat với Admin';
         } catch {
           forward.textContent = 'Chưa gửi được \u00b7 Thử lại';
           forward.disabled = false;
@@ -981,7 +1016,7 @@
       }
       return null;
     }
-    document.getElementById('guideComposer').addEventListener('submit', event => {
+    document.getElementById('guideComposer').addEventListener('submit', async event => {
       event.preventDefault();
       const input = document.getElementById('guideInput');
       const text = input.value.trim();
@@ -1002,6 +1037,11 @@
       }
       if (text) { appendMessage(text, 'user'); input.value = ''; }
       if (!text) return;
+      if (activeRequestIndex >= 0 && requests[activeRequestIndex]) {
+        const entry = requests[activeRequestIndex];
+        try { await VCB.api.sendSupportMessage(entry.token, text); refreshReplies(); } catch { appendMessage('Chưa gửi được cho Admin. Vui lòng thử lại sau ít giây.', 'bot'); }
+        return;
+      }
       const key = matchTopic(text);
       const info = key ? GUIDE_TOPICS[key] : null;
       guideTyping.hidden = false;
@@ -1015,15 +1055,15 @@
           const forward = document.createElement('button');
           forward.type = 'button';
           forward.className = 'guide-forward';
-          forward.textContent = 'Gửi câu hỏi này đến Hệ thống';
+          forward.textContent = 'Gửi câu hỏi này cho Admin';
           forward.onclick = async () => {
             forward.disabled = true;
             try {
-              const { token } = await VCB.api.sendSupportTopic('custom');
-              requests.push({ token, topic: text.slice(0, 120) });
-              sessionStorage.setItem('guideRequests', JSON.stringify(requests));
+              const wasNew = !(activeRequestIndex >= 0 && requests[activeRequestIndex]);
+              const entry = await ensureChatThread(wasNew ? text : '');
+              if (!wasNew) await VCB.api.sendSupportMessage(entry.token, text);
               refreshReplies();
-              forward.textContent = 'Đã gửi câu hỏi đến Hệ thống';
+              forward.textContent = 'Đã gửi cho Admin';
             } catch {
               forward.textContent = 'Chưa gửi được \u00b7 Thử lại';
               forward.disabled = false;

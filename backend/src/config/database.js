@@ -317,8 +317,22 @@ export async function initDb() {
     message TEXT NOT NULL
   )`);
 
-  await database.exec(`
-    CREATE TABLE IF NOT EXISTS user_settings (
+  // Two-way chat threads for the homepage guide (guest <-> admin).
+  await database.exec(`CREATE TABLE IF NOT EXISTS support_messages (
+    id TEXT PRIMARY KEY,
+    request_id TEXT NOT NULL,
+    sender TEXT NOT NULL CHECK (sender IN ('guest', 'admin')),
+    message TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now'))
+  )`);
+  await database.exec('CREATE INDEX IF NOT EXISTS idx_support_messages_request ON support_messages(request_id, created_at)');
+  await database.exec(`CREATE TABLE IF NOT EXISTS support_guest_info (
+    request_id TEXT PRIMARY KEY,
+    name TEXT DEFAULT '',
+    phone TEXT DEFAULT '',
+    topic TEXT DEFAULT ''
+  )`);
+  await database.exec(`CREATE TABLE IF NOT EXISTS user_settings (
       id TEXT PRIMARY KEY,
       user_id TEXT UNIQUE NOT NULL,
       language TEXT DEFAULT 'vi',

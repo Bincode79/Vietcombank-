@@ -27,6 +27,17 @@
 .admin-support-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .admin-support-list li{border:1px solid var(--vcb-border);border-radius:var(--vcb-radius-sm);padding:12px 14px;background:var(--vcb-bg);display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;overflow-wrap:anywhere}
 .admin-support-list select{min-height:40px;border:1px solid var(--vcb-border);border-radius:8px;padding:8px;font:inherit;background:#fff;max-width:100%}
+.admin-chat-panel{margin-top:16px;border:1px solid var(--vcb-border);border-radius:var(--vcb-radius-sm);background:#fff;padding:14px}
+.admin-chat-panel__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-chat-thread{display:grid;gap:10px;max-height:420px;overflow-y:auto;padding:12px 4px;border-top:1px solid var(--vcb-border);border-bottom:1px solid var(--vcb-border);margin:12px 0}
+.admin-chat-msg{max-width:78%;padding:10px 12px;border-radius:12px;font-size:14px;overflow-wrap:anywhere}
+.admin-chat-msg--guest{justify-self:start;background:#EEF6F1;border:1px solid var(--vcb-border)}
+.admin-chat-msg--admin{justify-self:end;background:var(--vcb-primary);color:#fff}
+.admin-chat-msg p{margin:4px 0 0;white-space:pre-wrap}
+.admin-chat-msg__meta{font-size:11px;opacity:.75}
+.admin-chat-form{display:flex;gap:10px;align-items:center}
+.admin-chat-form .card-ops-search__input{flex:1}
+.admin-chat-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .admin-support-list button{min-height:40px}
 .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn-danger-card-ops{background:var(--vcb-danger);color:#fff;border:1px solid var(--vcb-danger);border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
