@@ -423,3 +423,42 @@ describe('Admin stats', () => {
     expect(denied.status).toBe(403);
   });
 });
+
+describe('Admin broadcast notification tới người dùng cụ thể', () => {
+  it('gửi đúng người đã chọn, bỏ qua id không tồn tại và id trùng', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('POST', '/api/admin/notifications/broadcast', {
+      token: tok,
+      body: { title: 'Riêng bạn', message: 'Thông báo riêng', type: 'warning', audience: 'selected', userIds: [custId, custId, 'khong-ton-tai'] }
+    });
+    expect(r.status).toBe(201);
+    expect(r.body.data.sentTo).toBe(1);
+    expect(r.body.data.audience).toBe('selected');
+    const mine = await db.get(`SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND title = 'Riêng bạn'`, custId);
+    expect(mine.c).toBe(1);
+    const others = await db.get(`SELECT COUNT(*) AS c FROM notifications WHERE user_id != ? AND title = 'Riêng bạn'`, custId);
+    expect(others.c).toBe(0);
+    const audit = await db.get(`SELECT detail FROM admin_audit_logs WHERE action = 'notification.broadcast' ORDER BY created_at DESC LIMIT 1`);
+    expect(audit.detail).toContain('chọn cụ thể');
+  });
+
+  it('chọn người đã khóa thì không gửi được', async () => {
+    await seedUser('cust-locked', 'khachkhoa', 'customer', 'locked');
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('POST', '/api/admin/notifications/broadcast', {
+      token: tok,
+      body: { title: 'Không gửi', message: 'Không gửi', audience: 'selected', userIds: ['cust-locked'] }
+    });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe('NO_RECIPIENTS');
+  });
+
+  it('audience selected mà thiếu userIds bị validator từ chối', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('POST', '/api/admin/notifications/broadcast', {
+      token: tok,
+      body: { title: 'Thiếu danh sách', message: 'Thiếu danh sách', audience: 'selected' }
+    });
+    expect(r.status).toBe(400);
+  });
+});

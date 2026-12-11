@@ -337,7 +337,13 @@
           <div class="admin-form-grid">
             <label class="admin-field admin-field--wide"><span>Tiêu đề *</span><input type="text" id="broadcastTitleInput" maxlength="200" required placeholder="Ví dụ: Bảo trì hệ thống định kỳ"></label>
             <label class="admin-field"><span>Loại thông báo</span><select id="broadcastType"><option value="info">Thông tin</option><option value="warning">Cảnh báo</option><option value="success">Thành công</option><option value="promotion">Ưu đãi</option></select></label>
-            <label class="admin-field"><span>Gửi tới</span><select id="broadcastAudience"><option value="all">Tất cả người dùng</option><option value="customers">Khách hàng</option><option value="staff">Nhân viên và quản trị viên</option></select></label>
+            <label class="admin-field"><span>Gửi tới</span><select id="broadcastAudience"><option value="all">Tất cả người dùng</option><option value="customers">Khách hàng</option><option value="staff">Nhân viên và quản trị viên</option><option value="selected">Người dùng cụ thể</option></select></label>
+            <div class="admin-field admin-field--wide hidden" id="broadcastRecipientsWrap">
+              <span>Chọn người dùng nhận thông báo</span>
+              <input type="search" id="broadcastRecipientSearch" placeholder="Tìm theo tên, tên đăng nhập hoặc email..." aria-label="Tìm người dùng nhận thông báo">
+              <div id="broadcastRecipientList" class="admin-recipient-list" role="group" aria-label="Danh sách người dùng" aria-live="polite"></div>
+              <p class="admin-form-hint" id="broadcastSelectedHint">Chưa chọn người dùng nào.</p>
+            </div>
             <label class="admin-field admin-field--wide"><span>Nội dung *</span><textarea id="broadcastMessage" rows="4" maxlength="2000" required placeholder="Nhập nội dung thông báo gửi tới người dùng"></textarea></label>
           </div>
           <p class="admin-form-hint" id="broadcastPreview"></p>

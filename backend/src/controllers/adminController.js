@@ -324,13 +324,24 @@ export async function broadcastNotification(req, res) {
     const finalType = type || 'info';
     const finalAudience = audience || 'all';
 
-    let where = "status = 'active'";
-    if (finalAudience === 'customers') where += " AND role = 'customer'";
-    if (finalAudience === 'staff') where += " AND role IN ('staff', 'admin')";
-
-    const recipients = await db.all(`SELECT id FROM users WHERE ${where}`);
-    if (!recipients.length) {
-      return res.status(400).json({ success: false, error: 'NO_RECIPIENTS', message: 'Không có người dùng nào trong nhóm nhận thông báo' });
+    let recipients;
+    if (finalAudience === 'selected') {
+      // Gửi cho người dùng cụ thể: chỉ nhận tài khoản đang hoạt động,
+      // bỏ qua id không tồn tại hoặc đã bị khóa/đóng.
+      const ids = [...new Set((req.body.userIds || []).map(String))];
+      const placeholders = ids.map(() => '?').join(', ');
+      recipients = await db.all(`SELECT id FROM users WHERE status = 'active' AND id IN (${placeholders})`, ...ids);
+      if (!recipients.length) {
+        return res.status(400).json({ success: false, error: 'NO_RECIPIENTS', message: 'Không có người dùng đang hoạt động nào trong danh sách đã chọn' });
+      }
+    } else {
+      let where = "status = 'active'";
+      if (finalAudience === 'customers') where += " AND role = 'customer'";
+      if (finalAudience === 'staff') where += " AND role IN ('staff', 'admin')";
+      recipients = await db.all(`SELECT id FROM users WHERE ${where}`);
+      if (!recipients.length) {
+        return res.status(400).json({ success: false, error: 'NO_RECIPIENTS', message: 'Không có người dùng nào trong nhóm nhận thông báo' });
+      }
     }
 
     const cleanTitle = title.trim();
@@ -341,7 +352,7 @@ export async function broadcastNotification(req, res) {
         randomUUID(), recipient.id, finalType, cleanTitle, cleanMessage);
     }
 
-    await logAdminAction(req, 'notification.broadcast', 'notification', null, `${cleanTitle} -> ${recipients.length} người dùng`);
+    await logAdminAction(req, 'notification.broadcast', 'notification', null, `${cleanTitle} -> ${recipients.length} người dùng${finalAudience === 'selected' ? ' (chọn cụ thể)' : ''}`);
     res.status(201).json({
       success: true,
       message: 'Đã gửi thông báo hệ thống',

@@ -264,7 +264,15 @@ export const adminValidators = {
     body('title').trim().notEmpty().isLength({ max: 200 }).withMessage('Tiêu đề không được để trống và tối đa 200 ký tự'),
     body('message').trim().notEmpty().isLength({ max: 2000 }).withMessage('Nội dung không được để trống và tối đa 2000 ký tự'),
     body('type').optional().isIn(['info', 'warning', 'success', 'promotion']).withMessage('Loại thông báo không hợp lệ'),
-    body('audience').optional().isIn(['all', 'customers', 'staff']).withMessage('Đối tượng nhận không hợp lệ'),
+    body('audience').optional().isIn(['all', 'customers', 'staff', 'selected']).withMessage('Đối tượng nhận không hợp lệ'),
+    body('userIds').optional().isArray({ max: 200 }).withMessage('Danh sách người dùng nhận thông báo không hợp lệ'),
+    body('userIds.*').optional().trim().isLength({ max: 100 }).withMessage('ID người dùng không hợp lệ'),
+    body().custom((value) => {
+      if (value.audience === 'selected' && (!Array.isArray(value.userIds) || !value.userIds.length)) {
+        throw new Error('Hãy chọn ít nhất một người dùng nhận thông báo');
+      }
+      return true;
+    }),
     handleValidationErrors
   ],
   listAuditLogs: [

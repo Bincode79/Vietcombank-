@@ -775,30 +775,96 @@
 
   /* ---------- Broadcast notification ---------- */
   var BROADCAST_AUDIENCE_LABEL={all:'Tất cả người dùng đang hoạt động',customers:'Khách hàng đang hoạt động',staff:'Nhân viên và quản trị viên đang hoạt động'};
+  var bcast={search:'',list:[],selected:{},loaded:false,timer:null};
+  function broadcastSelectedIds(){return Object.keys(bcast.selected);}
+  function broadcastSelectedNames(){
+    return bcast.list.filter(function(u){return bcast.selected[String(u.id)];})
+      .concat(Object.keys(bcast.selected).map(function(id){return bcast.selected[id];}).filter(function(u){return !bcast.list.some(function(x){return String(x.id)===String(u.id);});}))
+      .map(function(u){return (u.full_name||u.username||'');});
+  }
+  function renderBroadcastRecipients(){
+    var box=document.getElementById('broadcastRecipientList');if(!box)return;
+    var total=bcast.list.length;
+    if(!bcast.loaded){box.innerHTML='<div class="card-ops-empty">Đang tải danh sách người dùng...</div>';}
+    else if(!total){box.innerHTML='<div class="card-ops-empty">Chưa tải được người dùng nào. Hãy kiểm tra kết nối rồi thử lại.</div>';}
+    else{
+      box.innerHTML=bcast.list.map(function(u){
+        var checked=bcast.selected[String(u.id)]?' checked':'';
+        var name=u.full_name||u.username||'—';
+        var meta='@'+(u.username||'')+' • '+roleBadge(u.role)+' • '+(u.status==='active'?'Đang hoạt động':'Đã khóa');
+        return'<label class="admin-recipient"><input type="checkbox" data-recipient-id="'+esc(u.id)+'"'+checked+'><span class="admin-recipient__text"><span class="admin-recipient__name">'+esc(name)+'</span><span class="admin-recipient__meta">'+meta+'</span></span></label>';
+      }).join('');
+      box.querySelectorAll('[data-recipient-id]').forEach(function(inp){
+        inp.addEventListener('change',function(){
+          var id=String(inp.dataset.recipientId),u=bcast.list.find(function(x){return String(x.id)===id;});
+          if(inp.checked){if(u)bcast.selected[id]=u;}else{delete bcast.selected[id];}
+          renderBroadcastRecipients();updateBroadcastPreview();
+        });
+      });
+    }
+    var hint=document.getElementById('broadcastSelectedHint');
+    if(hint){
+      var n=broadcastSelectedIds().length;
+      hint.textContent=n?('Đã chọn '+n+' người dùng: '+broadcastSelectedNames().join(', ')+'.'):((bcast.search?'Không tìm thấy người dùng phù hợp với từ khóa. ':'Chưa chọn người dùng nào.'));
+    }
+  }
+  function loadBroadcastRecipients(){
+    var params={page:1,limit:100};
+    if(bcast.search)params.search=bcast.search;
+    api.admin.getUsers(params).then(function(resp){
+      var payload=unwrap(resp)||{};
+      bcast.list=Array.isArray(payload.users)?payload.users:pickArr(payload);
+      bcast.loaded=true;renderBroadcastRecipients();updateBroadcastPreview();
+    }).catch(function(err){console.info('Broadcast recipients unavailable:',err);bcast.loaded=true;renderBroadcastRecipients();updateBroadcastPreview();});
+  }
   function updateBroadcastPreview(){
     var el=document.getElementById('broadcastPreview');if(!el)return;
     var aud=document.getElementById('broadcastAudience').value;
-    el.textContent='Thông báo sẽ được gửi tới: '+(BROADCAST_AUDIENCE_LABEL[aud]||BROADCAST_AUDIENCE_LABEL.all)+'. Người dùng sẽ thấy trong mục thông báo trên Digibank.';
+    var wrap=document.getElementById('broadcastRecipientsWrap');
+    if(wrap)wrap.classList.toggle('hidden',aud!=='selected');
+    if(aud==='selected'){
+      var n=broadcastSelectedIds().length;
+      el.textContent=n?('Thông báo sẽ được gửi riêng tới '+n+' người dùng đã chọn. Người dùng sẽ thấy trong mục thông báo trên Digibank.'):'Hãy chọn ít nhất một người dùng nhận thông báo.';
+    }else{
+      el.textContent='Thông báo sẽ được gửi tới: '+(BROADCAST_AUDIENCE_LABEL[aud]||BROADCAST_AUDIENCE_LABEL.all)+'. Người dùng sẽ thấy trong mục thông báo trên Digibank.';
+    }
   }
   function loadBroadcastTab(){
     var form=document.getElementById('broadcastForm');
     if(form.dataset.bound)return;form.dataset.bound='1';
     updateBroadcastPreview();
-    document.getElementById('broadcastAudience').addEventListener('change',updateBroadcastPreview);
+    document.getElementById('broadcastAudience').addEventListener('change',function(){
+      updateBroadcastPreview();
+      if(document.getElementById('broadcastAudience').value==='selected'&&!bcast.loaded)loadBroadcastRecipients();
+    });
+    var rsearch=document.getElementById('broadcastRecipientSearch');
+    if(rsearch)rsearch.addEventListener('input',function(){
+      clearTimeout(bcast.timer);
+      bcast.timer=setTimeout(function(){bcast.search=rsearch.value.trim();loadBroadcastRecipients();},350);
+    });
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var title=document.getElementById('broadcastTitleInput').value.trim();
       var message=document.getElementById('broadcastMessage').value.trim();
-      if(!window.confirm('Gửi thông báo "'+title+'" tới '+(BROADCAST_AUDIENCE_LABEL[document.getElementById('broadcastAudience').value]||'')+'?'))return;
+      var audience=document.getElementById('broadcastAudience').value;
+      var payload={title:title,message:message,type:document.getElementById('broadcastType').value,audience:audience};
+      var confirmText;
+      if(audience==='selected'){
+        var ids=broadcastSelectedIds();
+        if(!ids.length){setStatus('Hãy chọn ít nhất một người dùng nhận thông báo.');return;}
+        payload.userIds=ids;
+        confirmText='Gửi thông báo "'+title+'" tới '+ids.length+' người dùng đã chọn ('+broadcastSelectedNames().join(', ')+')?';
+      }else{
+        confirmText='Gửi thông báo "'+title+'" tới '+(BROADCAST_AUDIENCE_LABEL[audience]||'')+'?';
+      }
+      if(!window.confirm(confirmText))return;
       var btn=document.getElementById('broadcastSendBtn');btn.disabled=true;
-      api.admin.broadcastNotification({
-        title:title,message:message,
-        type:document.getElementById('broadcastType').value,
-        audience:document.getElementById('broadcastAudience').value
-      }).then(function(resp){
+      api.admin.broadcastNotification(payload).then(function(resp){
         var d=unwrap(resp)||{};
         setStatus('Đã gửi thông báo tới '+(d.sentTo!=null?d.sentTo:0)+' người dùng.');
-        form.reset();updateBroadcastPreview();
+        form.reset();bcast.selected={};bcast.search='';bcast.loaded=false;
+        if(rsearch)rsearch.value='';
+        renderBroadcastRecipients();updateBroadcastPreview();
       }).catch(function(err){setStatus(err.message||'Gửi thông báo thất bại.');})
         .finally(function(){btn.disabled=false;});
     });
