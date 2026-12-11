@@ -562,8 +562,23 @@
     });
 
     // Linked card holder: automatic uppercase, as embossed on the card
-    document.getElementById('linkCardHolder')?.addEventListener('input', function() {
+    const linkHolderEl = document.getElementById('linkCardHolder');
+    linkHolderEl?.addEventListener('input', function() {
       this.value = this.value.toUpperCase();
+    });
+    // Prefill card holder from applicant full name (uppercase, accents kept),
+    // only while the holder field is empty or still untouched by manual edits.
+    const fullNameEl = document.getElementById('fullName');
+    let holderTouched = false;
+    linkHolderEl?.addEventListener('input', function() { holderTouched = true; });
+    fullNameEl?.addEventListener('input', function() {
+      if (!linkHolderEl || holderTouched) return;
+      linkHolderEl.value = this.value.trim().toUpperCase();
+    });
+    fullNameEl?.addEventListener('blur', function() {
+      if (!linkHolderEl || holderTouched) return;
+      linkHolderEl.value = this.value.trim().toUpperCase();
+      if (linkHolderEl.value) validateField(linkHolderEl);
     });
 
     // Linked card dates: MM/YY with automatic slash while typing

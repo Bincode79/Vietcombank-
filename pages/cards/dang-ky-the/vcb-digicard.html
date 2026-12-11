@@ -446,14 +446,14 @@
                 <div class="form-group">
                   <label for="linkCardHolder" class="form-label">Chủ thẻ <span class="required" aria-hidden="true">*</span></label>
                   <input type="text" id="linkCardHolder" name="linkCardHolder" class="form-input uppercase-input" placeholder="NGUYEN VAN A" required aria-required="true" maxlength="100" autocomplete="name">
-                  <span class="form-hint">In hoa tên chủ thẻ như in trên thẻ</span>
+                  <span class="form-hint">Tự điền theo họ tên người đăng ký, in hoa như trên thẻ; sửa được nếu khác.</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
                     <label for="linkCardIssue" class="form-label">Ngày phát hành</label>
-                    <input type="text" id="linkCardIssue" class="form-input" inputmode="numeric" placeholder="MM/YY" maxlength="5" autocomplete="off">
-                    <span class="form-hint">Tháng/năm phát hành thẻ</span>
+                    <input type="text" id="linkCardIssue" name="linkCardIssue" class="form-input" inputmode="numeric" placeholder="MM/YY" maxlength="5" autocomplete="off" aria-describedby="linkCardIssueHint">
+                    <span class="form-hint" id="linkCardIssueHint">Tháng/năm phát hành thẻ</span>
                     <span class="form-error" aria-live="polite"></span>
                   </div>
                   <div class="form-group">
