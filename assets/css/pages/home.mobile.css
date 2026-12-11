@@ -68,6 +68,7 @@
   .hero-mobile .hero__subtitle {
     max-width: 100%; font-size: 14px; line-height: 1.4; margin-bottom: 16px; color: var(--vcb-surface);
     text-shadow: 0 1px 6px rgba(0,0,0,.5);
+    overflow-wrap: break-word;
   }
   .hero-mobile .hero__content .btn {
     width: auto; min-width: 160px; min-height: 44px; padding: 0 22px; font-size: 14px;
@@ -78,13 +79,13 @@
   /* =========================================================
      5. BOTTOM NAV — the suggestion bar (fixed, 4 even items)
      ========================================================= */
-  .suggestion-bar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: block;
-    padding: 3px 0 max(3px, env(safe-area-inset-bottom));
-    background: var(--vcb-surface); border-top: 1px solid var(--vcb-border); box-shadow: 0 -2px 12px rgba(0,0,0,.08);
-  }
+  /* Bottom nav: the fixed suggestion bar duplicates .mobile-bottom-nav on mobile;
+     keep the mobile bottom nav as the single fixed bar and hide the fixed suggestion bar here.
+     (Desktop keeps the 5-item suggestion row in-flow.) */
+  .suggestion-bar { display: none; }
   .suggestion-bar .container { height: auto; padding-left: 6px; padding-right: 6px; }
-  .suggestion-bar__wrapper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  /* Suggestion (bottom) bar: 5 items — equal columns, labels may wrap to 2 lines */
+  .suggestion-bar__wrapper { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
   .suggestion-bar__item {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     min-height: 50px; margin: 0; padding: 4px 2px; border: 0; border-radius: 10px;
@@ -115,8 +116,11 @@
   body:has(#pageGuide:popover-open) .mobile-bottom-nav { display: none !important; }
   /* Greeting flows below hero (in-flow, non-blocking) */
   .home-page .greeting-section #greeting {
-    position: static; width: 100%; z-index: 1; padding: 0 68px 10px 0; gap: 8px; text-align: left;
+    position: static; width: 100%; z-index: 1; padding: 0 0 10px; gap: 8px; text-align: left;
   }
+  /* Greeting text may wrap freely instead of being clipped by the old 68px right padding */
+  .home-page .greeting__text { text-align: left; min-width: 0; }
+  .home-page .greeting__text p { overflow-wrap: break-word; }
   .home-page .greeting__avatar img { width: 52px; height: 52px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
   .home-page .greeting__text { text-align: left; }
   .home-page .greeting__text h2 { color: var(--vcb-primary-dark); font-size: 22px; line-height: 1.2; margin-bottom: 2px; text-shadow: 0 1px 8px rgba(255,255,255,.85); }
@@ -295,7 +299,7 @@
   .main-nav__logo img { width: 96px; }
   .demo-badge { font-size: 9px; }
   .hero-mobile .hero__title { font-size: 23px; }
-  .hero-mobile .hero__subtitle { font-size: 13px; }
+  .hero-mobile .hero__subtitle { font-size: 13px; overflow-wrap: break-word; }
   .home-page .card-item .card-name { font-size: 17px; }
 }
 
