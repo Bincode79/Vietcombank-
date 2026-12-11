@@ -36,7 +36,9 @@
     professional: 'Kế toán/Luật sư/Bác sĩ/Kỹ sư',
     teacher: 'Giáo viên/Giảng viên',
     officer: 'Cán bộ/Công chức/Viên chức',
-    other: 'Khác'
+    freelance: 'Tự do',
+    other: 'Sinh viên / Khác',
+    custom_other: 'Khác'
   };
 
   const CHECK_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
