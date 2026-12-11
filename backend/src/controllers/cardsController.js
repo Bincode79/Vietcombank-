@@ -39,7 +39,7 @@ const CARD_CATALOG = [
       { label: 'Lãi suất vay tiêu dùng', value: '1.95%/tháng' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/visa-infinite.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-visa-infinite',
     badge: 'Hot'
   },
   {
@@ -78,7 +78,7 @@ const CARD_CATALOG = [
       { label: 'Lãi suất vay tiêu dùng', value: '2.1%/tháng' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/visa-platinum.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-visa-platinum',
     badge: 'Mới'
   },
   {
@@ -116,7 +116,7 @@ const CARD_CATALOG = [
       { label: 'Lãi suất vay tiêu dùng', value: '2.5%/tháng' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/visa-classic.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-visa-classic',
     badge: 'Best seller'
   },
   {
@@ -154,7 +154,7 @@ const CARD_CATALOG = [
       { label: 'Lãi suất vay tiêu dùng', value: '2.3%/tháng' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/mastercard-gold.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-mastercard-gold',
     badge: 'Miễn phí'
   },
   {
@@ -192,7 +192,7 @@ const CARD_CATALOG = [
       { label: 'Lãi suất vay tiêu dùng', value: '2.0%/tháng' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/mastercard-world.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-mastercard-world',
     badge: 'Hot'
   },
   {
@@ -230,7 +230,7 @@ const CARD_CATALOG = [
       { label: 'Phí giao dịch quốc tế', value: '2.75%' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/debit-visa.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-debit-visa',
     badge: 'Miễn phí'
   },
   {
@@ -268,7 +268,7 @@ const CARD_CATALOG = [
       { label: 'Phí giao dịch quốc tế', value: '2.5%' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/debit-mastercard.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-debit-mastercard',
     badge: 'Mới'
   },
   {
@@ -305,7 +305,7 @@ const CARD_CATALOG = [
       { label: 'Phí giao dịch quốc tế', value: '2.75%' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/vcb-digicard.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-vcb-digicard',
     badge: 'Mới'
   },
   {
@@ -343,7 +343,7 @@ const CARD_CATALOG = [
       { label: 'Hạn mức giao dịch/ngày', value: '10.000.000 VNĐ' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/prepaid-student.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-prepaid-student',
     badge: 'Sinh viên'
   }
 ];

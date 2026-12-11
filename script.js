@@ -1276,7 +1276,7 @@
       btn.addEventListener('click', function() {
         const action = this.dataset.action;
         if (action === 'open-card') {
-          window.location.href = siteUrl('pages/cards/dang-ky-the/visa-classic.html');
+          window.location.href = siteUrl('pages/cards/dang-ky-the/index.html?cardId=vcb-visa-classic');
           return;
         }
         if (actionMap[action]) switchSection(actionMap[action]);

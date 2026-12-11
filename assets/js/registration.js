@@ -235,7 +235,12 @@
 
     if (updateUrl && window.history && window.history.replaceState && product.ctaLink) {
       try {
-        window.history.replaceState({}, '', product.ctaLink);
+        // Trang đăng ký hợp nhất: URL luôn là index.html kèm ?cardId= nên
+        // mọi sản phẩm chia sẻ một trang, không đổi sang file riêng.
+        const params = new URLSearchParams(window.location.search);
+        params.set('cardId', product.id);
+        const nextUrl = window.location.pathname.split('/').slice(0, -1).join('/') + '/index.html?' + params.toString();
+        window.history.replaceState({}, '', nextUrl);
       } catch (_) {
         // Ignore history restrictions on file://
       }

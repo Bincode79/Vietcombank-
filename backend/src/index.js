@@ -21,9 +21,19 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Security middleware
+// CSP chỉ áp cho phản hồi API (chủ yếu là JSON): mặc định 'none' chặn mọi
+// tài nguyên trang, connect-src mở cho chính API. Frontend tĩnh được nginx
+// phục vụ riêng nên không dùng chung policy này.
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
-  contentSecurityPolicy: false // Disable for development
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'none'"],
+      connectSrc: ["'self'"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'none'"]
+    }
+  }
 }));
 
 // CORS

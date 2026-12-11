@@ -33,7 +33,7 @@ const CARDS_DATA = [
       { label: 'Phí thường niên (tham khảo)', value: '4.000.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/visa-infinite.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-visa-infinite',
     badge: 'Hot'
   },
   {
@@ -66,7 +66,7 @@ const CARDS_DATA = [
       { label: 'Phí thường niên (tham khảo)', value: '2.500.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/mastercard-world.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-mastercard-world',
     badge: 'Mới'
   },
   {
@@ -99,7 +99,7 @@ const CARDS_DATA = [
       { label: 'Phí thường niên (tham khảo)', value: '1.200.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/visa-platinum.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-visa-platinum',
     badge: null
   },
   {
@@ -132,7 +132,7 @@ const CARDS_DATA = [
       { label: 'Phí thường niên (tham khảo)', value: '600.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/mastercard-gold.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-mastercard-gold',
     badge: null
   },
   {
@@ -165,7 +165,7 @@ const CARDS_DATA = [
       { label: 'Phí thường niên (tham khảo)', value: '300.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/visa-classic.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-visa-classic',
     badge: 'Best seller'
   },
   {
@@ -200,7 +200,7 @@ const CARDS_DATA = [
       { label: 'Nguồn chi tiêu', value: 'Sử dụng số dư khả dụng trong tài khoản' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/debit-mastercard.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-debit-mastercard',
     badge: 'Miễn phí'
   },
   {
@@ -235,7 +235,7 @@ const CARDS_DATA = [
       { label: 'Nguồn chi tiêu', value: 'Sử dụng số dư khả dụng trong tài khoản' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/debit-visa.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-debit-visa',
     badge: null
   },
   {
@@ -270,7 +270,7 @@ const CARDS_DATA = [
       { label: 'Nguồn chi tiêu', value: 'Sử dụng số dư khả dụng trong tài khoản' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/vcb-digicard.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-vcb-digicard',
     badge: 'Mới'
   },
   {
@@ -305,7 +305,7 @@ const CARDS_DATA = [
       { label: 'Cơ chế sử dụng', value: 'Nạp tiền trước, chi tiêu trong phạm vi số dư thẻ' }
     ],
     ctaText: 'Mở thẻ ngay',
-    ctaLink: '/pages/cards/dang-ky-the/prepaid-student.html',
+    ctaLink: '/pages/cards/dang-ky-the/index.html?cardId=vcb-prepaid-student',
     badge: 'Sinh viên'
   }
 ];

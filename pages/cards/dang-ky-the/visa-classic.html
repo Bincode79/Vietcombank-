@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Đăng ký Visa Classic (Thẻ tín dụng quốc tế) tại Vietcombank - Thẻ tín dụng phổ thông cho nhu cầu chi tiêu, thanh toán trực tuyến và trả góp..">
+  <meta name="description" content="Đăng ký Visa Classic trực tuyến tại Vietcombank.">
   <title>Đăng ký Visa Classic | Vietcombank</title>
   <link rel="stylesheet" href="../../../style.css?v=20261211">
   <link rel="stylesheet" href="../../../assets/css/pages/content.mobile.css?v=20261211">
@@ -133,8 +133,8 @@
               <div>
                 <div class="card-summary__badges">
                   <span class="card-summary__type" id="cardSummaryType">Thẻ tín dụng quốc tế</span>
-                  <span class="badge badge--free" id="cardSummaryTier">Cơ bản (Classic)</span>
-                  <span class="badge badge--bestseller">Best seller</span>
+                  <span class="badge badge--free" id="cardSummaryTier">Thẻ tín dụng quốc tế</span>
+                  
                 </div>
                 <h1 id="cardSummaryTitle" class="card-summary__name">Visa Classic</h1>
               </div>
@@ -143,14 +143,10 @@
               </button>
             </div>
             <p class="card-summary__desc" id="cardSummaryDesc">Thẻ tín dụng phổ thông cho nhu cầu chi tiêu, thanh toán trực tuyến và trả góp.</p>
-            <ul class="card-summary__benefits" id="cardSummaryBenefits">
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Bảo mật thanh toán trực tuyến 3D Secure</span></li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Quản lý hạn mức và khóa/mở thẻ trên VCB Digibank</span></li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Thanh toán linh hoạt trong nước và quốc tế</span></li>
-            </ul>
+            <ul class="card-summary__benefits" id="cardSummaryBenefits"></ul>
             <div class="card-summary__meta">
-              <span class="card-summary__fee" id="cardSummaryFee">Phí năm (tham khảo): <strong>300.000 VNĐ/năm</strong></span>
-              <span class="card-summary__promo" id="cardSummaryPromo">Ưu đãi phí năm đầu</span>
+              <span class="card-summary__fee" id="cardSummaryFee"></span>
+              <span class="card-summary__promo" id="cardSummaryPromo"></span>
             </div>
           </div>
         </div>
@@ -162,7 +158,7 @@
       <div class="container">
         <form id="registrationForm" class="registration-form" autocomplete="off" novalidate>
           <h2 id="formMainHeading" class="visually-hidden">Biểu mẫu đăng ký thẻ 5 bước</h2>
-          <input type="hidden" name="cardId" value="vcb-visa-classic">
+          <input type="hidden" name="cardId" value="">
           <input type="hidden" name="cardName" value="Visa Classic">
 
           <!-- Switch Product Panel -->
@@ -186,27 +182,17 @@
             <div class="step1-product-blocks">
               <div class="step1-block">
                 <h3 class="step1-block__title">Quyền lợi nổi bật</h3>
-                <ul class="step1-block__list" id="step1BenefitsList">
-                  <li>Bảo mật thanh toán trực tuyến 3D Secure</li>
-                  <li>Quản lý hạn mức và khóa/mở thẻ trên VCB Digibank</li>
-                  <li>Thanh toán linh hoạt trong nước và quốc tế</li>
-                </ul>
+                <ul class="step1-block__list" id="step1BenefitsList"></ul>
               </div>
 
               <div class="step1-block">
                 <h3 class="step1-block__title">Biểu phí &amp; Ưu đãi</h3>
-                <div class="step1-fee-list" id="step1FeeList">
-                  <div class="step1-fee-row"><span>Phí thường niên (tham khảo)</span><strong>300.000 VNĐ/năm</strong></div>
-                </div>
+                <div class="step1-fee-list" id="step1FeeList"></div>
               </div>
 
               <div class="step1-block">
                 <h3 class="step1-block__title">Điều kiện áp dụng</h3>
-                <ul class="step1-block__list" id="step1ConditionsList">
-                  <li>Khách hàng từ 18 tuổi trở lên</li>
-                  <li>Thu nhập bình quân tham khảo từ 5.000.000 VNĐ/tháng trở lên</li>
-                  <li>Có CCCD 12 số còn hiệu lực</li>
-                </ul>
+                <ul class="step1-block__list" id="step1ConditionsList"></ul>
               </div>
             </div>
 
@@ -336,9 +322,9 @@
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label for="monthlyIncome" class="form-label">Thu nhập hàng tháng (VNĐ) <span id="incomeRequiredMark" class="required" aria-hidden="true">*</span></label>
-                  <input type="text" id="monthlyIncome" class="form-input" inputmode="numeric" placeholder="5.000.000" required aria-required="true" min="5000000" step="500000">
-                  <span class="form-hint" id="incomeHint">Mức tham khảo cho Visa Classic: từ 5.000.000 VNĐ/tháng</span>
+                  <label for="monthlyIncome" class="form-label">Thu nhập hàng tháng (VNĐ) <span id="incomeRequiredMark" class="required hidden" aria-hidden="true">*</span></label>
+                  <input type="text" id="monthlyIncome" class="form-input" inputmode="numeric" placeholder="Nhập thu nhập hàng tháng" min="0" step="500000">
+                  <span class="form-hint" id="incomeHint">Visa Classic sẽ cập nhật yêu cầu thu nhập theo sản phẩm.</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-group">
@@ -544,7 +530,7 @@
               <div class="result-actions">
                 <a href="../../tra-cuu/index.html" class="btn btn--primary">Tra cứu hồ sơ</a>
                 <a href="../../../index.html#cardsSection" class="btn btn--secondary">Xem thẻ khác</a>
-                <a href="visa-classic.html" id="restartRegistrationBtn" class="btn btn--ghost">Đăng ký thẻ khác</a>
+                <a href="index.html" id="restartRegistrationBtn" class="btn btn--ghost">Đăng ký thẻ khác</a>
               </div>
             </div>
 

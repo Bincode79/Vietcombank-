@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Đăng ký VCB DigiCard (Thẻ ghi nợ quốc tế) tại Vietcombank - Thẻ ghi nợ Visa thế hệ số, phát hành nhanh trên VCB Digibank, thanh toán không tiếp xúc..">
-  <title>Đăng ký VCB DigiCard | Vietcombank</title>
+  <meta name="description" content="Đăng ký Thẻ Vietcombank trực tuyến tại Vietcombank.">
+  <title>Đăng ký Thẻ Vietcombank | Vietcombank</title>
   <link rel="stylesheet" href="../../../style.css?v=20261211">
   <link rel="stylesheet" href="../../../assets/css/pages/content.mobile.css?v=20261211">
   <link rel="shortcut icon" href="../../../assets/images/brands/vietcombank-mark.png" type="image/png">
@@ -84,7 +84,7 @@
         <ol class="breadcrumb__list">
           <li><a href="../../../index.html">Trang chủ</a></li>
           <li><a href="../../../index.html#cardsSection">Thẻ Vietcombank</a></li>
-          <li aria-current="page" id="breadcrumbProductName">VCB DigiCard</li>
+          <li aria-current="page" id="breadcrumbProductName">Thẻ Vietcombank</li>
         </ol>
       </div>
     </nav>
@@ -126,31 +126,27 @@
       <div class="container">
         <div class="card-summary__card">
           <div class="card-summary__visual">
-            <img id="cardSummaryImg" src="../../../assets/images/cards/vcb-digicard.webp" alt="VCB DigiCard" width="300" height="190">
+            <img id="cardSummaryImg" src="../../../assets/images/cards/visa-classic.webp" alt="Thẻ Vietcombank" width="300" height="190">
           </div>
           <div class="card-summary__info">
             <div class="card-summary__top">
               <div>
                 <div class="card-summary__badges">
-                  <span class="card-summary__type" id="cardSummaryType">Thẻ ghi nợ quốc tế</span>
-                  <span class="badge badge--free" id="cardSummaryTier">Ghi nợ quốc tế</span>
+                  <span class="card-summary__type" id="cardSummaryType">Thẻ Vietcombank</span>
+                  <span class="badge badge--free" id="cardSummaryTier">Thẻ Vietcombank</span>
                   
                 </div>
-                <h1 id="cardSummaryTitle" class="card-summary__name">VCB DigiCard</h1>
+                <h1 id="cardSummaryTitle" class="card-summary__name">Thẻ Vietcombank</h1>
               </div>
               <button type="button" class="btn btn--secondary btn--sm" id="toggleCardSwitcher" aria-expanded="false" aria-controls="cardSwitcherPanel">
                 Thay đổi sản phẩm
               </button>
             </div>
-            <p class="card-summary__desc" id="cardSummaryDesc">Thẻ ghi nợ Visa thế hệ số, phát hành nhanh trên VCB Digibank, thanh toán không tiếp xúc.</p>
-            <ul class="card-summary__benefits" id="cardSummaryBenefits">
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Đăng ký và kích hoạt hoàn toàn trên VCB Digibank</span></li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Thanh toán không tiếp xúc Contactless và ví điện tử</span></li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Quản lý giao dịch, khóa/mở thẻ tức thì trên ứng dụng</span></li>
-            </ul>
+            <p class="card-summary__desc" id="cardSummaryDesc">Chọn sản phẩm thẻ phù hợp và hoàn tất đăng ký trực tuyến.</p>
+            <ul class="card-summary__benefits" id="cardSummaryBenefits"></ul>
             <div class="card-summary__meta">
-              <span class="card-summary__fee" id="cardSummaryFee">Phí năm (tham khảo): <strong>Miễn phí</strong></span>
-              <span class="card-summary__promo" id="cardSummaryPromo">Phát hành thẻ số nhanh</span>
+              <span class="card-summary__fee" id="cardSummaryFee"></span>
+              <span class="card-summary__promo" id="cardSummaryPromo"></span>
             </div>
           </div>
         </div>
@@ -162,8 +158,8 @@
       <div class="container">
         <form id="registrationForm" class="registration-form" autocomplete="off" novalidate>
           <h2 id="formMainHeading" class="visually-hidden">Biểu mẫu đăng ký thẻ 5 bước</h2>
-          <input type="hidden" name="cardId" value="vcb-digicard">
-          <input type="hidden" name="cardName" value="VCB DigiCard">
+          <input type="hidden" name="cardId" value="">
+          <input type="hidden" name="cardName" value="Thẻ Vietcombank">
 
           <!-- Switch Product Panel -->
           <div id="cardSwitcherPanel" class="card-switcher hidden" role="region" aria-label="Chọn sản phẩm thẻ khác">
@@ -179,36 +175,24 @@
             <legend id="step1Title" class="visually-hidden">Bước 1: Chọn sản phẩm thẻ</legend>
             <div class="form-step__header">
               <span class="form-step__eyebrow">Bước 1 / 5 • Sản phẩm</span>
-              <h2>Xác nhận sản phẩm: <span id="step1CardName">VCB DigiCard</span></h2>
+              <h2>Xác nhận sản phẩm: <span id="step1CardName">Thẻ Vietcombank</span></h2>
               <p>Kiểm tra quyền lợi, biểu phí tham khảo và điều kiện áp dụng trước khi điền thông tin hồ sơ.</p>
             </div>
 
             <div class="step1-product-blocks">
               <div class="step1-block">
                 <h3 class="step1-block__title">Quyền lợi nổi bật</h3>
-                <ul class="step1-block__list" id="step1BenefitsList">
-                  <li>Thanh toán không tiếp xúc Contactless và Apple Pay/ví điện tử</li>
-                  <li>Quản lý giao dịch và cài đặt hạn mức ngày qua ứng dụng</li>
-                  <li>Không yêu cầu chứng minh thu nhập</li>
-                </ul>
+                <ul class="step1-block__list" id="step1BenefitsList"></ul>
               </div>
 
               <div class="step1-block">
                 <h3 class="step1-block__title">Biểu phí &amp; Ưu đãi</h3>
-                <div class="step1-fee-list" id="step1FeeList">
-                  <div class="step1-fee-row"><span>Phí thường niên (tham khảo)</span><strong>Miễn phí theo chính sách</strong></div>
-                  <div class="step1-fee-row"><span>Chứng minh thu nhập</span><strong>Không bắt buộc</strong></div>
-                  <div class="step1-fee-row"><span>Nguồn chi tiêu</span><strong>Sử dụng số dư khả dụng trong tài khoản</strong></div>
-                </div>
+                <div class="step1-fee-list" id="step1FeeList"></div>
               </div>
 
               <div class="step1-block">
                 <h3 class="step1-block__title">Điều kiện áp dụng</h3>
-                <ul class="step1-block__list" id="step1ConditionsList">
-                  <li>Khách hàng từ 18 tuổi trở lên</li>
-                  <li>Không yêu cầu chứng minh thu nhập</li>
-                  <li>Có CCCD 12 số còn hiệu lực</li>
-                </ul>
+                <ul class="step1-block__list" id="step1ConditionsList"></ul>
               </div>
             </div>
 
@@ -339,8 +323,8 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="monthlyIncome" class="form-label">Thu nhập hàng tháng (VNĐ) <span id="incomeRequiredMark" class="required hidden" aria-hidden="true">*</span></label>
-                  <input type="text" id="monthlyIncome" class="form-input" inputmode="numeric" placeholder="Không bắt buộc với sản phẩm này" min="0" step="500000">
-                  <span class="form-hint" id="incomeHint">VCB DigiCard không bắt buộc chứng minh thu nhập (có thể bỏ trống)</span>
+                  <input type="text" id="monthlyIncome" class="form-input" inputmode="numeric" placeholder="Nhập thu nhập hàng tháng" min="0" step="500000">
+                  <span class="form-hint" id="incomeHint">Thẻ Vietcombank sẽ cập nhật yêu cầu thu nhập theo sản phẩm.</span>
                   <span class="form-error" aria-live="polite"></span>
                 </div>
                 <div class="form-group">
@@ -546,7 +530,7 @@
               <div class="result-actions">
                 <a href="../../tra-cuu/index.html" class="btn btn--primary">Tra cứu hồ sơ</a>
                 <a href="../../../index.html#cardsSection" class="btn btn--secondary">Xem thẻ khác</a>
-                <a href="vcb-digicard.html" id="restartRegistrationBtn" class="btn btn--ghost">Đăng ký thẻ khác</a>
+                <a href="index.html" id="restartRegistrationBtn" class="btn btn--ghost">Đăng ký thẻ khác</a>
               </div>
             </div>
 
