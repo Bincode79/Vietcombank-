@@ -225,5 +225,52 @@ export const adminValidators = {
     body().custom((_, { req }) => req.body.role || req.body.status)
       .withMessage('Phải cung cấp role hoặc status'),
     handleValidationErrors
+  ],
+  listArticles: [
+    query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+    query('search').optional().trim().isLength({ max: 100 }).withMessage('Tìm kiếm tối đa 100 ký tự'),
+    query('category').optional().isIn(['news', 'promotion', 'event']).withMessage('Chuyên mục không hợp lệ'),
+    query('status').optional().isIn(['draft', 'published', 'archived']).withMessage('Trạng thái không hợp lệ'),
+    handleValidationErrors
+  ],
+  createArticle: [
+    body('title').trim().notEmpty().isLength({ max: 200 }).withMessage('Tiêu đề không được để trống và tối đa 200 ký tự'),
+    body('content').trim().notEmpty().isLength({ max: 50000 }).withMessage('Nội dung không được để trống'),
+    body('category').isIn(['news', 'promotion', 'event']).withMessage('Chuyên mục không hợp lệ'),
+    body('summary').optional().trim().isLength({ max: 500 }).withMessage('Tóm tắt tối đa 500 ký tự'),
+    body('thumbnail').optional().trim().isLength({ max: 500 }).withMessage('Ảnh đại diện tối đa 500 ký tự'),
+    body('author').optional().trim().isLength({ max: 100 }).withMessage('Tác giả tối đa 100 ký tự'),
+    body('slug').optional().trim().isLength({ max: 100 }).withMessage('Đường dẫn tối đa 100 ký tự'),
+    body('status').optional().isIn(['draft', 'published', 'archived']).withMessage('Trạng thái không hợp lệ'),
+    handleValidationErrors
+  ],
+  updateArticle: [
+    param('articleId').trim().notEmpty().isLength({ max: 100 }).withMessage('ID bài viết không hợp lệ'),
+    body('title').trim().notEmpty().isLength({ max: 200 }).withMessage('Tiêu đề không được để trống và tối đa 200 ký tự'),
+    body('content').trim().notEmpty().isLength({ max: 50000 }).withMessage('Nội dung không được để trống'),
+    body('category').isIn(['news', 'promotion', 'event']).withMessage('Chuyên mục không hợp lệ'),
+    body('summary').optional().trim().isLength({ max: 500 }).withMessage('Tóm tắt tối đa 500 ký tự'),
+    body('thumbnail').optional().trim().isLength({ max: 500 }).withMessage('Ảnh đại diện tối đa 500 ký tự'),
+    body('author').optional().trim().isLength({ max: 100 }).withMessage('Tác giả tối đa 100 ký tự'),
+    body('status').optional().isIn(['draft', 'published', 'archived']).withMessage('Trạng thái không hợp lệ'),
+    handleValidationErrors
+  ],
+  articleId: [
+    param('articleId').trim().notEmpty().isLength({ max: 100 }).withMessage('ID bài viết không hợp lệ'),
+    handleValidationErrors
+  ],
+  broadcast: [
+    body('title').trim().notEmpty().isLength({ max: 200 }).withMessage('Tiêu đề không được để trống và tối đa 200 ký tự'),
+    body('message').trim().notEmpty().isLength({ max: 2000 }).withMessage('Nội dung không được để trống và tối đa 2000 ký tự'),
+    body('type').optional().isIn(['info', 'warning', 'success', 'promotion']).withMessage('Loại thông báo không hợp lệ'),
+    body('audience').optional().isIn(['all', 'customers', 'staff']).withMessage('Đối tượng nhận không hợp lệ'),
+    handleValidationErrors
+  ],
+  listAuditLogs: [
+    query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+    query('action').optional().trim().isLength({ max: 100 }).withMessage('Thao tác tối đa 100 ký tự'),
+    handleValidationErrors
   ]
 };

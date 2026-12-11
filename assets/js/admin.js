@@ -41,7 +41,7 @@
     });
     if (focus) tab.focus();
     var key = tab.dataset.tab;
-    if (!loaded[key]) { loaded[key]=true; ({cards:loadAllCards,loans:loadLoans,support:loadSupport,users:loadUsersTab}[key]||function(){})(); }
+    if (!loaded[key]) { loaded[key]=true; ({cards:loadAllCards,loans:loadLoans,support:loadSupport,users:loadUsersTab,news:loadNewsTab,broadcast:loadBroadcastTab,audit:loadAuditTab}[key]||function(){})(); }
   }
   tabs.forEach(function(tab,i){
     tab.addEventListener('click',function(){activateTab(tab,false);});
@@ -440,6 +440,242 @@
     }).catch(function(err){console.info('Admin users unavailable:',err);if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Chưa tải được danh sách người dùng. Hãy kiểm tra kết nối rồi mở lại tab.</td></tr>';renderUserPagination();});
   }
   function loadUsersTab(){renderRolePills();loadUsers();}
+
+  /* ---------- News management ---------- */
+  var nst={category:'ALL',page:1,perPage:10,articles:[],total:0,totalPages:1,timer:null};
+  var ARTICLE_CATEGORIES={news:'Tin tức',promotion:'Ưu đãi',event:'Sự kiện'};
+  var ARTICLE_STATUS={draft:{label:'Bản nháp',cls:'admin-badge--inactive'},published:{label:'Đã xuất bản',cls:'admin-badge--active'},archived:{label:'Đã lưu trữ',cls:'admin-badge--locked'}};
+  function articleStatusBadge(s){var m=ARTICLE_STATUS[s]||ARTICLE_STATUS.draft;return'<span class="admin-badge '+m.cls+'">'+m.label+'</span>';}
+  function renderNewsPills(){
+    var c=document.getElementById('news-category-pills');if(!c)return;
+    var list=[{k:'ALL',l:'Tất cả'}].concat(Object.keys(ARTICLE_CATEGORIES).map(function(k){return{k:k,l:ARTICLE_CATEGORIES[k]};}));
+    c.innerHTML=list.map(function(p){return'<button type="button" aria-pressed="'+(nst.category===p.k)+'" data-nc="'+p.k+'" class="filter-pill '+(nst.category===p.k?'active':'')+'">'+esc(p.l)+'</button>';}).join('');
+    c.querySelectorAll('[data-nc]').forEach(function(b){b.addEventListener('click',function(){nst.category=b.dataset.nc;nst.page=1;renderNewsPills();loadArticles();});});
+  }
+  function renderNewsPagination(){
+    var bar=document.getElementById('news-pagination-bar');if(!bar)return;
+    if(nst.totalPages<=1){bar.innerHTML='';return;}
+    var s=Math.max(1,nst.page-2),e=Math.min(nst.totalPages,s+4);s=Math.max(1,e-4),h='';
+    h='<span class="card-ops-count" style="margin-right:8px;">Trang '+nst.page+'/'+nst.totalPages+'</span>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-npg="'+(nst.page-1)+'"'+(nst.page<=1?' disabled':'')+'>‹ Trước</button>';
+    for(var x=s;x<=e;x++)h+='<button type="button" class="btn-secondary-card-ops" data-npg="'+x+'"'+(x===nst.page?' disabled aria-current="page"':'')+'>'+x+'</button>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-npg="'+(nst.page+1)+'"'+(nst.page>=nst.totalPages?' disabled':'')+'>Sau ›</button>';
+    bar.innerHTML=h;
+    bar.querySelectorAll('[data-npg]').forEach(function(b){b.addEventListener('click',function(){var p=parseInt(b.dataset.npg,10);if(p>=1&&p<=nst.totalPages){nst.page=p;loadArticles();}});});
+  }
+  function articleActions(a){
+    return'<span class="admin-row-actions">'
+      +'<button type="button" class="btn-secondary-card-ops" data-article-edit="'+esc(a.id)+'">Sửa</button>'
+      +'<button type="button" class="btn-danger-card-ops" data-article-delete="'+esc(a.id)+'">Xóa</button></span>';
+  }
+  function renderArticles(){
+    var tb=document.getElementById('news-tbody'),mw=document.getElementById('news-cards-mobile'),cnt=document.getElementById('news-count');
+    if(cnt)cnt.textContent=nst.total+' bài viết';
+    if(!nst.articles.length){
+      if(tb)tb.innerHTML='<tr><td colspan="5" class="card-ops-empty">Chưa có bài viết nào. Nhấn "Viết bài mới" để tạo bài đầu tiên.</td></tr>';
+      if(mw)mw.innerHTML='<div class="card-ops-case-card card-ops-empty">Chưa có bài viết nào.</div>';
+      renderNewsPagination();return;
+    }
+    tb.innerHTML=nst.articles.map(function(a){
+      return'<tr class="table-row"><td class="table-cell"><p class="card-ops-customer-name">'+esc(a.title||'—')+'</p><p class="card-ops-customer-meta">/'+esc(a.slug||'')+(a.author?' • '+esc(a.author):'')+'</p></td>'
+        +'<td class="table-cell">'+esc(ARTICLE_CATEGORIES[a.category]||a.category||'—')+'</td>'
+        +'<td class="table-cell">'+articleStatusBadge(a.status)+'</td>'
+        +'<td class="table-cell card-ops-mono">'+esc(fmtDate(a.updated_at||a.created_at))+'</td>'
+        +'<td class="table-cell text-right">'+articleActions(a)+'</td></tr>';
+    }).join('');
+    mw.innerHTML=nst.articles.map(function(a){
+      return'<article class="card-ops-case-card"><div class="card-ops-case-card__header"><span class="card-ops-case-card__id">'+esc(a.title||'—')+'</span><span>'+articleStatusBadge(a.status)+'</span></div>'
+        +'<div class="card-ops-case-card__body">'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Chuyên mục</span><span class="card-ops-case-card__value">'+esc(ARTICLE_CATEGORIES[a.category]||a.category||'—')+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Đường dẫn</span><span class="card-ops-case-card__value">/'+esc(a.slug||'')+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Cập nhật</span><span class="card-ops-case-card__value card-ops-mono">'+esc(fmtDate(a.updated_at||a.created_at))+'</span></div></div>'
+        +'<div class="card-ops-case-card__footer">'+articleActions(a)+'</div></article>';
+    }).join('');
+    document.querySelectorAll('#panel-news [data-article-edit]').forEach(function(btn){btn.addEventListener('click',function(){editArticle(btn.dataset.articleEdit);});});
+    document.querySelectorAll('#panel-news [data-article-delete]').forEach(function(btn){btn.addEventListener('click',function(){deleteArticle(btn.dataset.articleDelete,btn);});});
+    renderNewsPagination();
+  }
+  function loadArticles(){
+    var tb=document.getElementById('news-tbody');
+    if(tb)tb.innerHTML='<tr><td colspan="5" class="card-ops-empty">Đang tải tin tức...</td></tr>';
+    var params={page:nst.page,limit:nst.perPage};
+    if(nst.category!=='ALL')params.category=nst.category;
+    var q=document.getElementById('news-search-box').value.trim();if(q)params.search=q;
+    return api.admin.getArticles(params).then(function(resp){
+      var payload=unwrap(resp)||{},pag=payload.pagination||{};
+      nst.articles=Array.isArray(payload.articles)?payload.articles:pickArr(payload);
+      nst.total=Number(pag.total!=null?pag.total:nst.articles.length)||nst.articles.length;
+      nst.totalPages=Math.max(1,Number(pag.totalPages)||Math.ceil(nst.total/nst.perPage));
+      nst.page=Number(pag.page||nst.page)||nst.page;
+      renderArticles();
+    }).catch(function(err){console.info('Admin articles unavailable:',err);if(tb)tb.innerHTML='<tr><td colspan="5" class="card-ops-empty">Chưa tải được danh sách tin tức. Hãy kiểm tra kết nối rồi mở lại tab.</td></tr>';renderNewsPagination();});
+  }
+  function resetArticleForm(){
+    document.getElementById('articleForm').reset();
+    document.getElementById('articleId').value='';
+    document.getElementById('articleForm').hidden=true;
+    document.getElementById('saveArticleBtn').textContent='Lưu bài viết';
+  }
+  function editArticle(id){
+    var a=nst.articles.find(function(x){return String(x.id)===String(id);});
+    var form=document.getElementById('articleForm');
+    form.hidden=false;
+    if(!a){setStatus('Không tìm thấy bài viết để sửa.');return;}
+    document.getElementById('articleId').value=a.id;
+    document.getElementById('articleTitle').value=a.title||'';
+    document.getElementById('articleCategory').value=a.category||'news';
+    document.getElementById('articleStatus').value=a.status||'draft';
+    document.getElementById('articleSummary').value=a.summary||'';
+    document.getElementById('articleThumbnail').value=a.thumbnail||'';
+    document.getElementById('articleAuthor').value=a.author||'';
+    document.getElementById('articleContent').value=a.content||'';
+    document.getElementById('saveArticleBtn').textContent='Cập nhật bài viết';
+    form.scrollIntoView({behavior:'smooth',block:'start'});
+    document.getElementById('articleTitle').focus();
+  }
+  function deleteArticle(id,btn){
+    var a=nst.articles.find(function(x){return String(x.id)===String(id);});
+    if(!window.confirm('Xóa bài viết "'+((a&&a.title)||'')+'"? Hành động này không thể hoàn tác.'))return;
+    btn.disabled=true;
+    api.admin.deleteArticle(id).then(function(){setStatus('Đã xóa bài viết.');nst.page=1;loadArticles();}).catch(function(err){setStatus(err.message||'Xóa bài viết thất bại.');btn.disabled=false;});
+  }
+  function bindNewsTab(){
+    var search=document.getElementById('news-search-box');
+    search.addEventListener('input',function(){clearTimeout(nst.timer);nst.timer=setTimeout(function(){nst.page=1;loadArticles();},350);});
+    document.getElementById('newArticleBtn').addEventListener('click',function(){
+      document.getElementById('articleForm').reset();
+      document.getElementById('articleId').value='';
+      document.getElementById('articleForm').hidden=false;
+      document.getElementById('saveArticleBtn').textContent='Lưu bài viết';
+      document.getElementById('articleTitle').focus();
+    });
+    document.getElementById('cancelArticleBtn').addEventListener('click',resetArticleForm);
+    document.getElementById('articleForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      var id=document.getElementById('articleId').value.trim();
+      var payload={
+        title:document.getElementById('articleTitle').value.trim(),
+        category:document.getElementById('articleCategory').value,
+        status:document.getElementById('articleStatus').value,
+        summary:document.getElementById('articleSummary').value.trim(),
+        thumbnail:document.getElementById('articleThumbnail').value.trim(),
+        author:document.getElementById('articleAuthor').value.trim(),
+        content:document.getElementById('articleContent').value.trim()
+      };
+      var btn=document.getElementById('saveArticleBtn');btn.disabled=true;
+      var req=id?api.admin.updateArticle(id,payload):api.admin.createArticle(payload);
+      req.then(function(){resetArticleForm();nst.page=1;loadArticles();setStatus(id?'Đã cập nhật bài viết.':'Đã tạo bài viết mới.');})
+        .catch(function(err){setStatus(err.message||'Lưu bài viết thất bại.');})
+        .finally(function(){btn.disabled=false;});
+    });
+  }
+  function loadNewsTab(){renderNewsPills();bindNewsTab();loadArticles();}
+
+  /* ---------- Broadcast notification ---------- */
+  var BROADCAST_AUDIENCE_LABEL={all:'Tất cả người dùng đang hoạt động',customers:'Khách hàng đang hoạt động',staff:'Nhân viên và quản trị viên đang hoạt động'};
+  function updateBroadcastPreview(){
+    var el=document.getElementById('broadcastPreview');if(!el)return;
+    var aud=document.getElementById('broadcastAudience').value;
+    el.textContent='Thông báo sẽ được gửi tới: '+(BROADCAST_AUDIENCE_LABEL[aud]||BROADCAST_AUDIENCE_LABEL.all)+'. Người dùng sẽ thấy trong mục thông báo trên Digibank.';
+  }
+  function loadBroadcastTab(){
+    var form=document.getElementById('broadcastForm');
+    if(form.dataset.bound)return;form.dataset.bound='1';
+    updateBroadcastPreview();
+    document.getElementById('broadcastAudience').addEventListener('change',updateBroadcastPreview);
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var title=document.getElementById('broadcastTitleInput').value.trim();
+      var message=document.getElementById('broadcastMessage').value.trim();
+      if(!window.confirm('Gửi thông báo "'+title+'" tới '+(BROADCAST_AUDIENCE_LABEL[document.getElementById('broadcastAudience').value]||'')+'?'))return;
+      var btn=document.getElementById('broadcastSendBtn');btn.disabled=true;
+      api.admin.broadcastNotification({
+        title:title,message:message,
+        type:document.getElementById('broadcastType').value,
+        audience:document.getElementById('broadcastAudience').value
+      }).then(function(resp){
+        var d=unwrap(resp)||{};
+        setStatus('Đã gửi thông báo tới '+(d.sentTo!=null?d.sentTo:0)+' người dùng.');
+        form.reset();updateBroadcastPreview();
+      }).catch(function(err){setStatus(err.message||'Gửi thông báo thất bại.');})
+        .finally(function(){btn.disabled=false;});
+    });
+  }
+
+  /* ---------- Audit log ---------- */
+  var ast={action:'ALL',page:1,perPage:10,logs:[],total:0,totalPages:1,timer:null};
+  var AUDIT_ACTIONS={
+    'user.update':'Đổi quyền / trạng thái người dùng',
+    'user.revoke_sessions':'Đăng xuất tất cả thiết bị',
+    'article.create':'Tạo bài viết',
+    'article.update':'Sửa bài viết',
+    'article.delete':'Xóa bài viết',
+    'notification.broadcast':'Gửi thông báo hệ thống'
+  };
+  function auditActionLabel(a){return AUDIT_ACTIONS[a]||a||'—';}
+  function renderAuditPills(){
+    var c=document.getElementById('audit-action-pills');if(!c)return;
+    var list=[{k:'ALL',l:'Tất cả'}].concat(Object.keys(AUDIT_ACTIONS).map(function(k){return{k:k,l:AUDIT_ACTIONS[k]};}));
+    c.innerHTML=list.map(function(p){return'<button type="button" aria-pressed="'+(ast.action===p.k)+'" data-aa="'+esc(p.k)+'" class="filter-pill '+(ast.action===p.k?'active':'')+'">'+esc(p.l)+'</button>';}).join('');
+    c.querySelectorAll('[data-aa]').forEach(function(b){b.addEventListener('click',function(){ast.action=b.dataset.aa;ast.page=1;renderAuditPills();loadAuditLogs();});});
+  }
+  function renderAuditPagination(){
+    var bar=document.getElementById('audit-pagination-bar');if(!bar)return;
+    if(ast.totalPages<=1){bar.innerHTML='';return;}
+    var s=Math.max(1,ast.page-2),e=Math.min(ast.totalPages,s+4);s=Math.max(1,e-4),h='';
+    h='<span class="card-ops-count" style="margin-right:8px;">Trang '+ast.page+'/'+ast.totalPages+'</span>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-apg="'+(ast.page-1)+'"'+(ast.page<=1?' disabled':'')+'>‹ Trước</button>';
+    for(var x=s;x<=e;x++)h+='<button type="button" class="btn-secondary-card-ops" data-apg="'+x+'"'+(x===ast.page?' disabled aria-current="page"':'')+'>'+x+'</button>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-apg="'+(ast.page+1)+'"'+(ast.page>=ast.totalPages?' disabled':'')+'>Sau ›</button>';
+    bar.innerHTML=h;
+    bar.querySelectorAll('[data-apg]').forEach(function(b){b.addEventListener('click',function(){var p=parseInt(b.dataset.apg,10);if(p>=1&&p<=ast.totalPages){ast.page=p;loadAuditLogs();}});});
+  }
+  function renderAuditLogs(){
+    var tb=document.getElementById('audit-tbody'),mw=document.getElementById('audit-cards-mobile'),cnt=document.getElementById('audit-count');
+    if(cnt)cnt.textContent=ast.total+' mục nhật ký';
+    if(!ast.logs.length){
+      if(tb)tb.innerHTML='<tr><td colspan="4" class="card-ops-empty">Chưa có nhật ký hoạt động nào. Các thao tác quản trị sẽ xuất hiện tại đây.</td></tr>';
+      if(mw)mw.innerHTML='<div class="card-ops-case-card card-ops-empty">Chưa có nhật ký hoạt động nào.</div>';
+      renderAuditPagination();return;
+    }
+    tb.innerHTML=ast.logs.map(function(l){
+      return'<tr class="table-row"><td class="table-cell card-ops-mono">'+esc(fmtDate(l.created_at))+'</td>'
+        +'<td class="table-cell">'+esc(l.actor_username||l.actor_id||'—')+'</td>'
+        +'<td class="table-cell">'+esc(auditActionLabel(l.action))+'</td>'
+        +'<td class="table-cell">'+esc(l.detail||'—')+'</td></tr>';
+    }).join('');
+    mw.innerHTML=ast.logs.map(function(l){
+      return'<article class="card-ops-case-card"><div class="card-ops-case-card__header"><span class="card-ops-case-card__id">'+esc(auditActionLabel(l.action))+'</span><span class="card-ops-mono">'+esc(fmtDate(l.created_at))+'</span></div>'
+        +'<div class="card-ops-case-card__body">'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Quản trị viên</span><span class="card-ops-case-card__value">'+esc(l.actor_username||l.actor_id||'—')+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Chi tiết</span><span class="card-ops-case-card__value">'+esc(l.detail||'—')+'</span></div></div></article>';
+    }).join('');
+    renderAuditPagination();
+  }
+  function loadAuditLogs(){
+    var tb=document.getElementById('audit-tbody');
+    if(tb)tb.innerHTML='<tr><td colspan="4" class="card-ops-empty">Đang tải nhật ký...</td></tr>';
+    var params={page:ast.page,limit:ast.perPage};
+    if(ast.action!=='ALL')params.action=ast.action;
+    var q=document.getElementById('audit-search-box').value.trim();if(q)params.search=q;
+    return api.admin.getAuditLogs(params).then(function(resp){
+      var payload=unwrap(resp)||{},pag=payload.pagination||{};
+      ast.logs=Array.isArray(payload.logs)?payload.logs:pickArr(payload);
+      ast.total=Number(pag.total!=null?pag.total:ast.logs.length)||ast.logs.length;
+      ast.totalPages=Math.max(1,Number(pag.totalPages)||Math.ceil(ast.total/ast.perPage));
+      ast.page=Number(pag.page||ast.page)||ast.page;
+      renderAuditLogs();
+    }).catch(function(err){console.info('Admin audit logs unavailable:',err);if(tb)tb.innerHTML='<tr><td colspan="4" class="card-ops-empty">Chưa tải được nhật ký. Hãy kiểm tra kết nối rồi mở lại tab.</td></tr>';renderAuditPagination();});
+  }
+  function loadAuditTab(){
+    renderAuditPills();
+    var search=document.getElementById('audit-search-box');
+    if(!search.dataset.bound){
+      search.dataset.bound='1';
+      search.addEventListener('input',function(){clearTimeout(ast.timer);ast.timer=setTimeout(function(){ast.page=1;loadAuditLogs();},350);});
+    }
+    loadAuditLogs();
+  }
 
   /* ---------- User detail drawer + CSV export ---------- */
   var userDrawerTrigger=null;

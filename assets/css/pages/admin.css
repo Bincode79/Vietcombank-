@@ -80,3 +80,25 @@
 .admin-export-row{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:900px){.admin-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:768px){.admin-user-actions{justify-content:flex-start}.admin-user-actions select{min-height:44px;font-size:16px;max-width:none} .admin-user-actions .btn-card-ops,.admin-user-actions .btn-danger-card-ops,.admin-user-actions .btn-secondary-card-ops{min-height:44px}}
+
+/* News / broadcast / audit tabs */
+.admin-article-form{border:1px solid var(--vcb-border);border-radius:var(--vcb-radius-sm);background:var(--vcb-bg);padding:16px;margin:0 0 16px}
+.admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-field{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--vcb-primary-dark)}
+.admin-field--wide{grid-column:1/-1}
+.admin-field input,.admin-field select,.admin-field textarea{border:1px solid var(--vcb-border);border-radius:8px;padding:10px;font:inherit;font-size:14px;background:#fff;color:var(--vcb-primary-dark);width:100%}
+.admin-field input:focus,.admin-field select:focus,.admin-field textarea:focus{outline:3px solid var(--vcb-accent);outline-offset:1px}
+.admin-form-hint{font-size:13px;color:var(--vcb-muted);margin:12px 0 0}
+.admin-form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.admin-broadcast-form{margin-top:4px}
+.admin-badge--info{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.admin-badge--warning{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.admin-badge--success{background:var(--vcb-success-bg);border-color:var(--vcb-success);color:var(--vcb-success)}
+.admin-badge--promotion{background:#fdf4ff;border-color:#f0abfc;color:#a21caf}
+.admin-row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:768px){
+  .admin-form-grid{grid-template-columns:1fr}
+  .admin-field input,.admin-field select,.admin-field textarea{font-size:16px;min-height:44px}
+  .admin-form-actions .btn-card-ops,.admin-form-actions .btn-secondary-card-ops{min-height:44px}
+  .admin-row-actions{justify-content:flex-start}
+}

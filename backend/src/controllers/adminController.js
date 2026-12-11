@@ -1,4 +1,25 @@
 import { getDb } from '../config/database.js';
+import { randomUUID } from 'crypto';
+
+export async function logAdminAction(req, action, targetType, targetId, detail) {
+  try {
+    const db = await getDb();
+    const actor = req.currentUser || {};
+    await db.run(
+      `INSERT INTO admin_audit_logs (id, actor_id, actor_username, action, target_type, target_id, detail)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      randomUUID(),
+      actor.id || 'unknown',
+      actor.username || null,
+      action,
+      targetType || null,
+      targetId ? String(targetId) : null,
+      detail ? String(detail).slice(0, 500) : null
+    );
+  } catch (error) {
+    console.error('Admin audit log error:', error);
+  }
+}
 
 const USER_COUNT = `(SELECT COUNT(*) FROM accounts a WHERE a.user_id = u.id)`;
 const USER_COLUMNS = `u.id, u.username, u.email, u.phone, u.full_name, u.role, u.status,
@@ -105,6 +126,7 @@ export async function updateUser(req, res) {
     if (status && status !== 'active') {
       await db.run('DELETE FROM sessions WHERE user_id = ?', userId);
     }
+    await logAdminAction(req, 'user.update', 'user', userId, `Đổi quyền: ${role || target.role}; Trạng thái: ${status || target.status}`);
 
     const user = await db.get(`SELECT ${USER_COLUMNS} FROM users u WHERE u.id = ?`, userId);
     res.json({ success: true, message: 'Đã cập nhật người dùng', data: { user } });
@@ -123,6 +145,7 @@ export async function revokeUserSessions(req, res) {
       return res.status(404).json({ success: false, error: 'USER_NOT_FOUND', message: 'Không tìm thấy người dùng' });
     }
     const result = await db.run('DELETE FROM sessions WHERE user_id = ?', userId);
+    await logAdminAction(req, 'user.revoke_sessions', 'user', userId, `Thu hồi ${result.changes || 0} phiên đăng nhập`);
     res.json({
       success: true,
       message: 'Đã đăng xuất khỏi tất cả thiết bị',
@@ -247,6 +270,73 @@ export async function getUserDetail(req, res) {
     });
   } catch (error) {
     console.error('Admin user detail error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
+  }
+}
+
+export async function broadcastNotification(req, res) {
+  try {
+    const db = await getDb();
+    const { title, message, type, audience } = req.body || {};
+    const finalType = type || 'info';
+    const finalAudience = audience || 'all';
+
+    let where = "status = 'active'";
+    if (finalAudience === 'customers') where += " AND role = 'customer'";
+    if (finalAudience === 'staff') where += " AND role IN ('staff', 'admin')";
+
+    const recipients = await db.all(`SELECT id FROM users WHERE ${where}`);
+    if (!recipients.length) {
+      return res.status(400).json({ success: false, error: 'NO_RECIPIENTS', message: 'Không có người dùng nào trong nhóm nhận thông báo' });
+    }
+
+    const cleanTitle = title.trim();
+    const cleanMessage = message.trim();
+    for (const recipient of recipients) {
+      await db.run(`INSERT INTO notifications (id, user_id, type, title, message, reference_type)
+         VALUES (?, ?, ?, ?, ?, 'admin_broadcast')`,
+        randomUUID(), recipient.id, finalType, cleanTitle, cleanMessage);
+    }
+
+    await logAdminAction(req, 'notification.broadcast', 'notification', null, `${cleanTitle} -> ${recipients.length} người dùng`);
+    res.status(201).json({
+      success: true,
+      message: 'Đã gửi thông báo hệ thống',
+      data: { sentTo: recipients.length, audience: finalAudience, type: finalType }
+    });
+  } catch (error) {
+    console.error('Admin broadcast notification error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
+  }
+}
+
+export async function listAuditLogs(req, res) {
+  try {
+    const db = await getDb();
+    const { page, limit, offset } = parsePaging(req.query);
+    const where = [];
+    const params = [];
+
+    if (req.query.action) {
+      where.push('action LIKE ?');
+      params.push(`%${String(req.query.action).trim()}%`);
+    }
+    if (req.query.search) {
+      const term = `%${String(req.query.search).trim()}%`;
+      where.push('(actor_username LIKE ? OR detail LIKE ? OR target_id LIKE ?)');
+      params.push(term, term, term);
+    }
+
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const total = (await db.get(`SELECT COUNT(*) AS count FROM admin_audit_logs ${clause}`, ...params)).count;
+    const logs = await db.all(`
+      SELECT id, actor_id, actor_username, action, target_type, target_id, detail, created_at
+      FROM admin_audit_logs ${clause} ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?
+    `, ...params, limit, offset);
+
+    res.json({ success: true, data: { logs, pagination: paginationRes(res, page, limit, total) } });
+  } catch (error) {
+    console.error('Admin audit logs error:', error);
     res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
   }
 }

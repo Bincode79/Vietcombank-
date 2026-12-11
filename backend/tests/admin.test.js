@@ -64,6 +64,9 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.exec('DELETE FROM sessions');
   await db.exec('DELETE FROM accounts');
+  await db.exec('DELETE FROM notifications');
+  await db.exec('DELETE FROM articles');
+  await db.exec('DELETE FROM admin_audit_logs');
   await db.exec('DELETE FROM users');
   adminId = 'admin-1'; staffId = 'staff-1'; custId = 'cust-1';
   await seedUser(adminId, 'Admin', 'admin');
@@ -160,6 +163,74 @@ describe('Admin users', () => {
     expect(bad.status).toBe(400);
     const empty = await call('PUT', `/api/admin/users/${custId}`, { token: tok, body: {} });
     expect(empty.status).toBe(400);
+  });
+});
+
+describe('Admin news, broadcast and audit', () => {
+  it('tạo, sửa, lọc và xóa bài viết tin tức', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const created = await call('POST', '/api/admin/articles', { token: tok, body: {
+      title: 'Ưu đãi mở thẻ mới', content: '<p>Nội dung ưu đãi</p>', category: 'promotion', status: 'published', author: 'Phòng thẻ'
+    }});
+    expect(created.status).toBe(201);
+    expect(created.body.data.article.slug).toBe('uu-dai-mo-the-moi');
+    expect(created.body.data.article.published_at).toBeTruthy();
+    const articleId = created.body.data.article.id;
+
+    const list = await call('GET', '/api/admin/articles?category=promotion', { token: tok });
+    expect(list.status).toBe(200);
+    expect(list.body.data.pagination.total).toBe(1);
+    expect(list.body.data.articles[0].content).toBeUndefined();
+
+    const updated = await call('PUT', `/api/admin/articles/${articleId}`, { token: tok, body: {
+      title: 'Ưu đãi mở thẻ mới (cập nhật)', content: '<p>Nội dung mới</p>', category: 'promotion', status: 'draft'
+    }});
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.article.title).toContain('cập nhật');
+
+    const removed = await call('DELETE', `/api/admin/articles/${articleId}`, { token: tok });
+    expect(removed.status).toBe(200);
+    const again = await call('DELETE', `/api/admin/articles/${articleId}`, { token: tok });
+    expect(again.status).toBe(404);
+
+    const staffTok = tokenFor(staffId, 'ops.vcb', 'staff');
+    expect((await call('GET', '/api/admin/articles', { token: staffTok })).status).toBe(403);
+    const bad = await call('POST', '/api/admin/articles', { token: tok, body: { title: '', content: '', category: 'sai' }});
+    expect(bad.status).toBe(400);
+  });
+
+  it('gửi thông báo broadcast theo nhóm đối tượng', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('POST', '/api/admin/notifications/broadcast', { token: tok, body: {
+      title: 'Bảo trì hệ thống', message: 'Hệ thống bảo trì tối nay', type: 'warning', audience: 'customers'
+    }});
+    expect(r.status).toBe(201);
+    expect(r.body.data.sentTo).toBe(1);
+    const rows = await db.all('SELECT user_id, title, type FROM notifications');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].user_id).toBe(custId);
+    expect(rows[0].type).toBe('warning');
+
+    const bad = await call('POST', '/api/admin/notifications/broadcast', { token: tok, body: { title: '', message: '', audience: 'everywhere' }});
+    expect(bad.status).toBe(400);
+  });
+
+  it('ghi nhật ký các thao tác quản trị', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    await call('PUT', `/api/admin/users/${custId}`, { token: tok, body: { role: 'staff' }});
+    await call('POST', '/api/admin/articles', { token: tok, body: {
+      title: 'Tin kiểm thử', content: '<p>abc</p>', category: 'news', status: 'draft'
+    }});
+    const logs = await call('GET', '/api/admin/audit-logs', { token: tok });
+    expect(logs.status).toBe(200);
+    expect(logs.body.data.pagination.total).toBe(2);
+    const actions = logs.body.data.logs.map(l => l.action);
+    expect(actions).toContain('article.create');
+    expect(actions).toContain('user.update');
+    expect(logs.body.data.logs[0].actor_username).toBe('Admin');
+
+    const filtered = await call('GET', '/api/admin/audit-logs?action=article', { token: tok });
+    expect(filtered.body.data.pagination.total).toBe(1);
   });
 });
 

@@ -499,6 +499,41 @@
 
     async revokeUserSessions(userId) {
       return apiFetch(`/admin/users/${userId}/revoke-sessions`, { method: 'POST' });
+    },
+
+    async getArticles(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/admin/articles${query ? '?' + query : ''}`);
+    },
+
+    async createArticle(data) {
+      return apiFetch('/admin/articles', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+    },
+
+    async updateArticle(articleId, data) {
+      return apiFetch(`/admin/articles/${articleId}`, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
+    },
+
+    async deleteArticle(articleId) {
+      return apiFetch(`/admin/articles/${articleId}`, { method: 'DELETE' });
+    },
+
+    async broadcastNotification(data) {
+      return apiFetch('/admin/notifications/broadcast', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+    },
+
+    async getAuditLogs(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/admin/audit-logs${query ? '?' + query : ''}`);
     }
   };
 

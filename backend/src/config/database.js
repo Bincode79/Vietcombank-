@@ -328,6 +328,19 @@ export async function initDb() {
     created_at TEXT DEFAULT (datetime('now'))
   )`);
   await database.exec('CREATE INDEX IF NOT EXISTS idx_support_messages_request ON support_messages(request_id, created_at)');
+  // Audit trail for admin actions (user/role changes, news, broadcasts).
+  await database.exec(`CREATE TABLE IF NOT EXISTS admin_audit_logs (
+    id TEXT PRIMARY KEY,
+    actor_id TEXT NOT NULL,
+    actor_username TEXT,
+    action TEXT NOT NULL,
+    target_type TEXT,
+    target_id TEXT,
+    detail TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+  )`);
+  await database.exec('CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_logs(created_at DESC)');
+
   await database.exec(`CREATE TABLE IF NOT EXISTS support_guest_info (
     request_id TEXT PRIMARY KEY,
     name TEXT DEFAULT '',

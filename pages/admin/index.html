@@ -8,7 +8,7 @@
   <title>Vietcombank - Quản Trị Hệ Thống</title>
   <link rel="stylesheet" href="../../style.css?v=nav-pro-6">
   <link rel="stylesheet" href="../../assets/css/pages/cardops.mobile.css">
-  <link rel="stylesheet" href="../../assets/css/pages/admin.css">
+  <link rel="stylesheet" href="../../assets/css/pages/admin.css?v=admin2">
   <link rel="shortcut icon" href="../../assets/images/brands/vietcombank-mark.png" type="image/png">
 </head>
 <body class="card-ops-body admin-shell admin-body">
@@ -64,6 +64,9 @@
       <button type="button" role="tab" id="tab-loans" aria-controls="panel-loans" aria-selected="false" tabindex="-1" data-tab="loans">Khoản vay chờ duyệt <span class="admin-tab-count" id="count-loans" hidden></span></button>
       <button type="button" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1" data-tab="support">Hộp thư hỗ trợ <span class="admin-tab-count" id="count-support" hidden></span></button>
       <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1" data-tab="users">Người dùng <span class="admin-tab-count admin-tab-count--soft" id="count-users" hidden></span></button>
+      <button type="button" role="tab" id="tab-news" aria-controls="panel-news" aria-selected="false" tabindex="-1" data-tab="news">Tin tức</button>
+      <button type="button" role="tab" id="tab-broadcast" aria-controls="panel-broadcast" aria-selected="false" tabindex="-1" data-tab="broadcast">Thông báo hệ thống</button>
+      <button type="button" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1" data-tab="audit">Nhật ký hoạt động</button>
     </div>
 
     <!-- TỔNG QUAN -->
@@ -196,6 +199,115 @@
         </div>
         <div id="user-pagination-bar" class="card-ops-pagination"></div>
         <div class="card-ops-case-cards admin-case-cards" id="users-cards-mobile" aria-label="Danh sách người dùng dạng thẻ"></div>
+      </section>
+    </section>
+
+    <!-- TIN TỨC -->
+    <section id="panel-news" role="tabpanel" aria-labelledby="tab-news" tabindex="0" hidden>
+      <section class="card-ops-toolbar" aria-label="Tìm kiếm và lọc tin tức">
+        <div class="card-ops-pills" id="news-category-pills" role="group" aria-label="Lọc theo chuyên mục"></div>
+        <div class="card-ops-search">
+          <svg class="card-ops-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <label for="news-search-box" class="visually-hidden">Tìm kiếm tin tức</label>
+          <input type="text" id="news-search-box" class="card-ops-search__input" placeholder="Tìm tiêu đề, tóm tắt hoặc đường dẫn...">
+        </div>
+      </section>
+      <section class="admin-card" aria-labelledby="newsTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="newsTitle" class="card-ops-card__title">Danh sách bài viết</h2>
+            <p class="card-ops-card__subtitle">Tạo mới, chỉnh sửa, xuất bản hoặc xóa bài viết hiển thị trên trang chủ</p>
+          </div>
+          <div class="admin-head-actions">
+            <button type="button" id="newArticleBtn" class="btn-card-ops">Viết bài mới</button>
+            <span id="news-count" class="card-ops-count"></span>
+          </div>
+        </div>
+        <form id="articleForm" class="admin-article-form" hidden>
+          <input type="hidden" id="articleId">
+          <div class="admin-form-grid">
+            <label class="admin-field admin-field--wide"><span>Tiêu đề *</span><input type="text" id="articleTitle" maxlength="200" required placeholder="Nhập tiêu đề bài viết"></label>
+            <label class="admin-field"><span>Chuyên mục</span><select id="articleCategory"><option value="news">Tin tức</option><option value="promotion">Ưu đãi</option><option value="event">Sự kiện</option></select></label>
+            <label class="admin-field"><span>Trạng thái</span><select id="articleStatus"><option value="draft">Bản nháp</option><option value="published">Đã xuất bản</option><option value="archived">Đã lưu trữ</option></select></label>
+            <label class="admin-field admin-field--wide"><span>Tóm tắt</span><textarea id="articleSummary" rows="2" maxlength="500" placeholder="Tóm tắt ngắn hiển thị ở danh sách tin"></textarea></label>
+            <label class="admin-field"><span>Ảnh đại diện (đường dẫn)</span><input type="text" id="articleThumbnail" maxlength="500" placeholder="/assets/images/... (có thể để trống)"></label>
+            <label class="admin-field"><span>Tác giả</span><input type="text" id="articleAuthor" maxlength="100" placeholder="Phòng Truyền thông VCB"></label>
+            <label class="admin-field admin-field--wide"><span>Nội dung *</span><textarea id="articleContent" rows="8" required placeholder="Nhập nội dung bài viết, có thể dùng thẻ HTML đơn giản như &lt;p&gt;, &lt;h2&gt;, &lt;ul&gt;"></textarea></label>
+          </div>
+          <p class="admin-form-hint">Đường dẫn bài viết được tạo tự động từ tiêu đề khi tạo mới, ví dụ: <code>/pages/news/tin-tuc/&lt;duong-dan&gt;.html</code> với tin đã xuất bản.</p>
+          <div class="admin-form-actions">
+            <button type="button" id="cancelArticleBtn" class="btn-secondary-card-ops">Hủy</button>
+            <button type="submit" id="saveArticleBtn" class="btn-card-ops">Lưu bài viết</button>
+          </div>
+        </form>
+        <div class="card-ops-table-wrap">
+          <table class="card-ops-table">
+            <thead><tr class="table-header">
+              <th class="table-cell" scope="col">Bài viết</th><th class="table-cell" scope="col">Chuyên mục</th>
+              <th class="table-cell" scope="col">Trạng thái</th><th class="table-cell" scope="col">Cập nhật</th>
+              <th class="table-cell text-right" scope="col">Thao tác</th>
+            </tr></thead>
+            <tbody id="news-tbody"></tbody>
+          </table>
+        </div>
+        <div id="news-pagination-bar" class="card-ops-pagination"></div>
+        <div class="card-ops-case-cards admin-case-cards" id="news-cards-mobile" aria-label="Danh sách bài viết dạng thẻ"></div>
+      </section>
+    </section>
+
+    <!-- THÔNG BÁO HỆ THỐNG -->
+    <section id="panel-broadcast" role="tabpanel" aria-labelledby="tab-broadcast" tabindex="0" hidden>
+      <section class="admin-card" aria-labelledby="broadcastTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="broadcastTitle" class="card-ops-card__title">Gửi thông báo tới người dùng</h2>
+            <p class="card-ops-card__subtitle">Thông báo xuất hiện trong mục thông báo của khách hàng trên VCB Digibank</p>
+          </div>
+        </div>
+        <form id="broadcastForm" class="admin-broadcast-form">
+          <div class="admin-form-grid">
+            <label class="admin-field admin-field--wide"><span>Tiêu đề *</span><input type="text" id="broadcastTitleInput" maxlength="200" required placeholder="Ví dụ: Bảo trì hệ thống định kỳ"></label>
+            <label class="admin-field"><span>Loại thông báo</span><select id="broadcastType"><option value="info">Thông tin</option><option value="warning">Cảnh báo</option><option value="success">Thành công</option><option value="promotion">Ưu đãi</option></select></label>
+            <label class="admin-field"><span>Gửi tới</span><select id="broadcastAudience"><option value="all">Tất cả người dùng</option><option value="customers">Khách hàng</option><option value="staff">Nhân viên và quản trị viên</option></select></label>
+            <label class="admin-field admin-field--wide"><span>Nội dung *</span><textarea id="broadcastMessage" rows="4" maxlength="2000" required placeholder="Nhập nội dung thông báo gửi tới người dùng"></textarea></label>
+          </div>
+          <p class="admin-form-hint" id="broadcastPreview"></p>
+          <div class="admin-form-actions">
+            <button type="submit" id="broadcastSendBtn" class="btn-card-ops">Gửi thông báo</button>
+          </div>
+        </form>
+      </section>
+    </section>
+
+    <!-- NHẬT KÝ HOẠT ĐỘNG -->
+    <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" tabindex="0" hidden>
+      <section class="card-ops-toolbar" aria-label="Tìm kiếm nhật ký hoạt động">
+        <div class="card-ops-pills" id="audit-action-pills" role="group" aria-label="Lọc theo thao tác"></div>
+        <div class="card-ops-search">
+          <svg class="card-ops-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <label for="audit-search-box" class="visually-hidden">Tìm kiếm nhật ký</label>
+          <input type="text" id="audit-search-box" class="card-ops-search__input" placeholder="Tìm quản trị viên, nội dung hoặc đối tượng...">
+        </div>
+      </section>
+      <section class="card-ops-card" aria-labelledby="auditTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="auditTitle" class="card-ops-card__title">Nhật ký hoạt động của quản trị viên</h2>
+            <p class="card-ops-card__subtitle">Mọi thao tác đổi quyền, quản lý tin tức và gửi thông báo đều được ghi lại tại đây</p>
+          </div>
+          <span id="audit-count" class="card-ops-count"></span>
+        </div>
+        <div class="card-ops-table-wrap">
+          <table class="card-ops-table">
+            <thead><tr class="table-header">
+              <th class="table-cell" scope="col">Thời gian</th><th class="table-cell" scope="col">Quản trị viên</th>
+              <th class="table-cell" scope="col">Thao tác</th><th class="table-cell" scope="col">Chi tiết</th>
+            </tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+        <div id="audit-pagination-bar" class="card-ops-pagination"></div>
+        <div class="card-ops-case-cards admin-case-cards" id="audit-cards-mobile" aria-label="Nhật ký hoạt động dạng thẻ"></div>
       </section>
     </section>
 

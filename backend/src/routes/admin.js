@@ -4,8 +4,16 @@ import {
   updateUser,
   revokeUserSessions,
   getUserDetail,
-  getAdminStats
+  getAdminStats,
+  broadcastNotification,
+  listAuditLogs
 } from '../controllers/adminController.js';
+import {
+  listAdminArticles,
+  createAdminArticle,
+  updateAdminArticle,
+  deleteAdminArticle
+} from '../controllers/adminNewsController.js';
 import { authenticateToken, attachUser, requireRole } from '../middleware/auth.js';
 import { adminValidators } from '../middleware/validation.js';
 
@@ -18,5 +26,11 @@ router.get('/users', adminValidators.listUsers, listUsers);
 router.put('/users/:userId', adminValidators.updateUser, updateUser);
 router.post('/users/:userId/revoke-sessions', adminValidators.userId, revokeUserSessions);
 router.get('/users/:userId', adminValidators.userId, getUserDetail);
+router.post('/notifications/broadcast', adminValidators.broadcast, broadcastNotification);
+router.get('/audit-logs', adminValidators.listAuditLogs, listAuditLogs);
+router.get('/articles', adminValidators.listArticles, listAdminArticles);
+router.post('/articles', adminValidators.createArticle, createAdminArticle);
+router.put('/articles/:articleId', adminValidators.updateArticle, updateAdminArticle);
+router.delete('/articles/:articleId', adminValidators.articleId, deleteAdminArticle);
 
 export default router;
