@@ -7854,12 +7854,8 @@ footer#footer {
   }
 }
 
-/* --- .admin-shell: dark topbar tokens for the internal card-ops page --- */
-@media (max-width: 768px) {
-  .admin-shell .card-ops-header {
-    background: var(--vcb-primary-dark);
-  }
-}
+/* Admin header stays on the light surface at every breakpoint so the
+   (dark) brand logo and header meta remain legible on mobile. */
 
 /* Consistent, undistorted local brand mark sizing across site surfaces. */
 .brand-logo {
