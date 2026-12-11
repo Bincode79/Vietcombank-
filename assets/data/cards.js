@@ -11,7 +11,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
     tierLabel: 'Cao cấp',
-    image: 'assets/images/cards/visa-infinite.png',
+    image: 'assets/images/cards/visa-infinite.webp',
     shortDesc: 'Thẻ tín dụng cao cấp nhất với đặc quyền sân bay, bảo hiểm du lịch và hoàn tiền.',
     benefits: [
       'Đặc quyền phòng chờ sân bay Priority Pass(tham khảo)',
@@ -110,7 +110,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'standard',
     tierLabel: 'Tiêu chuẩn (Gold)',
-    image: 'assets/images/cards/mastercard-gold.png',
+    image: 'assets/images/cards/mastercard-gold.webp',
     shortDesc: 'Thẻ tín dụng hạng Vàng cân bằng giữa phí thường niên và ưu đãi chi tiêu hằng ngày.',
     benefits: [
       'Ưu đãi ẩm thực & mua sắm tại đối tác(tham khảo)',
@@ -143,7 +143,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'basic',
     tierLabel: 'Cơ bản (Classic)',
-    image: 'assets/images/cards/visa-classic.png',
+    image: 'assets/images/cards/visa-classic.webp',
     shortDesc: 'Thẻ tín dụng phổ thông cho nhu cầu chi tiêu, thanh toán trực tuyến và trả góp.',
     benefits: [
       'Bảo mật thanh toán trực tuyến 3D Secure',
@@ -176,7 +176,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ ghi nợ quốc tế',
     tier: 'standard',
     tierLabel: 'Ghi nợ quốc tế',
-    image: 'assets/images/cards/debit-mastercard.png',
+    image: 'assets/images/cards/debit-mastercard.webp',
     shortDesc: 'Thẻ ghi nợ quốc tế liên kết trực tiếp tài khoản thanh toán VND.',
     benefits: [
       'Chi tiêu trực tiếp từ số dư tài khoản thanh toán',
@@ -281,7 +281,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ trả trước quốc tế',
     tier: 'basic',
     tierLabel: 'Sinh viên / Trả trước',
-    image: 'assets/images/cards/prepaid-student.png',
+    image: 'assets/images/cards/prepaid-student.webp',
     shortDesc: 'Thẻ trả trước dành cho sinh viên, chủ động nạp tiền và kiểm soát chi tiêu.',
     benefits: [
       'Không cần chứng minh thu nhập hay tài khoản trả lương',

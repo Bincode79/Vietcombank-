@@ -11,7 +11,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
     tierLabel: 'Thượng hạng',
-    image: '/assets/images/cards/visa-infinite.png',
+    image: '/assets/images/cards/visa-infinite.webp',
     shortDesc: 'Thẻ tín dụng cao cấp nhất với đặc quyền sân bay, bảo hiểm du lịch và hoàn tiền.',
     benefits: [
       'Đặc quyền phòng chờ sân bay Priority Pass toàn cầu',
@@ -50,7 +50,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
     tierLabel: 'Thượng hạng',
-    image: '/assets/images/cards/visa-platinum.png',
+    image: '/assets/images/cards/visa-platinum.webp',
     shortDesc: 'Thẻ Platinum với ưu đãi phòng chờ nội địa, tích điểm và hoàn tiền hấp dẫn.',
     benefits: [
       'Ưu đãi phòng chờ nội địa tại 15 sân bay',
@@ -89,7 +89,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'basic',
     tierLabel: 'Cơ bản',
-    image: '/assets/images/cards/visa-classic.png',
+    image: '/assets/images/cards/visa-classic.webp',
     shortDesc: 'Thẻ tín dụng Visa cơ bản, dễ duyệt, phù hợp người mới bắt đầu.',
     benefits: [
       'Được chấp nhận tại 44 triệu điểm trên toàn cầu',
@@ -127,7 +127,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'standard',
     tierLabel: 'Tiêu chuẩn',
-    image: '/assets/images/cards/mastercard-gold.png',
+    image: '/assets/images/cards/mastercard-gold.webp',
     shortDesc: 'Thẻ Gold cân bằng giữa quyền lợi và chi phí, phù hợp người đi làm.',
     benefits: [
       'Hoàn tiền chi tiêu tại siêu thị, xăng dầu',
@@ -165,7 +165,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
     tierLabel: 'Thượng hạng',
-    image: '/assets/images/cards/mastercard-world.png',
+    image: '/assets/images/cards/mastercard-world.webp',
     shortDesc: 'Mastercard cao cấp với Lounge Key toàn cầu và hoàn tiền giao dịch quốc tế.',
     benefits: [
       'Truy cập phòng chờ Lounge Key toàn cầu',
@@ -203,7 +203,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ ghi nợ quốc tế',
     tier: 'standard',
     tierLabel: 'Tiêu chuẩn',
-    image: '/assets/images/cards/debit-visa.png',
+    image: '/assets/images/cards/debit-visa.webp',
     shortDesc: 'Thẻ ghi nợ Visa dùng trực tiếp tiền trong tài khoản, an toàn, tiện lợi.',
     benefits: [
       'Rút tiền mặt miễn phí tại ATM Vietcombank',
@@ -241,7 +241,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ ghi nợ quốc tế',
     tier: 'standard',
     tierLabel: 'Tiêu chuẩn',
-    image: '/assets/images/cards/debit-mastercard.png',
+    image: '/assets/images/cards/debit-mastercard.webp',
     shortDesc: 'Thẻ ghi nợ Mastercard chấp nhận toàn cầu, phù hợp du lịch, mua sắm online.',
     benefits: [
       'Thanh toán toàn cầu qua mạng lưới Mastercard',
@@ -279,7 +279,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ ghi nợ quốc tế',
     tier: 'standard',
     tierLabel: 'Tiêu chuẩn',
-    image: '/assets/images/cards/vcb-digicard.png',
+    image: '/assets/images/cards/vcb-digicard.webp',
     shortDesc: 'Thẻ ghi nợ Visa thế hệ số, phát hành nhanh trên VCB Digibank, thanh toán không tiếp xúc.',
     benefits: [
       'Đăng ký và kích hoạt hoàn toàn trên VCB Digibank',
@@ -316,7 +316,7 @@ const CARD_CATALOG = [
     typeLabel: 'Thẻ trả trước',
     tier: 'basic',
     tierLabel: 'Cơ bản',
-    image: '/assets/images/cards/prepaid-student.png',
+    image: '/assets/images/cards/prepaid-student.webp',
     shortDesc: 'Thẻ trả trước dành cho sinh viên, không cần thu nhập, kiểm soát chi tiêu tốt.',
     benefits: [
       'Không cần chứng minh thu nhập',

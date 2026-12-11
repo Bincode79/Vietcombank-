@@ -84,7 +84,7 @@
   }
 
   function normalizeAssetPath(path) {
-    return toSite(path || 'assets/images/cards/visa-classic.png');
+    return toSite(path || 'assets/images/cards/visa-classic.webp');
   }
 
   function init() {
