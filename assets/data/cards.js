@@ -77,7 +77,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'standard',
     tierLabel: 'Bạch kim',
-    image: 'assets/images/cards/Card-Type24Visa-Platinum-contactless-Ratio169.avif',
+    image: 'assets/images/cards/visa-platinum.webp',
     shortDesc: 'Thẻ tín dụng hạng Bạch kim phù hợp khách hàng thường xuyên công tác và giao dịch.',
     benefits: [
       'Ưu đãi phòng chờ nội địa(tham khảo)',
