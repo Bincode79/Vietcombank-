@@ -231,8 +231,9 @@
     }
 
     let heroTimer = null;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     function startAutoplay() {
-      if (slides.length <= 1) return;
+      if (slides.length <= 1 || prefersReducedMotion.matches) return;
       stopAutoplay();
       heroTimer = window.setInterval(() => showSlide(currentIndex + 1), 6000);
     }
@@ -243,6 +244,7 @@
     heroSlider.addEventListener('mouseleave', startAutoplay);
     heroSlider.addEventListener('focusin', stopAutoplay);
     heroSlider.addEventListener('focusout', startAutoplay);
+    prefersReducedMotion.addEventListener?.('change', (e) => { if (e.matches) stopAutoplay(); else startAutoplay(); });
 
     prevBtn?.addEventListener('click', () => showSlide(currentIndex - 1));
     nextBtn?.addEventListener('click', () => showSlide(currentIndex + 1));
