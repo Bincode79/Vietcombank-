@@ -59,6 +59,7 @@ export const cardValidators = {
     body('email').isEmail().withMessage('Email không hợp lệ').normalizeEmail(),
     body('address').trim().isLength({ min: 10, max: 500 }).withMessage('Địa chỉ 10-500 ký tự'),
     body('monthlyIncome').optional().isNumeric().withMessage('Thu nhập phải là số'),
+    body('desiredCreditLimit').optional().isNumeric().withMessage('Hạn mức mong muốn phải là số'),
     body('employmentInfo').optional().trim().isLength({ max: 500 }).withMessage('Thông tin việc làm tối đa 500 ký tự'),
     body('branchCode').optional().trim().isLength({ max: 20 }).withMessage('Mã chi nhánh tối đa 20 ký tự'),
     handleValidationErrors

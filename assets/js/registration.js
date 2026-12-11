@@ -525,11 +525,10 @@
     });
 
     // Income: digits only in value, thousand separators (.) while typing
-    const incomeInputEl = document.getElementById('monthlyIncome');
-    incomeInputEl?.addEventListener('input', function() {
+    ['monthlyIncome', 'desiredCreditLimit'].forEach(id => document.getElementById(id)?.addEventListener('input', function() {
       const digits = this.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 15);
       this.value = digits ? new Intl.NumberFormat('vi-VN').format(Number(digits)) : '';
-    });
+    }));
 
     // Linked card dates: MM/YY with automatic slash while typing
     ['linkCardIssue', 'linkCardExpiry'].forEach(id => {
@@ -880,6 +879,19 @@
       }
     }
 
+    // Desired credit limit: optional, whole thousands of VND when provided
+    if (isValid && field.id === 'desiredCreditLimit' && rawValue) {
+      const digits = rawValue.replace(/[^0-9]/g, '');
+      const amount = digits ? Number(digits) : NaN;
+      if (!Number.isFinite(amount) || amount <= 0) {
+        isValid = false;
+        errorMessage = 'Hạn mức mong muốn phải là số lớn hơn 0.';
+      } else if (amount % 1000 !== 0) {
+        isValid = false;
+        errorMessage = 'Hạn mức mong muốn phải là số tròn nghìn VNĐ.';
+      }
+    }
+
     // Address min length
     if (isValid && (field.id === 'address' || field.id === 'deliveryAddress') && rawValue) {
       if (rawValue.length < 10) {
@@ -1122,6 +1134,8 @@
           <dd>${escapeHtml(data.companyName)}</dd>` : ''}
           <dt>Thu nhập hàng tháng</dt>
           <dd>${escapeHtml(data.monthlyIncome ? formatCurrency(data.monthlyIncome) : (currentProduct?.requireIncome ? 'Chưa cung cấp' : 'Không bắt buộc'))}</dd>
+          ${data.desiredCreditLimit ? `<dt>Hạn mức mong muốn</dt>
+          <dd>${escapeHtml(formatCurrency(data.desiredCreditLimit))}</dd>` : ''}
           ${data.companyPhone ? `<dt>Điện thoại công ty</dt>
           <dd>${escapeHtml(data.companyPhone)}</dd>` : ''}
         </dl>
@@ -1206,6 +1220,8 @@
       data.maritalStatus ? `Tình trạng hôn nhân: ${data.maritalStatus}` : ''
     ].filter(Boolean).join(' · ');
     const income = parseInt((data.monthlyIncome || '').toString().replace(/[^0-9]/g, ''), 10);
+    const desiredLimitRaw = parseInt((data.desiredCreditLimit || '').toString().replace(/[^0-9]/g, ''), 10);
+    const desiredCreditLimit = Number.isFinite(desiredLimitRaw) && desiredLimitRaw > 0 ? desiredLimitRaw : undefined;
     return {
       cardProductId: productSlug,
       fullName: (data.fullName || '').trim(),
@@ -1215,6 +1231,7 @@
       email: (data.email || '').trim(),
       address: (isBranch ? (data.branchSelect || data.address || '') : (data.deliveryAddress || data.address || '')).trim(),
       monthlyIncome: Number.isFinite(income) && income > 0 ? income : undefined,
+      desiredCreditLimit,
       employmentInfo: employmentInfo || undefined,
       branchCode: isBranch ? (data.branchSelect || undefined) : undefined
     };

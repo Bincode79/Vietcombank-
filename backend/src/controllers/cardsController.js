@@ -421,6 +421,7 @@ export async function applyForCard(req, res) {
       email,
       address,
       monthlyIncome,
+      desiredCreditLimit,
       employmentInfo,
       branchCode
     } = req.body;
@@ -462,6 +463,17 @@ export async function applyForCard(req, res) {
       });
     }
 
+    const parsedDesiredLimit = Number(desiredCreditLimit);
+    const desired = Number.isFinite(parsedDesiredLimit) && parsedDesiredLimit > 0 ? parsedDesiredLimit : null;
+    if (desiredCreditLimit !== undefined && desiredCreditLimit !== null && desiredCreditLimit !== '') {
+      if (!Number.isFinite(parsedDesiredLimit) || parsedDesiredLimit <= 0) {
+        return res.status(400).json({ success: false, error: 'INVALID_DESIRED_LIMIT', message: 'Hạn mức mong muốn phải là số lớn hơn 0' });
+      }
+      if (parsedDesiredLimit % 1000 !== 0) {
+        return res.status(400).json({ success: false, error: 'INVALID_DESIRED_LIMIT', message: 'Hạn mức mong muốn phải là số tròn nghìn VNĐ' });
+      }
+    }
+
     // Check duplicate CCCD
     const existingCCCD = await db.get('SELECT id FROM card_applications WHERE cccd = ? AND status IN (?, ?, ?)', cccd, 'submitted', 'under_review', 'approved');
     if (existingCCCD) {
@@ -481,12 +493,12 @@ export async function applyForCard(req, res) {
       INSERT INTO card_applications (
         id, user_id, card_product_id, card_product_name,
         full_name, date_of_birth, cccd, phone, email, address,
-        branch_code, monthly_income, employment_info,
+        branch_code, monthly_income, desired_credit_limit, employment_info,
         status, reference_id, submitted_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?, ?)
     `, applicationId, userId, cardProductId, cardProduct.name,
       fullName, dateOfBirth, cccd, phone, email, address,
-      branchCode || null, monthlyIncome || null, employmentInfo || null,
+      branchCode || null, monthlyIncome || null, desired, employmentInfo || null,
       referenceId, now);
 
     // Create card ops case

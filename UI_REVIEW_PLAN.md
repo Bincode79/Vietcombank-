@@ -150,3 +150,10 @@ Quan hệ với `IMPLEMENTATION_PLAN.md`: kế hoạch này bổ sung các hạn
 3. **Đợt 3 (Gói 4):** dọn asset chết + tối ưu tải trang.
 
 Cổng kiểm tra mỗi đợt: 6 route không lỗi console (trừ warning backend offline), không link `href="#"`/`#footer` chết còn lại, badge demo hiện diện mọi trang nhận diện VCB, responsive 320–430px không tràn ngang.
+
+## Đợt 12 — Trường "Hạn mức mong muốn" khi đăng ký thẻ (11-12-2026)
+
+- Thêm ô **Hạn mức mong muốn (VNĐ)** vào cùng hàng với "Thu nhập hàng tháng" ở cả 9 trang `pages/cards/dang-ky-the/`, kèm gợi ý "Hạn mức cuối cùng do ngân hàng thẩm định theo hồ sơ của bạn". Không bắt buộc; dùng chung handler định dạng dấu `.` nghìn với ô thu nhập trong `registration.js` (`?v=format2`).
+- Kiểm tra: nếu nhập thì phải > 0 và là số tròn nghìn (cả frontend lẫn backend `INVALID_DESIRED_LIMIT`). Hiển thị ở bước xác nhận ("3. Thông tin nghề nghiệp") khi có giá trị.
+- Backend: thêm cột `desired_credit_limit` vào `card_applications` (kèm migration idempotent cho DB cũ), validator `desiredCreditLimit`, lưu trong `applyForCard`, và trả về trong các truy vấn case của Card Ops. Drawer chi tiết hồ sơ ở Card Ops và tab Hồ sơ thẻ của Admin hiện dòng "Hạn mức mong muốn" khi khách có nhập.
+- Kiểm chứng: Jest 28/28; API thật lưu 50.000.000 vào hồ sơ và từ chối 50.000.123; trình duyệt gõ `50000000` thành `50.000.000`, không tràn ngang.

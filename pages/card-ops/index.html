@@ -345,6 +345,7 @@
           priority: priority,
           updatedAt: fmtDateTime(raw.updated_at || raw.updatedAt || raw.created_at || raw.createdAt),
           deadline: raw.deadline || '',
+          desiredLimit: raw.desired_credit_limit || raw.desiredCreditLimit || null,
           note: raw.note || raw.customer_note || raw.customerNote || '',
           missingDocs: missingDocs,
           logs: (Array.isArray(raw.logs) ? raw.logs : []).map(normalizeLog)
@@ -615,6 +616,7 @@
             '<div><span>Mã hồ sơ:</span><strong class="card-ops-mono">' + escapeHtml(app.refId || app.id) + '</strong></div>' +
             '<div><span>Sản phẩm thẻ:</span><strong>' + escapeHtml(app.cardName) + '</strong></div>' +
             '<div><span>Liên kết nguồn:</span><strong>' + escapeHtml(app.linkedSource) + '</strong></div>' +
+            (app.desiredLimit ? '<div><span>Hạn mức mong muốn:</span><strong>' + Number(app.desiredLimit).toLocaleString('vi-VN') + ' VNĐ</strong></div>' : '') +
             '<div><span>Số điện thoại:</span><strong class="card-ops-mono">' + escapeHtml(app.phone) + '</strong></div>' +
             '<div><span>CCCD:</span><strong class="card-ops-mono">' + escapeHtml(maskCCCD(app.cccd)) + '</strong></div>' +
           '</div>' +
