@@ -99,7 +99,7 @@
     injectCatalogStyles();
     const apiLoaded = await loadCardsFromAPI();
     if (apiLoaded) {
-      console.log('Loaded cards from API');
+      console.info('Loaded cards from API');
     }
     renderFilterTabs();
     renderTierFilter();
@@ -614,12 +614,12 @@
     const target = getCardsData().find(c => c.id === targetCardId);
     const label = target ? ` lên ${target.name}` : '';
     showToast(`Đã gửi yêu cầu nâng cấp thẻ${esc(label)}. Chuyên viên sẽ liên hệ trong 24h.`, 'success');
-    console.log('[Cards] Upgrade requested:', cardId, targetCardId);
+    console.info('[Cards] Upgrade requested:', cardId, targetCardId);
   }
 
   function confirmCancel(cardId) {
     showToast('Thẻ đã được huỷ thành công. Thẻ vật lý vui lòng cắt hủy.', 'success');
-    console.log('[Cards] Cancel confirmed:', cardId);
+    console.info('[Cards] Cancel confirmed:', cardId);
   }
 
   function getTierLabel(tier) {

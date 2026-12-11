@@ -35,16 +35,16 @@ npm run dev            # node --watch, hoặc: npm start
 - `index.html` — trang chủ (hero slider, carousel thẻ, tin tức, footer).
 - `dashboard.html` — VCB Digibank sau đăng nhập (8 phân mục). Cần đăng nhập; guard trong `script.js` redirect về login khi chưa có phiên.
 - `script.js` — logic dùng chung trang chủ + dashboard: điều hướng mobile, hero slider, guard đăng nhập, toàn bộ dashboard (`dashState`, `loadDashboardData`, `renderDashboardState`, chế độ offline `seedOfflineDashboardData()`).
-- `style.css` — stylesheet dùng chung ở gốc (~8000 dòng, gồm cả Card Ops và print). `assets/css/style.css` là bản scrape cũ, hầu như không được tham chiếu — kiểm tra `<link>` trước khi sửa file CSS.
+- `style.css` — stylesheet dùng chung ở gốc (~8000 dòng, gồm cả Card Ops và print). Kiểm tra `<link>` trước khi sửa file CSS. Mọi `?v=` của CSS/JS dùng chung một version `20261211` trên toàn repo (đợt 21) — đổi asset thì tăng số này ở mọi trang.
 - `assets/css/pages/*.mobile.css` — CSS mobile theo nhóm trang (`home.`, `app.`, `content.`, `cardops.mobile.css`).
 - `assets/js/` — `api-client.js` (client API, lưu token/user ở localStorage `vcb_access_token`, `vcb_refresh_token`, `vcb_current_user`/`vcb_user`), `cards.js`, `news.js`, `lookup.js`, `registration.js`.
 - `assets/data/cards.js`, `assets/data/news.js` — dữ liệu mẫu `CARDS_DATA`, `NEWS_DATA` dùng bởi carousel và trang danh mục.
 - `assets/images/` — ảnh thẻ/banners/tin tức/icon cục bộ. Tên file có khoảng trắng đã từng làm vỡ `srcset` — giữ tên file không khoảng trắng.
 - `pages/auth/login.html` — đăng nhập. `pages/cards/` danh mục thẻ + `dang-ky-the/` (8 trang đăng ký 5 bước, chỉ UI mô phỏng, không gửi API). `pages/news/` (listing + trang chi tiết theo `tin-tuc/`, `uu-dai/`, `su-kien/`). `pages/tra-cuu/index.html` tra cứu hồ sơ. `pages/card-ops/index.html` Hệ thống Điều phối Thẻ (nội bộ). `pages/legal/privacy.html` + `terms.html`. `card-ops/index.html` ở gốc chỉ là trang chuyển hướng sang `pages/card-ops/`.
 - `backend/src/` — `index.js` (Express app, mount routes, helmet, CORS theo `CORS_ORIGIN`, rate limit), `config/` (`env.js`, `database.js`), `routes/`, `controllers/`, `models/`, `middleware/`, `utils/`. Route gốc: `/api/auth`, `/api/cards`, `/api/accounts`, `/api/payments`, `/api/savings`, `/api/loans`, `/api/card-ops`, `/api/news`, `/api/notifications`. Hầu hết route bảo vệ bằng JWT (`authenticateToken` + `attachUser`).
-- `backend/database/` — `migrate.js`, `seed.js`, file SQLite `vietcombank.db` (đã gitignore qua `backend/database/*.db*`). Thư mục `backend/migrations/` hiện trống, đừng nhầm với `backend/database/`.
+- `backend/database/` — `migrate.js`, `seed.js`, file SQLite `vietcombank.db` (đã gitignore qua `backend/database/*.db*`). Schema nằm tại đây; không có thư mục `backend/migrations/` (đã gỡ ở đợt 21).
 - `backend/tests/` — Jest (`auth.test.js`, `transfer.test.js`), cấu hình `backend/jest.config.mjs`.
-- Tài liệu kế hoạch: `UI_REVIEW_PLAN.md` (nhật ký thực hiện các đợt UI, đọc trước khi sửa UI diện rộng), `IMPLEMENTATION_PLAN.md`, `IMPROVEMENT_PLAN.md`, `PLAN_THE.md`.
+- Tài liệu kế hoạch: `UI_REVIEW_PLAN.md` (nhật ký thực hiện các đợt UI, đọc trước khi sửa UI diện rộng). Ba file kế hoạch cũ (`IMPLEMENTATION_PLAN.md`, `IMPROVEMENT_PLAN.md`, `PLAN_THE.md`) đã gỡ ở đợt 21 (lịch sử vẫn xem được qua `git log`).
 
 ## Quy ước
 

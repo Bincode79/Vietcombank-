@@ -3,14 +3,6 @@ import { getDb } from '../config/database.js';
 
 export async function getCardOpsCases(req, res) {
   try {
-    // In real system, check for staff/admin role
-    if (!req.currentUser || !['staff', 'admin'].includes(req.currentUser.role)) {
-      return res.status(403).json({
-        success: false,
-        error: 'FORBIDDEN',
-        message: 'Chỉ nhân viên ngân hàng mới được truy cập'
-      });
-    }
 
     const { page = 1, limit = 20, status, search } = req.query;
     const db = await getDb();
@@ -102,13 +94,6 @@ export async function getCardOpsCases(req, res) {
 
 export async function getCardOpsCaseById(req, res) {
   try {
-    if (!req.currentUser || !['staff', 'admin'].includes(req.currentUser.role)) {
-      return res.status(403).json({
-        success: false,
-        error: 'FORBIDDEN',
-        message: 'Chỉ nhân viên ngân hàng mới được truy cập'
-      });
-    }
 
     const { id } = req.params;
     const db = await getDb();
@@ -166,13 +151,6 @@ function parseMissingDocs(value) {
 
 export async function updateCardOpsCase(req, res) {
   try {
-    if (!req.currentUser || !['staff', 'admin'].includes(req.currentUser.role)) {
-      return res.status(403).json({
-        success: false,
-        error: 'FORBIDDEN',
-        message: 'Chỉ nhân viên ngân hàng mới được truy cập'
-      });
-    }
 
     const { id } = req.params;
     const { status, note, priority, missing_docs, deadline } = req.body;
@@ -259,13 +237,6 @@ export async function updateCardOpsCase(req, res) {
 
 export async function addCardOpsLog(req, res) {
   try {
-    if (!req.currentUser || !['staff', 'admin'].includes(req.currentUser.role)) {
-      return res.status(403).json({
-        success: false,
-        error: 'FORBIDDEN',
-        message: 'Chỉ nhân viên ngân hàng mới được truy cập'
-      });
-    }
 
     const { id } = req.params;
     const { note } = req.body;
@@ -309,13 +280,6 @@ export async function addCardOpsLog(req, res) {
 
 export async function getCardOpsStats(req, res) {
   try {
-    if (!req.currentUser || !['staff', 'admin'].includes(req.currentUser.role)) {
-      return res.status(403).json({
-        success: false,
-        error: 'FORBIDDEN',
-        message: 'Chỉ nhân viên ngân hàng mới được truy cập'
-      });
-    }
 
     const db = await getDb();
 

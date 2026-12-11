@@ -6,14 +6,15 @@ import {
   addCardOpsLog,
   getCardOpsStats
 } from '../controllers/cardOpsController.js';
-import { authenticateToken, attachUser } from '../middleware/auth.js';
+import { authenticateToken, attachUser, requireRole } from '../middleware/auth.js';
 import { cardOpsValidators, paginationValidators } from '../middleware/validation.js';
 
 const router = express.Router();
 
-// All routes require staff/admin authentication
+// All routes require staff/admin authentication + role (chốt quyền một lần tại router)
 router.use(authenticateToken);
 router.use(attachUser);
+router.use(requireRole('staff', 'admin'));
 
 router.get('/', cardOpsValidators.getCases, getCardOpsCases);
 router.get('/stats', getCardOpsStats);

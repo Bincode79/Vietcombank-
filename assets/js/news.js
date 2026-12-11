@@ -90,7 +90,7 @@
   async function init() {
     const apiLoaded = await loadNewsFromAPI();
     if (apiLoaded) {
-      console.log('Loaded news from API');
+      console.info('Loaded news from API');
     }
     renderTabs();
     renderGrid();

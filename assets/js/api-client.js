@@ -551,10 +551,6 @@
       return apiFetch(`/admin/accounts${query ? '?' + query : ''}`);
     },
 
-    async getAccount(accountId) {
-      return apiFetch(`/admin/accounts/${accountId}`);
-    },
-
     async updateAccountStatus(accountId, status) {
       return apiFetch(`/admin/accounts/${accountId}/status`, {
         method: 'PUT',
@@ -648,5 +644,5 @@
     }
   }
 
-  console.log('VCB API Client initialized');
+  console.info('VCB API Client initialized');
 })();
