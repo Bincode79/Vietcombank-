@@ -3742,62 +3742,75 @@ footer#footer {
   outline-offset: 2px;
 }
 
+/* Choice controls: 24px hit area, hover ring, clear checked and error states */
 .radio-custom {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border: 2px solid var(--vcb-border-strong);
   border-radius: 50%;
+  background: var(--vcb-surface);
   position: relative;
   flex-shrink: 0;
-  transition: all 0.2s;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.radio-label:hover .radio-custom,
+.checkbox-label:hover .checkbox-custom {
+  border-color: var(--vcb-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--vcb-primary) 12%, transparent);
 }
 
 .radio-label input:checked + .radio-custom {
   border-color: var(--vcb-primary);
-  background: var(--vcb-primary);
+  background: var(--vcb-surface);
 }
-
 .radio-label input:checked + .radio-custom::after {
   content: '';
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
-  background: var(--vcb-surface);
+  width: 12px;
+  height: 12px;
+  background: var(--vcb-primary);
   border-radius: 50%;
+}
+.radio-label input.error + .radio-custom {
+  border-color: #c62828;
+  box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.12);
 }
 
 .checkbox-label {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vcb-text);
-  line-height: 1.5;
+  line-height: 1.55;
+  padding: 6px 0;
 }
 
 .checkbox-label input {
   position: absolute;
   opacity: 0;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   margin: 0;
   cursor: pointer;
 }
 
 .checkbox-custom {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border: 2px solid var(--vcb-border-strong);
-  border-radius: 4px;
+  border-radius: 6px;
+  background: var(--vcb-surface);
   position: relative;
   flex-shrink: 0;
-  margin-top: 2px;
-  transition: all 0.2s;
+  margin-top: 1px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .checkbox-label input:checked + .checkbox-custom {
@@ -3811,10 +3824,15 @@ footer#footer {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(45deg);
-  width: 6px;
-  height: 10px;
+  width: 7px;
+  height: 12px;
   border: solid var(--vcb-surface);
-  border-width: 0 2px 2px 0;
+  border-width: 0 2.5px 2.5px 0;
+}
+
+.checkbox-label input.error + .checkbox-custom {
+  border-color: #c62828;
+  box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.12);
 }
 
 .hidden {

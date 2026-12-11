@@ -182,3 +182,10 @@ Cổng kiểm tra mỗi đợt: 6 route không lỗi console (trừ warning back
 - Backend: thêm cột `application_details` (JSON) vào `card_applications` kèm migration idempotent; validator dùng allowlist 19 trường, cắt độ dài, lọc số cho tài khoản/thẻ liên kết, và bỏ mọi khoá lạ (kể cả CVV nếu lỡ gửi). API Card Ops trả thêm `application_details`, ngày sinh, email, thu nhập, thông tin việc làm cho cả danh sách lẫn chi tiết; quyền vẫn chỉ `staff`/`admin` (khách hàng nhận 403).
 - Drawer hồ sơ ở Admin (tab Hồ sơ thẻ) và Card Ops thêm mục "Thông tin khách hàng đăng ký": họ tên, ngày sinh, giới tính, hôn nhân, số CCCD đầy đủ (trước đây bị che), ngày/nơi cấp CCCD, địa chỉ thường trú, email, nghề nghiệp, công ty, điện thoại công ty, thu nhập, hạn mức mong muốn, cách nhận thẻ, tài khoản/thẻ liên kết, trích nợ tự động. Hồ sơ cũ chưa có chi tiết vẫn hiện phần cơ bản.
 - Kiểm chứng: Jest 28/28; API lưu đủ 19 trường, khoá lạ bị loại, Admin đọc được chi tiết, khách hàng bị 403; trình duyệt đăng nhập Admin mở hồ sơ mẫu thấy nơi cấp "Bộ Công an", ngày sinh, công ty, email và số tài khoản, không tràn ngang. Script `?v=format6`.
+
+## Đợt 17 — Xoá mục 7 ở xác nhận, chỉnh nút checkbox/radio, phí năm đúng (11-12-2026)
+
+- Xoá hẳn khối "7. Điều khoản và chính sách" khỏi bước xác nhận đăng ký thẻ (cả hai checkbox đồng ý vẫn giữ nguyên bên dưới danh sách xác nhận, vẫn kiểm tra bắt buộc khi gửi; nhận tin ưu đãi vẫn được lưu vào chi tiết hồ sơ).
+- Nút chọn trong form: checkbox và radio custom tăng từ 20px lên 24px với vùng bấm khớp, thêm vòng hover xanh thương hiệu, radio chọn hiển thị chấm xanh trên nền trắng, và trạng thái lỗi khi chưa tick/ chưa chọn nay có viền đỏ rõ (trước đây checkbox lỗi không có dấu hiệu hình ảnh). Áp dụng qua `style.css` dùng chung, `?v=nav-pro-7` cho các trang đăng ký.
+- Phí năm: kiểm tra lại trên trình duyệt, bước xác nhận hiển thị đúng "300.000 VNĐ/năm" cho Visa Classic khớp bước 1 (lỗi "20 VNĐ"/"200 VNĐ" không tái hiện; nghi do trang cũ chưa tải lại dữ liệu sản phẩm).
+- Kiểm chứng: Jest 28/28; đi hết form tới bước 4, phí đúng, mục 7 đã biến mất, checkbox 24x24, không tràn ngang. Script `?v=format7`.

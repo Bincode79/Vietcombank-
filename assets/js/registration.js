@@ -1256,17 +1256,6 @@
         </dl>
       </div>
 
-      <div class="confirmation-section">
-        <div class="confirmation-section__head">
-          <h3>7. Điều khoản và chính sách</h3>
-        </div>
-        <dl class="confirmation-dl">
-          <dt>Điều khoản &amp; Bảo mật</dt>
-          <dd>${agreeTermsChecked ? 'Đã xác nhận bên dưới' : 'Chưa xác nhận (bắt buộc bên dưới)'}</dd>
-          <dt>Nhận tin ưu đãi</dt>
-          <dd>${agreeMarketingChecked ? 'Có đăng ký' : 'Không đăng ký (tùy chọn)'}</dd>
-        </dl>
-      </div>
     `;
 
     confirmationContent.querySelectorAll('[data-edit-step]').forEach(btn => {
