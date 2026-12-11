@@ -1076,14 +1076,18 @@
 }
 
 @media (max-width: 576px) {
+  .fx-grid {
+    gap: 12px;
+  }
+
   .fx-panel {
-    padding: 14px;
+    padding: 12px;
     border-radius: 12px;
   }
 
   .fx-panel__title {
     font-size: 15px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .fx-table-wrap {
@@ -1091,22 +1095,69 @@
   }
 
   .fx-table {
-    font-size: 13px;
+    font-size: 12.5px;
+    table-layout: fixed;
   }
 
   .fx-table th,
   .fx-table td {
-    padding: 7px 6px;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    padding: 6px 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Số liệu và tên ngắn luôn 1 dòng; header dài được xuống 2 dòng gọn */
+  .fx-table td {
+    white-space: nowrap;
   }
 
   .fx-table th {
-    font-size: 11.5px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .fx-table th {
+    font-size: 11px;
+  }
+
+  /* Cột tên chiếm phần còn lại, cột số vừa đủ chỗ */
+  .fx-table th:nth-child(2),
+  .fx-table td:nth-child(2),
+  .fx-table th:nth-child(3),
+  .fx-table td:nth-child(3) {
+    width: 30%;
   }
 
   .fx-note {
     font-size: 12px;
+    margin-top: 8px;
+  }
+
+  .fx-form-group {
+    margin-bottom: 10px;
+  }
+
+  .fx-result {
+    margin-top: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .fx-table {
+    font-size: 12px;
+  }
+
+  .fx-table th {
+    font-size: 10.5px;
+  }
+
+  .fx-table th:nth-child(2),
+  .fx-table td:nth-child(2),
+  .fx-table th:nth-child(3),
+  .fx-table td:nth-child(3) {
+    width: 26%;
   }
 }
 
