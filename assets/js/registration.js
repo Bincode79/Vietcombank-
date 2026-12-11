@@ -932,7 +932,7 @@
     // ID issue place: dropdown of issuing authorities (optional, no free-text validation)
     if (isValid && field.id === 'idIssuePlace' && rawValue) {
       const allowed = [
-        'Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư',
+        'Cục Cảnh sát đăng ký quản lý cư trú và dữ liệu quốc gia về dân cư',
         'Cục Cảnh sát quản lý hành chính về trật tự xã hội',
         'Bộ Công an'
       ];
