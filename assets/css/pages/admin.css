@@ -54,7 +54,9 @@
 .admin-chart__bar-wrap{flex:1 0 44px;text-align:center;font-size:11px;color:var(--vcb-muted)}
 .admin-chart__bar{display:block;margin:0 auto;background:var(--vcb-primary);border-radius:4px 4px 0 0;min-height:3px;width:100%}
 .admin-chart__count{display:block;font-weight:700;color:var(--vcb-primary-dark);margin-bottom:4px}
-.admin-chart__empty{color:var(--vcb-muted);font-size:13px}
+.admin-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
+.admin-chart-head .card-ops-pills{margin:0}
 .admin-badge{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--vcb-border);background:var(--vcb-bg);color:var(--vcb-primary-dark);white-space:nowrap}
 .admin-badge--admin{background:var(--vcb-primary-dark);border-color:var(--vcb-primary-dark);color:#fff}
 .admin-badge--staff{background:var(--vcb-purple-bg);border-color:var(--vcb-purple-border);color:var(--vcb-purple)}

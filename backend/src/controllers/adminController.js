@@ -136,6 +136,8 @@ export async function revokeUserSessions(req, res) {
 
 export async function getAdminStats(req, res) {
   try {
+    const daysParam = parseInt(req.query.days, 10);
+    const days = [7, 30].includes(daysParam) ? daysParam : 7;
     const db = await getDb();
     const [users, accounts, cards, loansPending] = await Promise.all([
       db.get(`SELECT COUNT(*) AS total,
@@ -156,10 +158,18 @@ export async function getAdminStats(req, res) {
     const byStatus = {};
     statusRows.forEach(r => { byStatus[r.status] = r.count; });
 
-    const newUsers7d = await db.all(`
+    const newUsersWindow = await db.all(`
       SELECT date(created_at) AS day, COUNT(*) AS count FROM users
-      WHERE created_at >= date('now', '-7 days') GROUP BY date(created_at) ORDER BY day
-    `);
+      WHERE created_at >= date('now', ?)
+      GROUP BY date(created_at) ORDER BY day
+    `, [`-${days} days`]);
+    const newByDay = new Map(newUsersWindow.map(r => [r.day, r.count]));
+    const newUsersWindowFilled = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      newUsersWindowFilled.push({ day: key, count: newByDay.get(key) || 0 });
+    }
 
     res.json({
       success: true,
@@ -172,7 +182,8 @@ export async function getAdminStats(req, res) {
           staff: users.staff || 0,
           byRole,
           byStatus,
-          newLast7Days: newUsers7d
+          newLast7Days: newUsersWindowFilled,
+          newWindowDays: days
         },
         accounts: { total: accounts.total || 0, balanceTotal: accounts.balance_total || 0 },
         cardOpsCases: cards.total || 0,
@@ -181,6 +192,61 @@ export async function getAdminStats(req, res) {
     });
   } catch (error) {
     console.error('Admin stats error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
+  }
+}
+
+const ACCOUNT_TYPE_LABELS = { checking: 'Thanh toán', savings: 'Tiết kiệm', credit: 'Tín dụng', investment: 'Đầu tư' };
+const ACCOUNT_STATUS_LABELS = { active: 'Đang hoạt động', frozen: 'Đang phong tỏa', closed: 'Đã đóng' };
+
+export async function getUserDetail(req, res) {
+  try {
+    const db = await getDb();
+    const user = await db.get(`
+      SELECT id, username, full_name, email, phone, role, status,
+        failed_login_attempts, locked_until, created_at, updated_at, last_login_at
+      FROM users WHERE id = ?
+    `, [req.params.userId]);
+    if (!user) {
+      return res.status(404).json({ success: false, error: 'USER_NOT_FOUND', message: 'Không tìm thấy người dùng' });
+    }
+
+    const [accounts, sessions, counts] = await Promise.all([
+      db.all(`
+        SELECT id, account_number, account_type, currency, balance, available_balance, status, opened_at
+        FROM accounts WHERE user_id = ? ORDER BY opened_at DESC
+      `, [user.id]),
+      db.all(`
+        SELECT id, user_agent, ip_address, created_at, expires_at
+        FROM sessions WHERE user_id = ? AND expires_at > datetime('now')
+        ORDER BY created_at DESC LIMIT 10
+      `, [user.id]),
+      db.get(`
+        SELECT
+          (SELECT COUNT(*) FROM sessions WHERE user_id = ?) AS active_sessions,
+          (SELECT COALESCE(SUM(balance), 0) FROM accounts WHERE user_id = ?) AS total_balance
+      `, [user.id, user.id])
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        user,
+        accounts: accounts.map(a => ({
+          ...a,
+          typeLabel: ACCOUNT_TYPE_LABELS[a.account_type] || a.account_type,
+          statusLabel: ACCOUNT_STATUS_LABELS[a.status] || a.status
+        })),
+        sessions,
+        summary: {
+          accountCount: accounts.length,
+          activeSessions: counts ? counts.active_sessions : 0,
+          totalBalance: counts ? counts.total_balance : 0
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Admin user detail error:', error);
     res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
   }
 }

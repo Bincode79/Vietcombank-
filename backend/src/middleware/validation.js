@@ -173,6 +173,10 @@ export const paginationValidators = [
 ];
 
 export const adminValidators = {
+  stats: [
+    query('days').optional().custom(v => [7, 30].includes(parseInt(v, 10))).withMessage('Kỳ thống kê phải là 7 hoặc 30 ngày'),
+    handleValidationErrors
+  ],
   listUsers: [
     query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
     query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),

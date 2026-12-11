@@ -173,4 +173,32 @@ describe('Admin stats', () => {
     expect(r.body.data.accounts.total).toBe(1);
     expect(r.body.data.accounts.balanceTotal).toBe(1000000);
   });
+
+  it('trả đúng kỳ 7 và 30 ngày, kỳ lạ bị từ chối', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r7 = await call('GET', '/api/admin/stats?days=7', { token: tok });
+    expect(r7.status).toBe(200);
+    expect(r7.body.data.users.newLast7Days).toHaveLength(7);
+    expect(r7.body.data.users.newWindowDays).toBe(7);
+    const r30 = await call('GET', '/api/admin/stats?days=30', { token: tok });
+    expect(r30.body.data.users.newLast7Days).toHaveLength(30);
+    const bad = await call('GET', '/api/admin/stats?days=14', { token: tok });
+    expect(bad.status).toBe(400);
+  });
+
+  it('chi tiết người dùng kèm tài khoản, không lộ mật khẩu', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('GET', `/api/admin/users/${custId}`, { token: tok });
+    expect(r.status).toBe(200);
+    expect(r.body.data.user.username).toBe('khach1');
+    expect(r.body.data.user.password_hash).toBeUndefined();
+    expect(r.body.data.accounts).toHaveLength(1);
+    expect(r.body.data.summary.accountCount).toBe(1);
+    expect(r.body.data.summary.totalBalance).toBe(1000000);
+    const missing = await call('GET', '/api/admin/users/khong-ton-tai', { token: tok });
+    expect(missing.status).toBe(404);
+    const staffTok = tokenFor(staffId, 'Ops', 'staff');
+    const denied = await call('GET', `/api/admin/users/${custId}`, { token: staffTok });
+    expect(denied.status).toBe(403);
+  });
 });

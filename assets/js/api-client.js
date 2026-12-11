@@ -476,8 +476,9 @@
 
   // Admin API (admin only)
   const admin = {
-    async getStats() {
-      return apiFetch('/admin/stats');
+    async getStats(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/admin/stats${query ? '?' + query : ''}`);
     },
 
     async getUsers(params = {}) {
@@ -490,6 +491,10 @@
         method: 'PUT',
         body: JSON.stringify(data)
       });
+    },
+
+    async getUser(userId) {
+      return apiFetch(`/admin/users/${userId}`);
     },
 
     async revokeUserSessions(userId) {

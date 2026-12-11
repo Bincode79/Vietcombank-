@@ -82,7 +82,14 @@
         <div class="admin-stats-grid" id="admin-stats-grid" aria-label="Thống kê vận hành">
           <p class="card-ops-empty">Đang tải thống kê...</p>
         </div>
-        <div class="admin-chart" id="admin-users-chart" aria-label="Người dùng mới trong 7 ngày gần nhất"></div>
+        <div class="admin-chart-head">
+          <p class="card-ops-card__subtitle">Người dùng mới theo ngày</p>
+          <div class="card-ops-pills" role="group" aria-label="Chọn kỳ thống kê">
+            <button type="button" class="filter-pill active" data-stats-days="7" aria-pressed="true">7 ngày</button>
+            <button type="button" class="filter-pill" data-stats-days="30" aria-pressed="false">30 ngày</button>
+          </div>
+        </div>
+        <div class="admin-chart" id="admin-users-chart" aria-label="Người dùng mới trong kỳ đã chọn"></div>
       </div>
       <div class="admin-card">
         <div class="card-ops-card__head">
@@ -171,7 +178,10 @@
             <h2 id="usersTitle" class="card-ops-card__title">Danh sách người dùng</h2>
             <p class="card-ops-card__subtitle">Đổi quyền, khóa/mở khóa tài khoản và đăng xuất khỏi mọi thiết bị</p>
           </div>
-          <span id="users-count" class="card-ops-count"></span>
+          <div class="admin-head-actions">
+            <button type="button" id="exportUsersBtn" class="btn-secondary-card-ops">Xuất CSV</button>
+            <span id="users-count" class="card-ops-count"></span>
+          </div>
         </div>
         <div class="card-ops-table-wrap">
           <table class="card-ops-table">
@@ -222,6 +232,26 @@
       <div class="modal-footer">
         <button type="button" id="closeDrawerBtn" class="btn-secondary-card-ops">Đóng</button>
         <button type="button" id="saveOrchestrationBtn" class="btn-card-ops">Cập nhật trạng thái</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="user-drawer" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="user-drawer-title">
+    <div class="modal-container" tabindex="-1" id="user-drawer-container">
+      <div>
+        <div class="modal-header">
+          <div>
+            <p class="card-ops-drawer__eyebrow">Chi tiết người dùng</p>
+            <h3 id="user-drawer-title"></h3>
+          </div>
+          <button type="button" id="closeUserDrawerXBtn" class="modal-close" aria-label="Đóng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div id="user-drawer-body" class="card-ops-drawer__body"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="closeUserDrawerBtn" class="btn-secondary-card-ops">Đóng</button>
       </div>
     </div>
   </div>

@@ -231,6 +231,7 @@
 
   /* ---------- Admin stats (overview) ---------- */
   var myId = currentUser && currentUser.id ? String(currentUser.id) : '';
+  var statsDays=7;
   function renderAdminStats(d){
     var grid=document.getElementById('admin-stats-grid'), chart=document.getElementById('admin-users-chart');
     if(!grid||!d){return;}
@@ -247,19 +248,26 @@
     ];
     grid.innerHTML=items.map(function(x){return'<div class="admin-stat"><div class="admin-stat__label">'+esc(x[0])+'</div><div class="admin-stat__value">'+esc(x[1])+'</div></div>';}).join('');
     var rows=Array.isArray(u.newLast7Days)?u.newLast7Days:[];
-    if(!rows.length){chart.innerHTML='<span class="admin-chart__empty">Chưa có người dùng mới trong 7 ngày gần nhất.</span>';return;}
+    if(!rows.length){chart.innerHTML='<span class="admin-chart__empty">Chưa có người dùng mới trong '+statsDays+' ngày gần nhất.</span>';return;}
     var max=Math.max.apply(null,rows.map(function(r){return Number(r.count)||0;}).concat([1]));
     chart.innerHTML=rows.map(function(r){var h=Math.max(4,Math.round(((Number(r.count)||0)/max)*64));return'<div class="admin-chart__bar-wrap"><span class="admin-chart__count">'+esc(r.count)+'</span><span class="admin-chart__bar" style="height:'+h+'px" aria-hidden="true"></span><span>'+esc(String(r.day||'').slice(5))+'</span></div>';}).join('');
   }
   function loadAdminStats(){
     if(!api.admin||!api.admin.getStats)return Promise.resolve();
-    return api.admin.getStats().then(function(resp){
+    return api.admin.getStats({days:statsDays}).then(function(resp){
       var d=unwrap(resp);renderAdminStats(d);
       if(d&&d.users){summary.usersTotal=d.users.total;summary.usersLocked=d.users.locked||0;renderOverview();}
     }).catch(function(err){console.info('Admin stats unavailable:',err);var g=document.getElementById('admin-stats-grid');if(g)g.innerHTML='<p class="card-ops-empty">Chưa tải được thống kê vận hành.</p>';});
   }
   var refBtn=document.getElementById('refreshOverview');
   if(refBtn)refBtn.addEventListener('click',function(){setStatus('Đang làm mới tổng quan...');loadStats();loadAdminStats();});
+  document.querySelectorAll('[data-stats-days]').forEach(function(b){
+    b.addEventListener('click',function(){
+      statsDays=parseInt(b.dataset.statsDays,10)||7;
+      document.querySelectorAll('[data-stats-days]').forEach(function(x){var on=String(x.dataset.statsDays)===String(statsDays);x.classList.toggle('active',on);x.setAttribute('aria-pressed',on);});
+      loadAdminStats();
+    });
+  });
 
   /* ---------- Users (admin) ---------- */
   var ROLE_META={customer:{label:'Khách hàng',cls:''},staff:{label:'Điều phối viên',cls:'admin-badge--staff'},admin:{label:'Quản trị viên',cls:'admin-badge--admin'}};
@@ -275,7 +283,8 @@
       ?'<button type="button" class="btn-danger-card-ops" data-user-toggle="'+esc(u.id)+'"'+dis+disTitle+'>Khóa</button>'
       :'<button type="button" class="btn-card-ops" data-user-toggle="'+esc(u.id)+'"'+dis+disTitle+'>Mở khóa</button>';
     var revoke='<button type="button" class="btn-secondary-card-ops" data-user-revoke="'+esc(u.id)+'"'+dis+disTitle+'>Đăng xuất tất cả</button>';
-    return'<span class="admin-user-actions">'+roleSel+toggle+revoke+'</span>';
+    var detail='<button type="button" class="btn-secondary-card-ops" data-user-detail="'+esc(u.id)+'">Chi tiết</button>';
+    return'<span class="admin-user-actions">'+detail+roleSel+toggle+revoke+'</span>';
   }
   function renderRolePills(){
     var c=document.getElementById('user-role-pills');if(!c)return;
@@ -324,6 +333,9 @@
     bindUserActions();renderUserPagination();
   }
   function bindUserActions(){
+    document.querySelectorAll('#panel-users [data-user-detail]').forEach(function(btn){
+      btn.addEventListener('click',function(){openUserDetail(btn.dataset.userDetail,btn);});
+    });
     document.querySelectorAll('#panel-users [data-user-role]').forEach(function(sel){
       sel.addEventListener('change',function(){
         var id=sel.dataset.userRole, old=(ust.users.find(function(x){return String(x.id)===String(id);})||{}).role;
@@ -369,6 +381,58 @@
     }).catch(function(err){console.info('Admin users unavailable:',err);if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Chưa tải được danh sách người dùng. Hãy kiểm tra kết nối rồi mở lại tab.</td></tr>';renderUserPagination();});
   }
   function loadUsersTab(){renderRolePills();loadUsers();}
+
+  /* ---------- User detail drawer + CSV export ---------- */
+  var userDrawerTrigger=null;
+  function closeUserDrawer(){var d=document.getElementById('user-drawer');if(!d)return;d.classList.remove('open');d.classList.add('hidden');document.body.style.overflow='';if(userDrawerTrigger&&userDrawerTrigger.focus)userDrawerTrigger.focus();}
+  function openUserDetail(id,trigger){
+    userDrawerTrigger=trigger||null;
+    var d=document.getElementById('user-drawer');if(!d)return;
+    document.getElementById('user-drawer-title').textContent='Đang tải...';
+    document.getElementById('user-drawer-body').innerHTML='<p class="card-ops-empty">Đang tải chi tiết người dùng...</p>';
+    d.classList.remove('hidden');requestAnimationFrame(function(){d.classList.add('open');var c=document.getElementById('user-drawer-container');if(c)c.focus();});
+    document.body.style.overflow='hidden';
+    api.admin.getUser(id).then(function(resp){
+      var data=unwrap(resp)||{};var u=data.user||{};var accounts=data.accounts||[];var sessions=data.sessions||[];var sum=data.summary||{};
+      document.getElementById('user-drawer-title').textContent=(u.full_name||u.username||'Người dùng')+' (@'+(u.username||'')+')';
+      var info='<div class="card-ops-summary-grid">'
+        +'<div><span>Tên đăng nhập:</span><strong class="card-ops-mono">'+esc(u.username||'—')+'</strong></div>'
+        +'<div><span>Quyền:</span><strong>'+esc((ROLE_META[u.role]||{}).label||u.role||'—')+'</strong></div>'
+        +'<div><span>Trạng thái:</span><strong>'+esc(STATUS_LABEL[u.status]||u.status||'—')+'</strong></div>'
+        +'<div><span>Email:</span><strong>'+esc(u.email||'—')+'</strong></div>'
+        +'<div><span>Số điện thoại:</span><strong class="card-ops-mono">'+esc(u.phone||'—')+'</strong></div>'
+        +'<div><span>Ngày tạo:</span><strong>'+esc(fmtDate(u.created_at))+'</strong></div>'
+        +'<div><span>Đăng nhập cuối:</span><strong>'+esc(u.last_login_at?fmtDate(u.last_login_at):'Chưa đăng nhập')+'</strong></div>'
+        +'<div><span>Sai mật khẩu:</span><strong>'+esc(u.failed_login_attempts!=null?u.failed_login_attempts:0)+' lần'+(u.locked_until?' · khóa đến '+fmtDate(u.locked_until):'')+'</strong></div>'
+        +'</div>';
+      var accHtml='<h4 class="card-ops-logs-title">Tài khoản ngân hàng ('+accounts.length+' · Tổng số dư '+fmtMoney(sum.totalBalance||0)+')</h4>'
+        +(accounts.length?accounts.map(function(a){return'<div class="card-ops-log-item"><div class="card-ops-log-item__meta card-ops-mono"><span>'+esc(a.account_number||'')+'</span><span>'+esc(a.typeLabel||a.account_type||'')+'</span></div><p class="card-ops-log-item__text">Số dư '+fmtMoney(a.balance)+' · Khả dụng '+fmtMoney(a.available_balance)+' · '+esc(a.statusLabel||a.status||'')+' · Mở '+esc(fmtDate(a.opened_at))+'</p></div>';}).join(''):'<p class="card-ops-empty">Người dùng chưa có tài khoản ngân hàng.</p>');
+      var sesHtml='<h4 class="card-ops-logs-title">Phiên đăng nhập đang hoạt động ('+(sum.activeSessions!=null?sum.activeSessions:sessions.length)+')</h4>'
+        +(sessions.length?sessions.map(function(s){return'<div class="card-ops-log-item"><div class="card-ops-log-item__meta card-ops-mono"><span>'+esc(s.ip_address||'—')+'</span><span>'+esc(fmtDate(s.created_at))+'</span></div><p class="card-ops-log-item__text">'+esc(s.user_agent||'Thiết bị không xác định')+' · Hết hạn '+esc(fmtDate(s.expires_at))+'</p></div>';}).join(''):'<p class="card-ops-empty">Không có phiên đăng nhập đang hoạt động.</p>');
+      document.getElementById('user-drawer-body').innerHTML=info+'<div>'+accHtml+'</div><div>'+sesHtml+'</div>';
+    }).catch(function(err){console.info('Admin user detail unavailable:',err);document.getElementById('user-drawer-title').textContent='Chi tiết người dùng';document.getElementById('user-drawer-body').innerHTML='<p class="card-ops-empty">Chưa tải được chi tiết. Hãy kiểm tra kết nối rồi thử lại.</p>';});
+  }
+  ['closeUserDrawerBtn','closeUserDrawerXBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',closeUserDrawer);});
+  var ud=document.getElementById('user-drawer');
+  if(ud)ud.addEventListener('click',function(e){if(e.target===this)closeUserDrawer();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=document.getElementById('user-drawer');if(d&&!d.classList.contains('hidden'))closeUserDrawer();}});
+  function csvCell(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  function exportUsersCsv(){
+    var params={page:1,limit:100};
+    if(ust.role!=='ALL')params.role=ust.role;
+    var q=document.getElementById('user-search-box').value.trim();if(q)params.search=q;
+    api.admin.getUsers(params).then(function(resp){
+      var payload=unwrap(resp)||{};var rows=Array.isArray(payload.users)?payload.users:pickArr(payload);
+      var head=['Tên đăng nhập','Họ tên','Email','Số điện thoại','Quyền','Trạng thái','Số tài khoản','Đăng nhập cuối','Ngày tạo'];
+      function roleLabel(r){var m=ROLE_META[r];return m?m.label:r;}
+      var lines=[head.join(',')].concat(rows.map(function(u){return[u.username,u.full_name,u.email,u.phone,roleLabel(u.role),STATUS_LABEL[u.status]||u.status,u.account_count,u.last_login_at?fmtDate(u.last_login_at):'',u.created_at?fmtDate(u.created_at):''].map(csvCell).join(',');}));
+      var blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nguoi-dung-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
+      setStatus('Đã xuất '+rows.length+' người dùng ra file CSV.');
+    }).catch(function(err){console.info('Admin export users unavailable:',err);setStatus('Chưa xuất được CSV. Hãy kiểm tra kết nối rồi thử lại.');});
+  }
+  var exBtn=document.getElementById('exportUsersBtn');
+  if(exBtn)exBtn.addEventListener('click',exportUsersCsv);
   var usb=document.getElementById('user-search-box');
   if(usb)usb.addEventListener('input',function(){clearTimeout(ust.timer);ust.timer=setTimeout(function(){ust.page=1;loadUsers();},350);});
 
