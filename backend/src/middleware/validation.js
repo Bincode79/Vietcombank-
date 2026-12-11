@@ -62,6 +62,34 @@ export const cardValidators = {
     body('desiredCreditLimit').optional().isNumeric().withMessage('Hạn mức mong muốn phải là số'),
     body('employmentInfo').optional().trim().isLength({ max: 500 }).withMessage('Thông tin việc làm tối đa 500 ký tự'),
     body('branchCode').optional().trim().isLength({ max: 20 }).withMessage('Mã chi nhánh tối đa 20 ký tự'),
+    body('applicationDetails').optional().isObject().withMessage('Chi tiết hồ sơ không hợp lệ')
+      .customSanitizer((value) => {
+        if (!value || typeof value !== 'object') return {};
+        const allowed = ['dob','gender','maritalStatus','idIssueDate','idIssuePlace','permanentAddress','occupation','companyName','companyPhone','deliveryOption','deliveryAddress','branchSelect','linkAccountNumber','linkCardNumber','linkCardHolder','linkCardIssue','linkCardExpiry','autoDebitRate','agreeMarketing'];
+        const out = {};
+        const asText = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+        const asDigits = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/[^0-9]/g, '').slice(0, max) : '');
+        out.dob = asText(value.dob, 10);
+        out.gender = ['male', 'female', 'other'].includes(value.gender) ? value.gender : '';
+        out.maritalStatus = asText(value.maritalStatus, 50);
+        out.idIssueDate = asText(value.idIssueDate, 10);
+        out.idIssuePlace = asText(value.idIssuePlace, 120);
+        out.permanentAddress = asText(value.permanentAddress, 500);
+        out.occupation = asText(value.occupation, 50);
+        out.companyName = asText(value.companyName, 200);
+        out.companyPhone = asText(value.companyPhone, 20).replace(/[^0-9+]/g, '');
+        out.deliveryOption = value.deliveryOption === 'branch' ? 'branch' : 'home';
+        out.deliveryAddress = asText(value.deliveryAddress, 500);
+        out.branchSelect = asText(value.branchSelect, 100);
+        out.linkAccountNumber = asDigits(value.linkAccountNumber, 19);
+        out.linkCardNumber = asDigits(value.linkCardNumber, 16);
+        out.linkCardHolder = asText(value.linkCardHolder, 100);
+        out.linkCardIssue = asText(value.linkCardIssue, 5);
+        out.linkCardExpiry = asText(value.linkCardExpiry, 5);
+        out.autoDebitRate = asText(value.autoDebitRate, 20);
+        out.agreeMarketing = value.agreeMarketing === true;
+        return out;
+      }),
     handleValidationErrors
   ],
   getById: [

@@ -175,3 +175,10 @@ Cổng kiểm tra mỗi đợt: 6 route không lỗi console (trừ warning back
 - `./build.sh` chạy sạch (backend đã có `node_modules` và `.env`); `node --check` toàn bộ backend + frontend JS đạt.
 - `cd backend && npm test`: 4 suites, 28/28 test pass.
 - Trình duyệt headless qua các trang chính: trang chủ, đăng nhập, 2 trang đăng ký thẻ mở bình thường, không tràn ngang; dashboard/Admin/Card Ops khi chưa đăng nhập vẫn chuyển về trang đăng nhập đúng thiết kế. Các trường mới (Ngày sinh DD/MM/YYYY, Giới tính, Nơi cấp CCCD dạng select 3 cơ quan, Thu nhập và Hạn mức mong muốn tự thêm dấu nghìn) đều hiện diện trên trang đăng ký.
+
+## Đợt 16 — Admin xem toàn bộ thông tin hồ sơ đăng ký thẻ (11-12-2026)
+
+- Trước đây payload đăng ký chỉ gửi một phần thông tin; phần còn lại (ngày cấp/nơi cấp CCCD dạng trường riêng, công ty, điện thoại công ty, cách nhận thẻ, tài khoản/thẻ liên kết, trích nợ tự động, đồng ý nhận tin) chỉ nằm ở bước xác nhận phía khách. Nay `collectApplicationPayload` gửi kèm `applicationDetails` gồm toàn bộ các trường đó.
+- Backend: thêm cột `application_details` (JSON) vào `card_applications` kèm migration idempotent; validator dùng allowlist 19 trường, cắt độ dài, lọc số cho tài khoản/thẻ liên kết, và bỏ mọi khoá lạ (kể cả CVV nếu lỡ gửi). API Card Ops trả thêm `application_details`, ngày sinh, email, thu nhập, thông tin việc làm cho cả danh sách lẫn chi tiết; quyền vẫn chỉ `staff`/`admin` (khách hàng nhận 403).
+- Drawer hồ sơ ở Admin (tab Hồ sơ thẻ) và Card Ops thêm mục "Thông tin khách hàng đăng ký": họ tên, ngày sinh, giới tính, hôn nhân, số CCCD đầy đủ (trước đây bị che), ngày/nơi cấp CCCD, địa chỉ thường trú, email, nghề nghiệp, công ty, điện thoại công ty, thu nhập, hạn mức mong muốn, cách nhận thẻ, tài khoản/thẻ liên kết, trích nợ tự động. Hồ sơ cũ chưa có chi tiết vẫn hiện phần cơ bản.
+- Kiểm chứng: Jest 28/28; API lưu đủ 19 trường, khoá lạ bị loại, Admin đọc được chi tiết, khách hàng bị 403; trình duyệt đăng nhập Admin mở hồ sơ mẫu thấy nơi cấp "Bộ Công an", ngày sinh, công ty, email và số tài khoản, không tràn ngang. Script `?v=format6`.

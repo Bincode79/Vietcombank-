@@ -325,6 +325,63 @@
         return [];
       }
 
+      function parseAppDetails(raw) {
+        var v = raw ? (raw.application_details || raw.applicationDetails) : null;
+        if (!v) return {};
+        if (typeof v === 'object') return v;
+        try { return JSON.parse(v) || {}; } catch (e) { return {}; }
+      }
+      function fmtDob(raw) {
+        var d = parseAppDetails(raw);
+        var src = d.dob || raw.date_of_birth || raw.dateOfBirth || '';
+        if (!src) return '';
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(src)) return src;
+        var dt = new Date(src);
+        return isNaN(dt) ? String(src) : dt.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+      function fmtIssueDate(raw) {
+        var d = parseAppDetails(raw);
+        var src = d.idIssueDate || '';
+        if (!src) return '';
+        var dt = new Date(src);
+        return isNaN(dt) ? String(src) : dt.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+      function appDetailsHtml(app) {
+        var d = app.details || {};
+        var row = function (label, val) { return val ? '<div><span>' + label + ':</span><strong>' + escapeHtml(val) + '</strong></div>' : ''; };
+        var genderText = d.gender === 'male' ? 'Nam' : (d.gender === 'female' ? 'Nữ' : (d.gender === 'other' ? 'Khác' : ''));
+        var maritalMap = { single: 'Độc thân', married: 'Đã kết hôn', divorced: 'Đã ly hôn', widowed: 'Khác' };
+        var maritalText = maritalMap[d.maritalStatus] || d.maritalStatus || '';
+        var occMap = { employed: 'Nhân viên / Người lao động' };
+        var occText = d.occupation ? (occMap[d.occupation] || d.occupation) : '';
+        var deliveryText = d.deliveryOption === 'branch' ? 'Nhận tại chi nhánh' : 'Giao tận nơi';
+        var autoText = d.autoDebitRate === 'minimum' ? 'Thanh toán tối thiểu (5%)' : (d.autoDebitRate ? 'Thanh toán toàn bộ dư nợ (100%)' : '');
+        var rows = []
+          .concat(row('Họ và tên', app.customer))
+          .concat(row('Ngày sinh', app.dob))
+          .concat(row('Giới tính', genderText))
+          .concat(row('Tình trạng hôn nhân', maritalText))
+          .concat(row('Số CCCD', app.cccd))
+          .concat(row('Ngày cấp CCCD', app.idIssueDateDisplay))
+          .concat(row('Nơi cấp CCCD', d.idIssuePlace))
+          .concat(row('Địa chỉ thường trú', d.permanentAddress))
+          .concat(row('Email', app.email))
+          .concat(row('Nghề nghiệp', occText))
+          .concat(row('Tên công ty', d.companyName))
+          .concat(row('Điện thoại công ty', d.companyPhone))
+          .concat(app.monthlyIncome ? row('Thu nhập hàng tháng', Number(app.monthlyIncome).toLocaleString('vi-VN') + ' VNĐ') : '')
+          .concat(row('Hình thức nhận thẻ', deliveryText))
+          .concat(row('Địa chỉ nhận thẻ', d.deliveryAddress))
+          .concat(row('Chi nhánh nhận thẻ', d.branchSelect))
+          .concat(row('Số tài khoản liên kết', d.linkAccountNumber))
+          .concat(row('Số thẻ liên kết', d.linkCardNumber))
+          .concat(row('Chủ thẻ liên kết', d.linkCardHolder))
+          .concat(row('Thẻ liên kết cấp / hết hạn', (d.linkCardIssue || d.linkCardExpiry) ? ((d.linkCardIssue || '—') + ' → ' + (d.linkCardExpiry || '—')) : ''))
+          .concat(row('Trích nợ tự động', autoText));
+        if (!rows.length) return '';
+        return '<div><h4 class="card-ops-logs-title">Thông tin khách hàng đăng ký</h4><div class="card-ops-summary-grid">' + rows.join('') + '</div></div>';
+      }
+
       function normalizeCase(raw) {
         raw = raw || {};
         var missingDocs = parseMissingDocs(raw.missing_docs || raw.missingDocuments);
@@ -346,6 +403,11 @@
           updatedAt: fmtDateTime(raw.updated_at || raw.updatedAt || raw.created_at || raw.createdAt),
           deadline: raw.deadline || '',
           desiredLimit: raw.desired_credit_limit || raw.desiredCreditLimit || null,
+          details: parseAppDetails(raw),
+          dob: fmtDob(raw),
+          idIssueDateDisplay: fmtIssueDate(raw),
+          email: raw.email || '',
+          monthlyIncome: raw.monthly_income || raw.monthlyIncome || null,
           note: raw.note || raw.customer_note || raw.customerNote || '',
           missingDocs: missingDocs,
           logs: (Array.isArray(raw.logs) ? raw.logs : []).map(normalizeLog)
@@ -618,8 +680,9 @@
             '<div><span>Liên kết nguồn:</span><strong>' + escapeHtml(app.linkedSource) + '</strong></div>' +
             (app.desiredLimit ? '<div><span>Hạn mức mong muốn:</span><strong>' + Number(app.desiredLimit).toLocaleString('vi-VN') + ' VNĐ</strong></div>' : '') +
             '<div><span>Số điện thoại:</span><strong class="card-ops-mono">' + escapeHtml(app.phone) + '</strong></div>' +
-            '<div><span>CCCD:</span><strong class="card-ops-mono">' + escapeHtml(maskCCCD(app.cccd)) + '</strong></div>' +
+            '<div><span>CCCD:</span><strong class="card-ops-mono">' + escapeHtml(app.cccd) + '</strong></div>' +
           '</div>' +
+          appDetailsHtml(app) +
 
           '<div>' +
             '<label for="next-status-select" class="form-label">Chuyển sang trạng thái</label>' +

@@ -423,7 +423,8 @@ export async function applyForCard(req, res) {
       monthlyIncome,
       desiredCreditLimit,
       employmentInfo,
-      branchCode
+      branchCode,
+      applicationDetails
     } = req.body;
 
     const db = await getDb();
@@ -493,12 +494,12 @@ export async function applyForCard(req, res) {
       INSERT INTO card_applications (
         id, user_id, card_product_id, card_product_name,
         full_name, date_of_birth, cccd, phone, email, address,
-        branch_code, monthly_income, desired_credit_limit, employment_info,
+        branch_code, monthly_income, desired_credit_limit, employment_info, application_details,
         status, reference_id, submitted_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?, ?)
     `, applicationId, userId, cardProductId, cardProduct.name,
       fullName, dateOfBirth, cccd, phone, email, address,
-      branchCode || null, monthlyIncome || null, desired, employmentInfo || null,
+      branchCode || null, monthlyIncome || null, desired, employmentInfo || null, applicationDetails ? JSON.stringify(applicationDetails) : null,
       referenceId, now);
 
     // Create card ops case

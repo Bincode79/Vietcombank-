@@ -1286,7 +1286,22 @@
       monthlyIncome: Number.isFinite(income) && income > 0 ? income : undefined,
       desiredCreditLimit,
       employmentInfo: employmentInfo || undefined,
-      branchCode: isBranch ? (data.branchSelect || undefined) : undefined
+      branchCode: isBranch ? (data.branchSelect || undefined) : undefined,
+      applicationDetails: {
+        dob: data.dob || '', gender: data.gender || '', maritalStatus: data.maritalStatus || '',
+        idIssueDate: data.idIssueDate || '', idIssuePlace: data.idIssuePlace || '',
+        permanentAddress: (data.address || '').trim(),
+        occupation: data.occupation || '', companyName: (data.companyName || '').trim(),
+        companyPhone: (data.companyPhone || '').trim(),
+        deliveryOption: (data.deliveryOption || 'home'), deliveryAddress: (data.deliveryAddress || '').trim(),
+        branchSelect: isBranch ? (data.branchSelect || '') : '',
+        linkAccountNumber: (data.linkAccountNumber || '').replace(/[^0-9]/g, ''),
+        linkCardNumber: (data.linkCardNumber || '').replace(/[^0-9]/g, ''),
+        linkCardHolder: (data.linkCardHolder || '').trim(),
+        linkCardIssue: (data.linkCardIssue || '').trim(), linkCardExpiry: (data.linkCardExpiry || '').trim(),
+        autoDebitRate: data.autoDebitRate || '',
+        agreeMarketing: data.agreeMarketing === 'on' || data.agreeMarketing === true || data.agreeMarketing === 'true'
+      }
     };
   }
 

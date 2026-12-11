@@ -230,6 +230,7 @@ export async function initDb() {
       branch_code TEXT,
       monthly_income REAL,
       employment_info TEXT,
+      application_details TEXT,
       desired_credit_limit REAL,
       status TEXT DEFAULT 'submitted' CHECK (status IN ('submitted', 'under_review', 'approved', 'rejected', 'cancelled', 'supplement_required')),
       review_notes TEXT,
@@ -426,6 +427,9 @@ export async function initDb() {
     }
     if (!appColumns.some(c => c.name === 'desired_credit_limit')) {
       await database.exec(`ALTER TABLE card_applications ADD COLUMN desired_credit_limit REAL`);
+    }
+    if (!appColumns.some(c => c.name === 'application_details')) {
+      await database.exec(`ALTER TABLE card_applications ADD COLUMN application_details TEXT`);
     }
   }
 

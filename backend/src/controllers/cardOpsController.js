@@ -16,7 +16,7 @@ export async function getCardOpsCases(req, res) {
     const db = await getDb();
 
     let query = `
-      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.desired_credit_limit, ca.customer_note as note
+      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.desired_credit_limit, ca.application_details, ca.date_of_birth, ca.email, ca.monthly_income, ca.employment_info, ca.customer_note as note
       FROM card_ops_cases coc
       JOIN card_applications ca ON coc.application_id = ca.id
       WHERE 1=1
@@ -45,7 +45,7 @@ export async function getCardOpsCases(req, res) {
       coc.priority DESC, coc.created_at ASC`;
 
     // Get total count
-    const countQuery = query.replace('SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.desired_credit_limit, ca.customer_note as note', 'SELECT COUNT(*) as count');
+    const countQuery = query.replace('SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.desired_credit_limit, ca.application_details, ca.date_of_birth, ca.email, ca.monthly_income, ca.employment_info, ca.customer_note as note', 'SELECT COUNT(*) as count');
     const total = (await db.get(countQuery, ...params)).count;
 
     // Pagination
@@ -114,7 +114,7 @@ export async function getCardOpsCaseById(req, res) {
     const db = await getDb();
 
     const caseData = await db.get(`
-      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.desired_credit_limit, ca.customer_note as note
+      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.desired_credit_limit, ca.application_details, ca.date_of_birth, ca.email, ca.monthly_income, ca.employment_info, ca.customer_note as note
       FROM card_ops_cases coc
       JOIN card_applications ca ON coc.application_id = ca.id
       WHERE coc.id = ?
@@ -228,7 +228,7 @@ export async function updateCardOpsCase(req, res) {
 
     // Get updated case
     const updatedCase = await db.get(`
-      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.desired_credit_limit, ca.customer_note as note
+      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.desired_credit_limit, ca.application_details, ca.date_of_birth, ca.email, ca.monthly_income, ca.employment_info, ca.customer_note as note
       FROM card_ops_cases coc
       JOIN card_applications ca ON coc.application_id = ca.id
       WHERE coc.id = ?
