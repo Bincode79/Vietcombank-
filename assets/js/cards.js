@@ -8,8 +8,10 @@
 
   // Gốc website suy ra từ vị trí file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
   const SITE_ROOT = (function() {
-    const el = document.currentScript;
-    return el && el.src ? el.src.replace(/assets\/js\/[^/]*$/, '') : '/';
+    const el = document.querySelector('script[src*="assets/js/cards.js"]') || document.currentScript;
+    const src = el && el.src;
+    if (src) { try { return new URL('../../', src).href; } catch (e) {} }
+    return '/';
   })();
   function toSite(path) {
     if (!path || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path)) return path;
@@ -210,7 +212,14 @@
         <div class="card-inner">
           ${card.badge ? `<div class="card-badge" data-badge="${esc(card.badge)}">${esc(card.badge)}</div>` : ''}
           <div class="card-visual card-visual--clickable" data-action="detail" data-card-id="${esc(card.id)}" role="button" tabindex="0" aria-label="Xem chi tiết ${esc(card.name)}">
-            <img src="${esc(card.image)}" alt="${esc(card.name)}" loading="lazy">
+            ${(() => {
+              const src = card.image;
+              const base = src.replace(/\.[a-z0-9]+$/i, '');
+              const sizes = '(max-width: 768px) 100vw, 400px';
+              const avifSrcset = `${base}-480w.avif 480w, ${base}-800w.avif 800w, ${src} 1200w`;
+              const webpSrcset = `${base}-480w.webp 480w, ${base}-800w.webp 800w, ${base}.webp 1200w`;
+              return `<picture><source type="image/avif" srcset="${esc(avifSrcset)}" sizes="${sizes}"><source type="image/webp" srcset="${esc(webpSrcset)}" sizes="${sizes}"><img src="${esc(src)}" alt="${esc(card.name)}" loading="lazy" width="800" height="450"></picture>`;
+            })()}
             <div class="card-network"><img src="assets/images/icons/${esc(card.type)}-logo.svg" alt="${esc(card.type)}"></div>
             <div class="card-tier-indicator ${esc(card.tier)}"></div>
           </div>

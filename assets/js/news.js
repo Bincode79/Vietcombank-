@@ -6,17 +6,21 @@
 (function() {
   'use strict';
 
-  // Gốc website suy ra từ vị trí file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
+  // Gốc website suy ra từ URL của chính file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
   const SITE_ROOT = (function() {
-    const el = document.currentScript;
-    return el && el.src ? el.src.replace(/assets\/js\/[^/]*$/, '') : '/';
+    const el = document.querySelector('script[src*="assets/js/news.js"]');
+    const src = el ? el.src : (document.currentScript && document.currentScript.src);
+    if (src) {
+      try { return new URL('../../', src).href; } catch (e) { /* dùng fallback bên dưới */ }
+    }
+    return new URL('.', window.location.href).href.replace(/pages\/news\/?$/, '').replace(/pages\/[^/]+\/?$/, '');
   })();
   function toSite(path) {
     if (!path || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path)) return path;
     return SITE_ROOT + String(path).replace(/^\/+/, '');
   }
 
-  const NEWS_DATA = window.NEWS_DATA || [];
+  const RAW_NEWS_DATA = window.NEWS_DATA || [];
   let apiNewsData = [];
 
   const CATEGORY_DIRS = {
@@ -26,10 +30,13 @@
     event: 'su-kien'
   };
 
+  const NEWS_DATA = RAW_NEWS_DATA.map(normalizeNewsArticle);
+
   const state = {
     currentCategory: 'all',
     displayedCount: 4,
-    itemsPerLoad: 4
+    itemsPerLoad: 4,
+    searchQuery: ''
   };
 
   function normalizeCategory(category) {
@@ -70,7 +77,7 @@
           return true;
         }
       } catch (error) {
-        console.error('Failed to load news from API:', error);
+        console.info('News: backend offline, dùng dữ liệu cục bộ.');
       }
     }
     return false;
@@ -91,9 +98,19 @@
   }
 
   function getFilteredNews() {
-    const news = getNewsData();
-    if (state.currentCategory === 'all') return news;
-    return news.filter(n => n.category === state.currentCategory);
+    let news = getNewsData();
+    if (state.currentCategory !== 'all') {
+      news = news.filter(n => n.category === state.currentCategory);
+    }
+    const q = (state.searchQuery || '').trim().toLowerCase();
+    if (q) {
+      news = news.filter(n =>
+        String(n.title || '').toLowerCase().includes(q) ||
+        String(n.summary || '').toLowerCase().includes(q) ||
+        String(n.tag || '').toLowerCase().includes(q)
+      );
+    }
+    return news;
   }
   function getDisplayedNews() {
     const filtered = getFilteredNews();
@@ -124,11 +141,18 @@
     const news = getDisplayedNews();
     const totalFiltered = getFilteredNews().length;
 
+    if (!news.length) {
+      grid.innerHTML = '<p class="news-empty" style="grid-column:1/-1;text-align:center;color:var(--vcb-muted);padding:24px 0;">Không tìm thấy tin tức phù hợp.</p>';
+    } else {
     grid.innerHTML = news.map(item => `
       <article class="news-item${item.ended ? ' news-item--ended' : ''}" role="listitem" data-category="${esc(item.category)}">
         <a href="${esc(item.link)}" class="news-link">
           <div class="news-image">
-            <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" onerror="this.src='${esc(toSite('assets/images/news/placeholder.svg'))}'">
+            <picture>
+              <source type="image/avif" srcset="${esc(item.image)}">
+              <source type="image/webp" srcset="${esc(item.image.replace(/\.avif$/i, '.webp'))}">
+              <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy" onerror="this.src='${esc(toSite('assets/images/news/placeholder.svg'))}'">
+            </picture>
             ${item.tag ? `<span class="news-tag">${esc(item.tag)}</span>` : ''}
             ${item.ended ? '<span class="news-tag news-tag--ended">Đã kết thúc</span>' : ''}
           </div>
@@ -140,6 +164,7 @@
         </a>
       </article>
     `).join('');
+    }
 
     // Show/hide load more
     if (loadMoreBtn) {
@@ -158,6 +183,7 @@
     document.querySelectorAll('.news-tab').forEach(btn => {
       btn.addEventListener('click', function() {
         state.currentCategory = this.dataset.category;
+        state.searchQuery = '';
         state.displayedCount = state.itemsPerLoad;
         document.querySelectorAll('.news-tab').forEach(b => {
           b.classList.toggle('active', b === this);
@@ -182,6 +208,7 @@
       viewAllBtn.addEventListener('click', function(e) {
         e.preventDefault();
         state.currentCategory = 'all';
+        state.searchQuery = '';
         state.displayedCount = getNewsData().length || 12;
         document.querySelectorAll('.news-tab').forEach(b => {
           const isAll = b.dataset.category === 'all';
@@ -199,4 +226,19 @@
   } else {
     init();
   }
-})();
+
+  window.filterNewsByQuery = function(query) {
+    const q = (query || '').trim();
+    state.searchQuery = q;
+    state.displayedCount = q ? getNewsData().length : state.itemsPerLoad;
+    // Khi tìm kiếm, quét trên tất cả chuyên mục và đồng bộ tab "Tất cả"
+    state.currentCategory = 'all';
+    document.querySelectorAll('.news-tab').forEach(b => {
+      const isAll = b.dataset.category === 'all';
+      b.classList.toggle('active', isAll);
+      b.setAttribute('aria-selected', String(isAll));
+    });
+    renderGrid();
+    return getFilteredNews();
+  };
+}());

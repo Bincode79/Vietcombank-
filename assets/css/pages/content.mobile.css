@@ -6,10 +6,13 @@
   body.has-bottom-nav { padding-bottom: 0; }
   body.has-bottom-nav .site-footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
   .demo-badge { display: inline-flex; align-items: center; gap: .35rem; margin: .75rem 0; padding: .35rem .65rem; border: 1px solid var(--vcb-warning-border); border-radius: 999px; color: var(--vcb-warning-text); background: var(--vcb-warning-bg-soft); font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
-  .mobile-bottom-nav { position: fixed; z-index: 1000; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 64px; padding: .3rem .35rem max(.3rem, env(safe-area-inset-bottom)); background: var(--vcb-surface); border-top: 1px solid var(--vcb-border); box-shadow: 0 -4px 18px rgb(var(--vcb-primary-rgb) / 0.1); }
-  .mobile-bottom-nav a { display: flex; min-width: 0; align-items: center; justify-content: center; flex-direction: column; gap: .2rem; padding: .35rem .15rem; color: var(--vcb-muted); font-size: .68rem; line-height: 1.15; text-align: center; text-decoration: none; }
-  .mobile-bottom-nav .mobile-bottom-nav__icon { width: 20px; height: 20px; flex-shrink: 0; }
-  .mobile-bottom-nav a[aria-current="page"] { color: var(--vcb-primary); font-weight: 700; }
+  .mobile-bottom-nav { position: fixed; z-index: 1000; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 2px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.96)); border-top: 1px solid rgba(0,104,56,.12); box-shadow: 0 -6px 24px rgba(15,23,42,.10); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); }
+  .mobile-bottom-nav a { display: flex; min-width: 0; min-height: 52px; align-items: center; justify-content: center; flex-direction: column; gap: 3px; padding: 7px 2px 6px; border-radius: 16px; color: #667085; font-size: 10.5px; font-weight: 500; line-height: 1.15; text-align: center; text-decoration: none; transition: color .2s ease, background-color .2s ease, transform .15s ease; -webkit-tap-highlight-color: transparent; }
+  .mobile-bottom-nav a > span:not(.mobile-bottom-nav__icon) { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-bottom-nav a:active { transform: scale(.92); }
+  .mobile-bottom-nav .mobile-bottom-nav__icon { width: 23px; height: 23px; flex-shrink: 0; stroke-width: 1.9; transition: transform .2s ease; }
+  .mobile-bottom-nav a[aria-current="page"], .mobile-bottom-nav a.is-active { color: var(--vcb-primary-dark, #004d2b); background: rgb(var(--vcb-primary-rgb) / .10); font-weight: 700; }
+  .mobile-bottom-nav a[aria-current="page"] .mobile-bottom-nav__icon, .mobile-bottom-nav a.is-active .mobile-bottom-nav__icon { stroke-width: 2.4; }
   .registration-progress .container { padding-inline: .75rem; }
   .progress-mobile-summary { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin: 0 0 .55rem; color: var(--vcb-primary); font-size: .82rem; font-weight: 700; }
   .progress-mobile-summary__title { overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
@@ -24,19 +27,17 @@
   .registration-form input, .registration-form select, .registration-form textarea { box-sizing: border-box; width: 100%; min-height: 48px; font-size: 16px; }
   .registration-form label { display: block; margin-bottom: .35rem; }
   .form-field, .form-group, .form-section-group { min-width: 0; }
-  /* Fixed action bar: stays above the bottom nav at every scroll position
-     (sticky bottom gets clamped by the fieldset's top edge and can slide
-     under the nav). Width matches the .registration-form card. */
+  /* Action bar sits at the bottom of the form card (sticky within the step,
+     above the fixed bottom nav which reserves space via footer padding). */
   .form-step__actions {
-    position: fixed;
-    left: 0;
-    right: 0;
+    position: sticky;
     bottom: calc(var(--reg-bottom-nav-h, 64px) + 10px);
-    width: min(840px, calc(100vw - 32px));
-    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 16px 0 0;
     display: grid;
     gap: .65rem;
-    padding: 10px 12px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
     background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(8px);
     border: 1px solid var(--vcb-border);
@@ -45,7 +46,7 @@
     z-index: 900;
   }
   @media (min-width: 481px) {
-    .form-step__actions { width: min(840px, calc(100vw - 40px)); }
+    .form-step__actions { width: 100%; }
   }
   .form-step__actions .btn { width: 100%; min-width: 0; }
   .form-step__actions .btn, .card-summary__top .btn { min-height: 44px; }
@@ -57,7 +58,7 @@
   .card-summary__benefits li span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   .card-summary__visual img, .news-article__image img { max-width: 100%; height: auto; }
   .news-article__header { min-width: 0; }
-  .news-article__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: clamp(1.5rem, 7vw, 2rem); line-height: 1.2; overflow-wrap: anywhere; }
+  .news-article__title { font-size: clamp(1.5rem, 6vw, 1.875rem); line-height: 1.3; overflow-wrap: anywhere; }
   .news-article__meta { display: flex; flex-wrap: wrap; gap: .4rem .65rem; }
   .news-article__image { max-height: 220px; overflow: hidden; }
   .news-article__image img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
@@ -71,7 +72,7 @@
   .news-article__share { display: flex; flex-wrap: wrap; gap: .5rem; }
   .breadcrumb, .reg-breadcrumb { font-size: .82rem; }
   .breadcrumb__list { flex-wrap: wrap; }
-  .reg-demo-notice, .reg-demo-notice code, .confirmation-reference, .reference-id { overflow-wrap: anywhere; }
+  .confirmation-reference, .reference-id { overflow-wrap: anywhere; }
 }
 @media (max-width: 360px) {
   .progress-step__number { width: 1.8rem; height: 1.8rem; }
@@ -83,16 +84,14 @@
 
 /* ===== Registration / content pages (mobile): compact nav + card summary, no demo banners ===== */
 @media (max-width: 768px) {
-  /* bottom navigation: slimmer */
-  .mobile-bottom-nav { min-height: 52px; height: auto; padding: 2px 6px calc(2px + env(safe-area-inset-bottom)); }
-  .mobile-bottom-nav a { gap: 2px; min-height: 46px; }
-  .mobile-bottom-nav .mobile-bottom-nav__icon { width: 18px; height: 18px; }
-  body .mobile-bottom-nav a, body .mobile-bottom-nav a span, body .mobile-bottom-nav__link { font-size: 11px; }
+  /* bottom navigation: same professional treatment as style.css/app.mobile.css */
+  .mobile-bottom-nav { gap: 2px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav a { gap: 3px; min-height: 52px; padding: 7px 2px 6px; }
+  .mobile-bottom-nav .mobile-bottom-nav__icon { width: 23px; height: 23px; }
+  body .mobile-bottom-nav a, body .mobile-bottom-nav a span, body .mobile-bottom-nav__link { font-size: 10.5px; }
 
-  /* demo banners removed on the page body; the form-level notice stays visible
-     in a compact one-line style so the simulation warning persists on mobile */
+  /* demo banners removed on the page body */
   main#mainContent > .container:has(> .demo-badge:only-child) { display: none; }
-  .reg-demo-notice { margin-bottom: 10px; padding: 8px 10px; font-size: 11.5px; line-height: 1.4; border-radius: 8px; }
 
   /* card summary: compact */
   .card-summary__card { padding: 12px; gap: 8px; }
@@ -202,12 +201,6 @@
 .lookup-card, .lookup-result, .lookup-results { background: var(--vcb-surface); border: 1px solid var(--vcb-border); border-radius: 14px; padding: 16px; }
 .lookup-card__title { margin: 0 0 4px; font-size: 20px; line-height: 1.3; color: var(--vcb-primary); }
 .lookup-card__desc { margin: 0 0 14px; font-size: 13.5px; color: var(--vcb-text-secondary); line-height: 1.45; }
-.lookup-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--vcb-bg-soft); border-radius: 10px; }
-.lookup-tab { position: relative; display: flex; }
-.lookup-tab input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.lookup-tab span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 4px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--vcb-text-secondary); text-align: center; }
-.lookup-tab input:checked + span { background: var(--vcb-surface); color: var(--vcb-primary); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.lookup-tab input:focus-visible + span { outline: 2px solid var(--vcb-primary); outline-offset: 2px; }
 .lookup-form .form-group { margin-bottom: 14px; }
 .lookup-form .form-label { display: block; margin-bottom: 4px; font-size: 13.5px; font-weight: 500; }
 .lookup-form .form-input { width: 100%; box-sizing: border-box; min-height: 44px; }
@@ -273,27 +266,24 @@
 .lookup-results__note a { color: var(--vcb-primary); font-weight: 600; }
 @media (max-width: 480px) {
   .lookup-case__meta { grid-template-columns: 1fr; gap: 6px; }
-  .lookup-tab span { font-size: 11.5px; }
 }
 
 /* Income: drop the duplicate error line; the hint above already states the minimum and turns red */
 .registration-form .form-group:has(> #monthlyIncome) .form-error { display: none; }
 .registration-form #monthlyIncome.error ~ .form-hint { color: var(--vcb-danger-dark); font-weight: 500; }
 
-/* ===== Registration page (tablet 577–768px): sticky action bar above the
-   bottom nav, measured via --reg-bottom-nav-h set by registration.js ===== */
+/* Tablet: same bottom-of-form sticky action bar */
 @media (min-width: 577px) and (max-width: 768px) {
   .form-step__actions {
-    position: fixed;
-    left: 0;
-    right: 0;
+    position: sticky;
     bottom: calc(var(--reg-bottom-nav-h, 64px) + 10px);
-    width: min(840px, calc(100vw - 40px));
-    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 16px 0 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: .65rem;
-    padding: 10px 12px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
     background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(8px);
     border: 1px solid var(--vcb-border);
@@ -302,6 +292,15 @@
     z-index: 900;
   }
   .form-step__actions .btn { width: 100%; min-width: 0; min-height: 44px; }
+}
+
+@media (max-width: 768px) {
+  .form-step[data-step="1"] > .form-step__actions {
+    position: sticky;
+    inset-inline: auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 /* The fixed bottom nav also overlays the footer end on 601–768px:

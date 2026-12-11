@@ -30,9 +30,7 @@ const CARDS_DATA = [
       'Có CCCD 12 số còn hiệu lực và lịch sử tín dụng tốt'
     ],
     feeDetails: [
-      { label: 'Phí thường niên (tham khảo)', value: '4.000.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
-      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Phí thường niên (tham khảo)', value: '4.000.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-infinite.html',
@@ -46,7 +44,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'premium',
     tierLabel: 'Cao cấp',
-    image: 'assets/images/cards/mastercard-world.png',
+    image: 'assets/images/cards/Card-Type4Master-World-contactless-Ratio169.avif',
     shortDesc: 'Thẻ tín dụng quốc tế ưu đãi du lịch, mua sắm và phòng chờ thương gia.',
     benefits: [
       'Truy cập phòng chờ Lounge Key(tham khảo)',
@@ -65,9 +63,7 @@ const CARDS_DATA = [
       'Có CCCD 12 số còn hiệu lực'
     ],
     feeDetails: [
-      { label: 'Phí thường niên (tham khảo)', value: '2.500.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
-      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Phí thường niên (tham khảo)', value: '2.500.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/mastercard-world.html',
@@ -81,7 +77,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ tín dụng quốc tế',
     tier: 'standard',
     tierLabel: 'Bạch kim',
-    image: 'assets/images/cards/visa-platinum.png',
+    image: 'assets/images/cards/Card-Type24Visa-Platinum-contactless-Ratio169.avif',
     shortDesc: 'Thẻ tín dụng hạng Bạch kim phù hợp khách hàng thường xuyên công tác và giao dịch.',
     benefits: [
       'Ưu đãi phòng chờ nội địa(tham khảo)',
@@ -100,9 +96,7 @@ const CARDS_DATA = [
       'Có CCCD 12 số còn hiệu lực'
     ],
     feeDetails: [
-      { label: 'Phí thường niên (tham khảo)', value: '1.200.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ', value: 'Tặng điểm thưởng khi kích hoạt (mô phỏng)' },
-      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Phí thường niên (tham khảo)', value: '1.200.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-platinum.html',
@@ -135,9 +129,7 @@ const CARDS_DATA = [
       'Có CCCD 12 số còn hiệu lực'
     ],
     feeDetails: [
-      { label: 'Phí thường niên (tham khảo)', value: '600.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ', value: 'Miễn phí năm đầu theo điều kiện áp dụng' },
-      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Phí thường niên (tham khảo)', value: '600.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/mastercard-gold.html',
@@ -170,9 +162,7 @@ const CARDS_DATA = [
       'Có CCCD 12 số còn hiệu lực'
     ],
     feeDetails: [
-      { label: 'Phí thường niên (tham khảo)', value: '300.000 VNĐ/năm' },
-      { label: 'Ưu đãi mở thẻ', value: 'Ưu đãi phí phát hành/năm đầu (mô phỏng)' },
-      { label: 'Hạn mức tham khảo', value: 'Tùy thẩm định hồ sơ thực tế' }
+      { label: 'Phí thường niên (tham khảo)', value: '300.000 VNĐ/năm' }
     ],
     ctaText: 'Mở thẻ ngay',
     ctaLink: '/pages/cards/dang-ky-the/visa-classic.html',
@@ -221,7 +211,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ ghi nợ quốc tế',
     tier: 'standard',
     tierLabel: 'Ghi nợ quốc tế',
-    image: 'assets/images/cards/debit-visa.png',
+    image: 'assets/images/cards/Card-Type21Visa-debit-Platinum-contactless-Ratio169.avif',
     shortDesc: 'Thẻ ghi nợ Visa thanh toán không tiếp xúc, liên kết VCB Digibank.',
     benefits: [
       'Thanh toán không tiếp xúc Contactless và Apple Pay/ví điện tử',
@@ -256,7 +246,7 @@ const CARDS_DATA = [
     typeLabel: 'Thẻ ghi nợ quốc tế',
     tier: 'standard',
     tierLabel: 'Ghi nợ quốc tế',
-    image: 'assets/images/cards/vcb-digicard.png',
+    image: 'assets/images/cards/Card-Type-Digicard-contactless-Ratio169.avif',
     shortDesc: 'Thẻ ghi nợ Visa thế hệ số, phát hành nhanh trên VCB Digibank, thanh toán không tiếp xúc.',
     benefits: [
       'Đăng ký và kích hoạt hoàn toàn trên VCB Digibank',

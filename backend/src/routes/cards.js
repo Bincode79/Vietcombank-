@@ -3,6 +3,7 @@ import {
   getCardCatalog,
   getCardById,
   applyForCard,
+  lookupApplication,
   getUserApplications,
   getUserCards,
   toggleCardStatus,
@@ -16,10 +17,12 @@ const router = express.Router();
 
 // Public routes
 router.get('/', paginationValidators, getCardCatalog);
+router.get('/lookup', lookupApplication);
 router.get('/:id', cardValidators.getById, getCardById);
 
 // Protected routes
-router.post('/apply', authenticateToken, attachUser, cardValidators.apply, applyForCard);
+// Đăng ký thẻ trực tuyến công khai (khách chưa đăng nhập vẫn nộp được hồ sơ)
+router.post('/apply', cardValidators.apply, applyForCard);
 router.get('/my/applications', authenticateToken, attachUser, getUserApplications);
 router.get('/my/cards', authenticateToken, attachUser, getUserCards);
 router.put('/my/cards/:cardId/status', authenticateToken, attachUser, cardValidators.toggleStatus, toggleCardStatus);

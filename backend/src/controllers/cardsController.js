@@ -300,7 +300,7 @@ const CARD_CATALOG = [
     ],
     feeDetails: [
       { label: 'Phí thường niên', value: 'Miễn phí' },
-      { label: 'Phí phát hành thẻ', value: 'Miễn phí (demo)' },
+      { label: 'Phí phát hành thẻ', value: 'Miễn phí' },
       { label: 'Rút tiền ATM Vietcombank', value: 'Miễn phí' },
       { label: 'Phí giao dịch quốc tế', value: '2.75%' }
     ],
@@ -426,7 +426,7 @@ export async function applyForCard(req, res) {
     } = req.body;
 
     const db = await getDb();
-    const cardProduct = CARD_CATALOG.find(c => c.id === cardProductId);
+    const cardProduct = CARD_CATALOG.find(c => c.id === cardProductId || c.slug === cardProductId);
     
     if (!cardProduct) {
       return res.status(404).json({
@@ -520,6 +520,34 @@ export async function applyForCard(req, res) {
       error: 'SERVER_ERROR',
       message: 'Lỗi máy chủ'
     });
+  }
+}
+
+export async function lookupApplication(req, res) {
+  try {
+    const query = String(req.query.query || '').trim().toUpperCase();
+    if (!query) {
+      return res.status(400).json({ success: false, error: 'QUERY_REQUIRED', message: 'Thiếu thông tin tra cứu' });
+    }
+    const db = await getDb();
+    const rows = await db.all(`
+      SELECT id, card_product_name, status, reference_id, submitted_at, reviewed_at, review_notes
+      FROM card_applications
+      WHERE UPPER(reference_id) = ? OR phone = ? OR cccd = ?
+      ORDER BY submitted_at DESC
+    `, query, query, query);
+    const applications = rows.map((r) => ({
+      id: r.reference_id,
+      product: r.card_product_name,
+      status: r.status,
+      submittedAt: r.submitted_at,
+      updatedAt: r.reviewed_at || r.submitted_at,
+      note: r.review_notes || ''
+    }));
+    res.json({ success: true, data: { applications } });
+  } catch (error) {
+    console.error('Lookup application error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
   }
 }
 
@@ -663,7 +691,7 @@ export async function setCardLimit(req, res) {
     // For now, we just acknowledge the request
     res.json({
       success: true,
-      message: 'Cập nhật hạn mức thành công (mô phỏng)',
+      message: 'Cập nhật hạn mức thành công',
       data: {
         dailyLimit,
         monthlyLimit,

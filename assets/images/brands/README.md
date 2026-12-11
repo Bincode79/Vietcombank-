@@ -21,3 +21,12 @@ The 8 card product images (`visa-infinite.png`, `visa-platinum.png`, `visa-class
 The icon SVGs under `assets/images/icons/` (all-cards, credit-card, debit-card, prepaid-card, check-circle, info-circle, warning, etc.) are small, self-created/minified illustrations included for the local demo. No external icon library is used.
 
 **No external dependency:** All icons are local, inline SVG with no CDN or third-party asset.
+
+
+## Official logos (`vietcombank-logo.png`, `vietcombank-logo-white.png`, `vietcombank-mark.png`)
+
+- **Source:** https://www.vietcombank.com.vn (`/-/media/Project/VCB-Sites/VCB/Home-page/VCB-Logo/Logo-VCB-no-60.png`), fetched 2026-12-10.
+- `vietcombank-logo-white.png` is a derived all-white silhouette of the same artwork for dark/green footers.
+- `vietcombank-mark.png` is the emblem cropped from the same official artwork.
+
+These are Vietcombank's registered trademarks, displayed here solely in a clearly labeled local, non-commercial UI demo. No trademark permission is implied or granted; obtain written permission from Vietcombank before any public or commercial release.

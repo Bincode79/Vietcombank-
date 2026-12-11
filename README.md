@@ -43,6 +43,8 @@ Sau đó truy cập:
     ├── auth/login.html         # Đăng nhập VCB Digibank (chế độ Demo)
     ├── tra-cuu/index.html      # Tra cứu & kiểm tra trạng thái hồ sơ mở thẻ (khách hàng)
     ├── card-ops/index.html     # Điều phối trạng thái hồ sơ thẻ (nội bộ)
+    ├── legal/                  # Chính sách bảo mật & điều khoản sử dụng (tham khảo)
+    ├── cards/index.html        # Danh mục đầy đủ sản phẩm thẻ + bộ lọc
     ├── cards/dang-ky-the/      # 8 trang đăng ký mở thẻ trực tuyến
     └── news/                   # 8 trang chi tiết tin tức, ưu đãi và sự kiện
 ```

@@ -8,8 +8,10 @@
 
   // Gốc website suy ra từ vị trí file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
   const SITE_ROOT = (function() {
-    const el = document.currentScript;
-    return el && el.src ? el.src.replace(/assets\/js\/[^/]*$/, '') : '/';
+    const el = document.querySelector('script[src*="assets/js/api-client.js"]') || document.currentScript;
+    const src = el && el.src;
+    if (src) { try { return new URL('../../', src).href; } catch (e) {} }
+    return '/';
   })();
   function toSite(path) {
     if (!path || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path)) return path;
@@ -503,6 +505,14 @@
     news,
     cardOps,
     notifications,
+    supportInbox: () => apiFetch('/notifications/support'),
+    supportStatus: token => apiFetch('/notifications/support/status', { method: 'POST', body: JSON.stringify({ token }) }),
+    replyToSupport: (requestId, answer) => apiFetch('/notifications/support/reply', {
+      method: 'POST', body: JSON.stringify({ requestId, answer })
+    }),
+    sendSupportTopic: topic => apiFetch('/notifications/support', {
+      method: 'POST', body: JSON.stringify({ topic })
+    }),
     isLoggedIn,
     getCurrentUser,
     hasRole,

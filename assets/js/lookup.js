@@ -16,37 +16,22 @@
 
   const MODES = {
     phone: {
-      label: 'Số điện thoại đăng ký',
-      placeholder: '0900000000 (ví dụ)',
-      maxLength: 10,
-      inputMode: 'numeric',
       test: v => /^0(3|5|7|8|9)[0-9]{8}$/.test(v),
       error: 'Số điện thoại di động gồm 10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.',
       name: 'Số điện thoại',
-      mask: v => '•••• ' + v.slice(-4),
-      clean: v => v.replace(/\D/g, '')
+      mask: v => '•••• ' + v.slice(-4)
     },
     id: {
-      label: 'Số CCCD đăng ký',
-      placeholder: '012345678901 (ví dụ)',
-      maxLength: 12,
-      inputMode: 'numeric',
       test: v => /^[0-9]{12}$/.test(v) && !/^(\d)\1{11}$/.test(v),
       error: 'Số CCCD phải gồm đúng 12 chữ số.',
       name: 'CCCD',
-      mask: v => '•••• ' + v.slice(-4),
-      clean: v => v.replace(/\D/g, '')
+      mask: v => '•••• ' + v.slice(-4)
     },
     code: {
-      label: 'Mã hồ sơ',
-      placeholder: 'VCB-AB12CD (ví dụ)',
-      maxLength: 20,
-      inputMode: 'text',
       test: v => /^VCB-[A-Z0-9]{4,12}$/i.test(v),
       error: 'Mã hồ sơ có dạng VCB-XXXXXX (chữ và số, tối đa 20 ký tự).',
       name: 'Mã hồ sơ',
-      mask: v => v.toUpperCase(),
-      clean: v => v.toUpperCase().replace(/[^A-Z0-9-]/g, '')
+      mask: v => v.toUpperCase()
     }
   };
 
@@ -300,8 +285,8 @@
       '</div>';
   }
 
-  function renderResults(value, m) {
-    const cases = buildMockCases(value, modeKey());
+  function renderResults(value, m, key) {
+    const cases = buildMockCases(value, key);
     if (!cases.length) {
       renderEmpty(value, m);
       return;
@@ -320,14 +305,26 @@
       '<p class="lookup-results__note">Hỗ trợ khách hàng: <a href="tel:1900545413">1900 54 54 13</a>.</p>';
   }
 
-  function mode() {
-    const checked = form.querySelector('input[name="lookupBy"]:checked');
-    return MODES[checked ? checked.value : 'phone'] || MODES.phone;
-  }
-
-  function modeKey() {
-    const checked = form.querySelector('input[name="lookupBy"]:checked');
-    return checked ? checked.value : 'phone';
+  // Nhận diện loại tra cứu từ giá trị nhập: mã hồ sơ VCB-..., CCCD 12 số, hoặc SĐT 10 số.
+  function detectMode(raw) {
+    const v = raw.trim();
+    const upper = v.toUpperCase();
+    if (/^VCB-[A-Z0-9]{4,12}$/.test(upper)) {
+      return { key: 'code', m: MODES.code, value: upper };
+    }
+    if (/^[0-9]+$/.test(v)) {
+      if (v.length === 10) {
+        return MODES.phone.test(v)
+          ? { key: 'phone', m: MODES.phone, value: v }
+          : { error: MODES.phone.error };
+      }
+      if (v.length === 12) {
+        return MODES.id.test(v)
+          ? { key: 'id', m: MODES.id, value: v }
+          : { error: MODES.id.error };
+      }
+    }
+    return { error: 'Vui lòng nhập số điện thoại (10 số), số CCCD (12 số) hoặc mã hồ sơ (VD: VCB-AB12CD).' };
   }
 
   function setError(msg) {
@@ -336,44 +333,92 @@
     input.setAttribute('aria-invalid', String(Boolean(msg)));
   }
 
-  function applyMode() {
-    const m = mode();
-    label.textContent = m.label;
-    input.placeholder = m.placeholder;
-    input.maxLength = m.maxLength;
-    input.inputMode = m.inputMode;
-    input.value = m.clean(input.value).slice(0, m.maxLength);
-    setError('');
-    results.classList.add('hidden');
-  }
-
-  form.querySelectorAll('input[name="lookupBy"]').forEach(r => r.addEventListener('change', applyMode));
+  label.textContent = 'Thông tin tra cứu';
+  input.placeholder = 'Số điện thoại, CCCD hoặc mã hồ sơ';
 
   input.addEventListener('input', function() {
-    const m = mode();
-    this.value = m.clean(this.value).slice(0, m.maxLength);
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
     if (this.classList.contains('error')) setError('');
   });
 
   form.addEventListener('submit', function(e) {
     e.preventDefault();
-    const m = mode();
-    const value = input.value.trim();
-    if (!value) {
-      setError('Vui lòng nhập ' + m.label.toLowerCase() + '.');
+    const raw = input.value.trim();
+    if (!raw) {
+      setError('Vui lòng nhập số điện thoại, số CCCD hoặc mã hồ sơ.');
       input.focus();
       return;
     }
-    if (!m.test(value)) {
-      setError(m.error);
+    const detected = detectMode(raw);
+    if (detected.error) {
+      setError(detected.error);
       input.focus();
       return;
     }
     setError('');
     results.classList.remove('hidden');
-    renderResults(value, m);
-    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    results.innerHTML = '<p class="lookup-results__count">Đang kiểm tra hồ sơ...</p>';
+    lookupRemote(detected.value, detected.m, detected.key);
   });
 
-  applyMode();
+  // Ưu tiên tra cứu hồ sơ thật từ backend; lỗi mạng mới dùng dữ liệu minh họa.
+  async function lookupRemote(value, m, key) {
+    const API_BASE = (window.VCB_API_BASE || 'http://localhost:3000/api');
+    try {
+      const res = await fetch(API_BASE + '/cards/lookup?query=' + encodeURIComponent(value));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      const list = ((json.data || {}).applications || []).map(normalizeRemoteCase);
+      renderCaseList(value, m, list);
+    } catch (err) {
+      renderResults(value, m, key);
+    }
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function normalizeRemoteCase(app) {
+    const statusMap = {
+      submitted: 'RECEIVED',
+      received: 'RECEIVED',
+      under_review: 'UNDER_REVIEW',
+      supplement_required: 'SUPPLEMENT_REQUIRED',
+      approved: 'APPROVED',
+      rejected: 'REJECTED'
+    };
+    const sh = hashCode(String(app.id || ''));
+    const mapped = {
+      id: app.id,
+      product: app.product || 'Thẻ Vietcombank',
+      status: statusMap[String(app.status || '').toLowerCase()] || 'RECEIVED',
+      submittedAt: app.submittedAt ? new Date(app.submittedAt) : new Date(),
+      updatedAt: app.updatedAt ? new Date(app.updatedAt) : new Date(),
+      note: app.note || NOTES[sh % NOTES.length]
+    };
+    if (mapped.status === 'SUPPLEMENT_REQUIRED') {
+      mapped.missingDocs = MISSING_DOCS[sh % MISSING_DOCS.length];
+      mapped.deadline = addDays(new Date(), 5 + (sh % 10));
+    }
+    if (mapped.status === 'REJECTED') {
+      mapped.reason = app.note || REJECT_REASONS[sh % REJECT_REASONS.length];
+    }
+    return mapped;
+  }
+
+  function renderCaseList(value, m, cases) {
+    if (!cases.length) {
+      renderEmpty(value, m);
+      return;
+    }
+    const cards = cases.map(renderCase).join('');
+    results.innerHTML = '' +
+      '<div class="lookup-summary">' +
+        '<div>' +
+          '<p class="lookup-result__label">Kết quả kiểm tra</p>' +
+          '<p class="lookup-result__who">' + escapeHtml(m.name) + ' ' + escapeHtml(m.mask(value)) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<p class="lookup-results__count">Tìm thấy <strong>' + cases.length + '</strong> hồ sơ</p>' +
+      cards +
+      '<p class="lookup-results__note">Hỗ trợ khách hàng: <a href="tel:1900545413">1900 54 54 13</a>.</p>';
+  }
 })();

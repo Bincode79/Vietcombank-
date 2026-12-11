@@ -201,6 +201,20 @@
     height: 18px;
   }
 
+  /* Support inbox (admin-only section) */
+  .card-ops-body #supportInbox {
+    padding: 14px;
+  }
+  .card-ops-body #supportInbox #supportItems li {
+    font-size: 12.5px;
+  }
+  .card-ops-body #supportInbox #supportItems select,
+  .card-ops-body #supportInbox #supportItems button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+
   /* Case Table: stacked cards ≤576px, keep table ≥768px */
 }
 

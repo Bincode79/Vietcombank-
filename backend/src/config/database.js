@@ -232,6 +232,7 @@ export async function initDb() {
       employment_info TEXT,
       status TEXT DEFAULT 'submitted' CHECK (status IN ('submitted', 'under_review', 'approved', 'rejected', 'cancelled', 'supplement_required')),
       review_notes TEXT,
+      customer_note TEXT,
       reference_id TEXT UNIQUE NOT NULL,
       submitted_at TEXT DEFAULT (datetime('now')),
       reviewed_at TEXT,
@@ -311,6 +312,11 @@ export async function initDb() {
   `);
 
   // Settings table
+  await database.exec(`CREATE TABLE IF NOT EXISTS support_replies (
+    request_id TEXT PRIMARY KEY,
+    message TEXT NOT NULL
+  )`);
+
   await database.exec(`
     CREATE TABLE IF NOT EXISTS user_settings (
       id TEXT PRIMARY KEY,
@@ -394,6 +400,14 @@ export async function initDb() {
     }
     if (!caseColumns.some(c => c.name === 'deadline')) {
       await database.exec(`ALTER TABLE card_ops_cases ADD COLUMN deadline TEXT`);
+    }
+  }
+
+  // card_applications: customer_note (thông báo hiển thị cho khách hàng)
+  {
+    const appColumns = await database.all(`PRAGMA table_info(card_applications)`);
+    if (!appColumns.some(c => c.name === 'customer_note')) {
+      await database.exec(`ALTER TABLE card_applications ADD COLUMN customer_note TEXT`);
     }
   }
 

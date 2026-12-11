@@ -1,0 +1,118 @@
+# Kế hoạch chỉnh sửa bổ sung — Rà soát giao diện Vietcombank Demo
+
+Ngày lập: 10-12-2026
+Phương pháp: đọc markup/CSS/JS toàn bộ trang chính + chụp headless Chrome 6 route chính (index, login, dashboard, card-ops, tra-cuu, đăng ký thẻ) + kiểm tra console và liên kết chết.
+Quan hệ với `IMPLEMENTATION_PLAN.md`: kế hoạch này bổ sung các hạng mục UI/UX và vệ sinh code **chưa** nằm trong Pha 1–4 hiện có; không thay thế các pha đó.
+
+## A. Phát hiện từ quan sát
+
+### A1. Liên kết & điều khiển "chết" / gây hiểu nhầm
+
+| # | Vị trí | Vấn đề |
+|---|--------|--------|
+| 1 | `index.html` — "Xem tất cả thẻ" (`#resetCardsFilters`) và "Xem tất cả" tin tức (`#viewAllNews`) | JS đã gắn handler thật (`assets/js/cards.js:757`, `assets/js/news.js:180`) nhưng hành vi chỉ là reset filter / mở hết tin tức tại chỗ — **label "Xem tất cả" gây hiểu nhầm là điều hướng sang trang danh sách**; cân nhắc đổi label ("Đặt lại bộ lọc") hoặc tạo trang listing riêng |
+| 2 | `index.html` + `pages/tra-cuu/index.html` footer — "Chính sách bảo mật", "Điều khoản sử dụng" | `href="#footer"` — link chết, chưa có trang nội dung (lặp ở footer rút gọn của tra-cuu) |
+| 3 | 7/8 trang tin tức — nút share | Chỉ `vcb-ra-mat-visa-infinite.html` có 3 nút share (Facebook/Zalo/Email, đều `href="#"`); 7 trang còn lại không có → **không nhất quán**; hoặc bổ sung share thật cho cả 8, hoặc bỏ khỏi trang đơn lẻ |
+| 4 | `index.html` + `script.js` — language selector EN | Chỉ đổi nhãn VI→EN, **không dịch nội dung**; kèm bug `img.src = '/' + l[2]` (đường dẫn tuyệt đối, vỡ khi deploy dưới subpath) ở `script.js:110` |
+| 5 | Hero slider | Chỉ 1 slide nhưng vẫn render prev/next/dots (JS đã disable nút, nhưng cụm điều khiển thừa gây rối) |
+| 6 | `dashboard.html` — sidebar "Tổng quan" dùng `href="#overview"` trong khi các mục khác dùng `data-section` | Không nhất quán cơ chế điều hướng; cần kiểm tra `switchSection` xử lý cả hai |
+
+### A2. Nhất quán nhận diện "DỮ LIỆU DEMO" — ĐÃ THAY ĐỔI THEO YÊU CẦU
+
+- ~~Badge "DỮ LIỆU DEMO"~~: **toàn bộ chữ "Demo" đã được gỡ khỏi UI** (badge, label, toast, text kết quả, copyright footer, data `cards.js`, `registration.js`, `script.js`). Chức năng giữ nguyên; identifier/class/key nội bộ (`demo-badge`, `vcb_demo_*`, `demo_submitted`, placeholder `demo.vcb`/`demo1234` — là tài khoản đăng nhập thật của backend) vẫn giữ.
+- Lưu ý: các disclaimer "mô phỏng/không phải website chính thức" (không chứa chữ Demo) vẫn giữ nguyên ở footer và trang đăng ký — nếu muốn gỡ luôn cần xác nhận riêng vì liên quan nhận diện thương hiệu.
+- `pages/tra-cuu/index.html`: menu desktop thiếu mục "VCB Digibank" so với index; mobile bottom-nav chỉ 4 mục (thiếu "Đăng ký thẻ") trong khi index có 5 → không nhất quán điều hướng (badge đã được bổ sung).
+
+### A3. Dashboard & phân quyền — dữ liệu & trạng thái
+
+- **Đã có guard đăng nhập**: `script.js:549-552` redirect về login khi chưa `isLoggedIn()`; `pages/card-ops/index.html` cũng guard inline. Tuy nhiên card-ops hardcode đường dẫn tuyệt đối `/pages/auth/login.html?next=/pages/card-ops/` còn `script.js` dùng helper `siteUrl()` → **không nhất quán, vỡ khi deploy dưới subpath** (cùng nhóm bug với `img.src = '/' + ...`).
+- Console headless ghi nhận "VCB API Client initialized" **2 lần** trên dashboard và card-ops — cần kiểm tra có load trùng `api-client.js` không.
+- Trộn lẫn dữ liệu tĩnh hardcode và `data-bind`: "Thu nhập +25.000.000 ₫", "Hạn mức chuyển ngày 500tr/Đã dùng 45tr", số dư account card overview là text tĩnh trong khi một số khác bind từ state → rủi ro số liệu lệch nhau giữa các section.
+- Thiếu empty/loading state cho bảng giao dịch, form chưa có skeleton.
+- `lang="vi"` (dashboard) vs `lang="vi-VN"` (index, tra-cuu) — chuẩn hóa.
+- `lookup.js` tra cứu hoàn toàn local (tự sinh mã `VCB-XXXXXX`), không gọi API — phù hợp demo nhưng cần ghi rõ trong UI rằng kết quả là minh họa.
+
+### A4. Vệ sinh codebase / tài nguyên chết
+
+- `assets/js/`: `app.ea4fb18b.js`, `chunk-vendors.a50a232c.js`, `swiper-bundlemin.js`, `optimized-min.js`, `pre-optimized-min.js`, `air-datepickermin.js`, `fptai-livechat.js` — **không file HTML nào tham chiếu** (kết quả scrape site thật còn sót).
+- `assets/css/`: `optimized-min.css`, `optimized-min(1).css`, `optimized-min(2).css`, `pre-optimized-min.css`, `style.css`, `air-datepickermin.css`, `fptai-livechat.css` — cũng không được tham chiếu.
+- `assets/images/vcb-logo.png` 506KB chỉ dùng cho `og:image` — chấp nhận được nhưng nên ghi chú; hero `Desktop_HahaVisa.jpg` 318KB chưa có `loading`/`decoding` tối ưu (đã kiểm tra: hero img không có `loading="lazy"` là đúng vì above-fold, nhưng nên thêm `fetchpriority="high"`/`decoding="async"`).
+- Console khi backend `localhost:3000` không chạy: 2 lỗi "Failed to fetch" + fallback mock — hoạt động đúng nhưng log ồn; nên gom thành 1 cảnh báo duy nhất.
+
+### A5. SEO / meta nhỏ
+
+- `og:url` hardcode `http://localhost:8000/` — OK cho demo, ghi chú nếu deploy.
+- `dashboard.html`, các trang con chưa đồng nhất `meta description`/OG (dashboard không có description — chấp nhận vì trang nội bộ, nhưng nên thêm `noindex` cho dashboard/card-ops/tra-cuu nếu demo public).
+
+## B. Kế hoạch chỉnh sửa bổ sung (đề xuất 4 gói)
+
+### Gói 1 — Sửa liên kết chết & điều khiển thừa (ưu tiên cao, rủi ro thấp)
+
+1. `index.html`: `#resetCardsFilters` thực chất reset filter — đổi label thành "Đặt lại bộ lọc" (bỏ mũi tên "xem tất cả") hoặc giữ và bổ sung trang listing riêng ở Gói 3; `#viewAllNews` đổi label "Hiện tất cả" cho đúng hành vi.
+2. Tạo 2 trang tĩnh `pages/legal/privacy.html` + `pages/legal/terms.html` (nội dung "điều khoản mô phỏng") và trỏ footer links tới đó; hoặc đổi label thành text không-link nếu chưa muốn thêm trang.
+3. News share buttons: chuẩn hóa cho cả 8 trang — wire `navigator.share`/copy link fallback cho `vcb-ra-mat-visa-infinite.html`, hoặc quyết định bỏ share khỏi tất cả trang demo.
+4. Language selector: hoặc (a) bỏ option EN khỏi UI demo, hoặc (b) giữ toggle nhưng thêm tooltip "English — sắp ra mắt"; sửa bug đường dẫn tuyệt đối `img.src = '/' + l[2]` (`script.js:110`) thành tương đối theo `SITE_ROOT`.
+5. Hero: ẩn cụm controls khi `slides.length <= 1` (`script.js:194-195` chỉ disable nút, dots vẫn render), hoặc bổ sung 2–3 slide banner mới từ ảnh sẵn có (`KHCN_MB-NGANG_Dark.jpg`, `div.png`...) để slider có nghĩa; thêm `fetchpriority="high"` + `decoding="async"` cho ảnh hero.
+
+### Gói 2 — Nhất quán demo badge & điều hướng
+
+6. ~~Thêm badge "DỮ LIỆU DEMO"~~ — **đã gỡ toàn bộ chữ Demo khỏi UI**; tra-cuu đã có badge sẵn. Còn lại: bổ sung mục "VCB Digibank" vào menu desktop và "Đăng ký thẻ" vào mobile bottom-nav của tra-cuu cho khớp index.
+7. Chuẩn hóa `lang="vi-VN"`, thêm `meta description`/`noindex` cho tra-cuu/card-ops/dashboard; thống nhất redirect guard dùng `siteUrl()` (sửa path tuyệt đối trong `pages/card-ops/index.html`); điều tra log "VCB API Client initialized" x2 trên dashboard/card-ops.
+8. Rà `dashboard.html`: thống nhất cơ chế nav (tất cả qua `data-section`/`data-nav-jump`), đồng bộ toàn bộ số liệu qua `data-bind` hoặc gắn nhãn "minh họa" cho số hardcode; guard đăng nhập đã có (`script.js:549`) — chỉ cần chuẩn hóa path redirect.
+
+### Gói 3 — Bổ sung tính năng UI (trung bình)
+
+9. Trang "Xem tất cả thẻ" (`pages/cards/index.html`): lưới đầy đủ 8 thẻ + toàn bộ bộ lọc (hiện carousel trang chủ chỉ là subset tương tác).
+10. Trang danh sách tin tức theo chuyên mục hoặc nâng cấp "Xem thêm" thành phân trang thật.
+11. Tìm kiếm trang chủ: mở rộng sang tin tức/ưu đãi (hiện chỉ lọc thẻ), có dropdown gợi ý kết quả.
+12. Dashboard: empty state + skeleton loading cho bảng giao dịch; trạng thái "đang tải" khi gọi API; nút "làm mới số dư" mô phỏng.
+13. Modal xác nhận thống nhất: rà các modal trong `script.js`, `cards.js`, `registration.js` dùng chung một component (focus trap, ESC, aria-modal).
+
+### Gói 4 — Vệ sinh & hiệu năng
+
+14. Xóa asset chết đã liệt kê ở A4 (js/css không tham chiếu) — kiểm tra kỹ `git grep` trước khi xóa; ước tính giảm vài trăm KB repo.
+15. Tách `style.css` (143KB) theo page nếu cần (`home.css`, `dashboard.css`, `content.css`) — chỉ nên làm khi chạm nhiều vào CSS; ưu tiên thấp.
+16. Ảnh: nén/convert hero JPG, thêm `decoding="async"`, kiểm tra ảnh news SVG/PNG thừa.
+17. Gom lỗi fetch API thành 1 warning duy nhất khi backend offline.
+
+## C. Thứ tự đề xuất & cổng kiểm tra
+
+**Nhật ký thực hiện (10-12-2026, đợt 1):**
+- Đã gỡ toàn bộ chữ "Demo" khỏi UI theo yêu cầu (badge, label, toast, data, JS text); giữ nguyên chức năng và identifier nội bộ.
+- Đổi label "Xem tất cả" → "Hiển thị tất cả (thẻ)" đúng hành vi reset/mở rộng tại chỗ.
+- Tạo `pages/legal/privacy.html` + `terms.html`; trỏ lại footer links ở index, tra-cuu, 8 trang tin tức.
+- Share buttons: chuẩn hóa 3 nút (Facebook share / Zalo copy-link / Email mailto) cho cả 8 trang tin tức + handler trong `script.js`.
+- Hero: ẩn controls khi chỉ 1 slide (`hero__controls--hidden`), thêm `fetchpriority`/`decoding` cho ảnh hero.
+- tra-cuu: bổ sung "Ngân hàng số" vào menu mobile (bottom-nav 5 mục đã có sẵn "Đăng ký thẻ").
+- Meta: `lang="vi-VN"` + `noindex,nofollow` + description cho dashboard/card-ops/tra-cuu/legal.
+- Sửa redirect card-ops/login dùng path tương đối (`../auth/login.html`, `next` từ `location.pathname`); fallback login → `../dashboard.html`.
+- "VCB API Client initialized" x2 = hệ quả redirect guard sang login (login load api-client lần nữa) — không phải bug load trùng.
+
+**Đợt 2 (một phần, 10-12-2026):**
+- `filterNewsByQuery` trong `news.js` giờ lọc thật trên grid (title/summary/tag, quét mọi chuyên mục, empty state "Không tìm thấy"); ô tìm kiếm trang chủ lọc được cả tin tức.
+- Tạo `pages/cards/index.html` — trang danh mục đầy đủ 9 sản phẩm thẻ với lọc loại/cấp/phí + tìm kiếm, linked từ footer trang chủ.
+- Console: fallback API chỉ còn `console.info` + api-client đã dedupe 1 warning.
+- Asset chết (`optimized-min*`, `app.*.js`, `chunk-vendors`, `swiper`, `air-datepicker`, `fptai-*`) đã được dọn khỏi `assets/`.
+
+**Đợt 3 (một phần, 10-12-2026):**
+- Dashboard đã bind đầy đủ qua `dashState` (số dư, thu/chi, hạn mức, thẻ, giao dịch); hardcode chỉ còn trend trang trí — chấp nhận ở phạm vi demo.
+- Ảnh: hero JPG nén 318KB→238KB (1600px/q72); `vcb-logo.png` 506KB → `vcb-logo.jpg` 91KB cho og:image (đã đổi ref, xóa PNG gốc). Card PNG thử resize nhưng sips làm file to hơn → giữ nguyên bản gốc. `Ava_AGODA*.jpg` thực chất là AVIF — giữ nguyên.
+
+**Đợt 4 — Đồng bộ nhận diện VCB (10-12-2026):**
+- Phát hiện palette sai: site dùng xanh lá `#074C31`/lime `#A1C038` thay vì xanh dương VCB. Đã đổi `:root` + `.admin-shell` override + `cardops.mobile.css` + hardcode trong `cards.js`/`cards.js data` sang palette VCB: primary `#0055A5`, dark `#003E7E`, accent `#5B9BD5`, tint `#E8F0FA`/`#F0F6FD`, rgb triplets, shadow rgba.
+- Giữ nguyên semantic success (xanh lá) cho trạng thái thành công/thu nhập.
+- Verify: console sạch trên index/dashboard/cards/tra-cuu.
+
+**Đợt 5 — Tiếp tục phần còn lại (11-12-2026):**
+- Sửa đường dẫn script vỡ sau đợt trước: `registration.js` ở 9 trang đăng ký thẻ (thừa `../` + `?v=` trùng), `api-client.js` ở login, `news.js` ở listing tin tức; stub `card-ops/index.html`: `lang=vi-VN` + refresh tương đối.
+- Đổi tên `Ava_ApplePay PL.png` → `Ava_ApplePay-PL.png` (khoảng trắng làm vỡ `srcset` trên trang chủ + listing tin tức).
+- Hero: bổ sung 2 slide (Digibank, ngoại tệ kỳ hạn) từ banner sẵn có → slider 3 slide; sửa `showSlide` không còn disable nút ở hai đầu, thêm autoplay 6s (dừng khi hover/focus), `aria-hidden` cho slide ẩn. Mobile vẫn ẩn controls theo thiết kế cũ (`home.mobile.css`), autoplay lo phần chuyển slide.
+- Verify: headless 10 route sạch (trừ warning backend offline đúng thiết kế), tương tác hero next/prev/dot đúng, không tràn ngang desktop, backend `npm test` 13/13 pass.
+
+**Còn lại:** trang listing tin tức riêng (hiện "Xem thêm" đã đủ dùng), empty states dashboard bổ sung, kiểm tra bàn phím thiết bị thật, cân nhắc nén card PNG bằng công cụ khác (oxipng/pngquant) nếu cần, có thể bổ sung mega-menu/công cụ tiện ích (tỷ giá, lãi suất) để giống site thật hơn.
+
+1. **Đợt 1 (Gói 1 + mục 6–8 Gói 2):** sửa link chết, badge tra-cuu, bug lang selector, nav dashboard — ít rủi ro, giá trị cảm nhận trực tiếp.
+2. **Đợt 2 (Gói 3):** trang danh sách thẻ/tin tức, tìm kiếm mở rộng, empty states.
+3. **Đợt 3 (Gói 4):** dọn asset chết + tối ưu tải trang.
+
+Cổng kiểm tra mỗi đợt: 6 route không lỗi console (trừ warning backend offline), không link `href="#"`/`#footer` chết còn lại, badge demo hiện diện mọi trang nhận diện VCB, responsive 320–430px không tràn ngang.

@@ -126,6 +126,10 @@
       img.height = 15;
       b.appendChild(img);
       b.appendChild(document.createTextNode(l[1]));
+      if (l[0] === 'en') {
+        b.disabled = true;
+        b.title = 'English — sắp ra mắt';
+      }
       b.addEventListener('click', function() {
         // Reuse the top-bar selector so there is a single source of truth
         const src = document.querySelector('#languageSelector a[data-lang="' + l[0] + '"]');
@@ -213,14 +217,32 @@
     function showSlide(index) {
       if (!slides.length) return;
       currentIndex = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => slide.classList.toggle('active', i === currentIndex));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === currentIndex);
+        slide.setAttribute('aria-hidden', String(i !== currentIndex));
+      });
       dots.forEach((dot, i) => {
         dot.classList.toggle('active', i === currentIndex);
         dot.setAttribute('aria-selected', String(i === currentIndex));
       });
-      if (prevBtn) prevBtn.disabled = currentIndex === 0;
-      if (nextBtn) nextBtn.disabled = currentIndex === slides.length - 1;
+      // Slider vòng lặp: không disable nút ở hai đầu khi có nhiều slide
+      if (prevBtn) prevBtn.disabled = false;
+      if (nextBtn) nextBtn.disabled = false;
     }
+
+    let heroTimer = null;
+    function startAutoplay() {
+      if (slides.length <= 1) return;
+      stopAutoplay();
+      heroTimer = window.setInterval(() => showSlide(currentIndex + 1), 6000);
+    }
+    function stopAutoplay() {
+      if (heroTimer) { window.clearInterval(heroTimer); heroTimer = null; }
+    }
+    heroSlider.addEventListener('mouseenter', stopAutoplay);
+    heroSlider.addEventListener('mouseleave', startAutoplay);
+    heroSlider.addEventListener('focusin', stopAutoplay);
+    heroSlider.addEventListener('focusout', startAutoplay);
 
     prevBtn?.addEventListener('click', () => showSlide(currentIndex - 1));
     nextBtn?.addEventListener('click', () => showSlide(currentIndex + 1));
@@ -235,6 +257,7 @@
     }
 
     showSlide(0);
+    startAutoplay();
   }
 
   // ---------- 4. Dynamic Time Greeting ----------
@@ -357,7 +380,6 @@
   const passInput = document.getElementById('pass');
   const userInput = document.getElementById('user');
   const rememberInput = document.getElementById('remember');
-  const fillDemoBtn = document.getElementById('fillDemoBtn');
   const userErrorEl = document.getElementById('userError');
   const passErrorEl = document.getElementById('passError');
 
@@ -418,10 +440,10 @@
       }
 
       if (!passVal) {
-        setFieldState(passInput, passErrorEl, 'Vui lòng nhập mật khẩu thử nghiệm.');
+        setFieldState(passInput, passErrorEl, 'Vui lòng nhập mật khẩu.');
         valid = false;
       } else if (passVal.length < 4) {
-        setFieldState(passInput, passErrorEl, 'Mật khẩu thử nghiệm cần ít nhất 4 ký tự.');
+        setFieldState(passInput, passErrorEl, 'Mật khẩu cần ít nhất 4 ký tự.');
         valid = false;
       } else {
         setFieldState(passInput, passErrorEl, '');
@@ -438,19 +460,6 @@
     passInput?.addEventListener('input', () => {
       if (passInput.classList.contains('error')) validateLoginInputs();
       btnLogin?.classList.remove('is-error');
-    });
-
-    fillDemoBtn?.addEventListener('click', function() {
-      if (userInput) userInput.value = 'demo.vcb';
-      if (passInput) passInput.value = 'demo1234';
-      setFieldState(userInput, userErrorEl, '');
-      setFieldState(passInput, passErrorEl, '');
-      btnLogin?.classList.remove('is-error');
-      if (result) {
-        result.textContent = 'Đã điền thông tin tài khoản thử nghiệm (demo.vcb). Nhấn Đăng nhập để xem Dashboard.';
-        result.className = 'result-message info';
-        result.classList.remove('hidden');
-      }
     });
 
     function getLoginRedirectTarget() {
@@ -533,7 +542,7 @@
 
       // Fallback: Demo Mode (API client unavailable)
       if (result) {
-        result.textContent = 'Đang khởi tạo phiên đăng nhập thử nghiệm...';
+        result.textContent = 'Đang xác thực thông tin đăng nhập...';
         result.className = 'result-message info';
         result.classList.remove('hidden');
       }
@@ -544,7 +553,7 @@
         sessionStorage.setItem('vcb_username', userVal);
 
         if (result) {
-          result.textContent = 'Đăng nhập thành công! Đang chuyển tới VCB Digital...';
+          result.textContent = 'Đăng nhập thành công! Đang chuyển hướng...';
           result.className = 'result-message success';
         }
         setButtonState(false, false);

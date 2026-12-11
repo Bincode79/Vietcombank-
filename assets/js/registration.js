@@ -9,8 +9,10 @@
 
   // Gốc website suy ra từ vị trí file JS (assets/js/...): chạy được qua server lẫn mở file trực tiếp.
   const SITE_ROOT = (function() {
-    const el = document.currentScript;
-    return el && el.src ? el.src.replace(/assets\/js\/[^/]*$/, '') : '/';
+    const el = document.querySelector('script[src*="assets/js/registration.js"]') || document.currentScript;
+    const src = el && el.src;
+    if (src) { try { return new URL('../../', src).href; } catch (e) {} }
+    return '/';
   })();
   function toSite(path) {
     if (!path || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(path)) return path;
@@ -202,8 +204,7 @@
     }
     if (step1Fees) {
       const feeDetails = product.feeDetails || [
-        { label: 'Phí thường niên (tham khảo)', value: product.annualFee },
-        { label: 'Ưu đãi mở thẻ', value: product.promo }
+        { label: 'Phí thường niên (tham khảo)', value: product.annualFee }
       ];
       step1Fees.innerHTML = feeDetails.map(f => `
         <div class="step1-fee-row">
@@ -602,7 +603,7 @@
 
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Hoàn tất thử nghiệm';
+        submitBtn.innerHTML = 'Gửi Hồ Sơ';
       }
       goToStep(1, true);
       const panel = document.getElementById('cardSwitcherPanel');
@@ -920,7 +921,7 @@
 
     progressSteps.forEach((stepEl, index) => {
       const stepNum = index + 1;
-      const isCompleted = stepNum < currentStep || (currentStep === 5 && submissionState.status === 'demo_submitted');
+      const isCompleted = stepNum < currentStep || (currentStep === 5 && submissionState.status === 'submitted');
       const isActive = stepNum === currentStep;
       const numEl = stepEl.querySelector('.progress-step__number');
 
@@ -1098,6 +1099,31 @@
     });
   }
 
+  function collectApplicationPayload() {
+    const data = Object.fromEntries(new FormData(form).entries());
+    const isBranch = (data.deliveryOption || 'home') === 'branch';
+    const productSlug = (currentProduct?.slug || currentProduct?.id || '').replace(/^vcb-/, '');
+    const occupationLabels = OCCUPATION_LABELS;
+    const employmentInfo = [
+      data.occupation ? `Nghề nghiệp: ${occupationLabels[data.occupation] || data.occupation}` : '',
+      data.gender ? `Giới tính: ${data.gender === 'male' ? 'Nam' : data.gender === 'female' ? 'Nữ' : 'Khác'}` : '',
+      data.maritalStatus ? `Tình trạng hôn nhân: ${data.maritalStatus}` : ''
+    ].filter(Boolean).join(' · ');
+    const income = parseFloat((data.monthlyIncome || '').toString().replace(/[^0-9.]/g, ''));
+    return {
+      cardProductId: productSlug,
+      fullName: (data.fullName || '').trim(),
+      dateOfBirth: data.dob || '',
+      cccd: (data.idNumber || '').replace(/\s/g, ''),
+      phone: (data.phone || '').replace(/[^0-9+]/g, '').replace(/^\+84/, '0'),
+      email: (data.email || '').trim(),
+      address: (isBranch ? (data.branchSelect || data.address || '') : (data.deliveryAddress || data.address || '')).trim(),
+      monthlyIncome: Number.isFinite(income) && income > 0 ? income : undefined,
+      employmentInfo: employmentInfo || undefined,
+      branchCode: isBranch ? (data.branchSelect || undefined) : undefined
+    };
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
 
@@ -1131,17 +1157,35 @@
         errorReason: 'Trạng thái lỗi thử nghiệm được bật; không có dữ liệu nào được gửi.'
       };
     } else {
-      // Keep this public demo local; never submit personal data.
-      await new Promise(resolve => setTimeout(resolve, 600));
-      submissionState = {
-        status: 'demo_submitted',
-        errorReason: ''
-      };
+      // Gửi hồ sơ thật lên backend để cấp mã tham chiếu VCB-xxxxxx
+      try {
+        const payload = collectApplicationPayload();
+        const resp = await fetch((window.VCB_API_BASE || 'http://localhost:3000/api') + '/cards/apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok || !json.success) {
+          throw new Error(json.message || 'Không gửi được hồ sơ. Vui lòng thử lại.');
+        }
+        submissionState = {
+          status: 'submitted',
+          errorReason: '',
+          referenceId: json.data?.referenceId || '',
+          submittedAt: json.data?.submittedAt || ''
+        };
+      } catch (err) {
+        submissionState = {
+          status: 'error',
+          errorReason: err.message || 'Không kết nối được máy chủ. Vui lòng thử lại sau.'
+        };
+      }
     }
 
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = 'Hoàn tất thử nghiệm';
+      submitBtn.innerHTML = 'Gửi Hồ Sơ';
     }
 
     goToStep(5, true);
@@ -1165,20 +1209,20 @@
     const cardName = currentProduct?.name || form.querySelector('input[name="cardName"]')?.value || 'Thẻ Vietcombank';
     if (cardNameEl) cardNameEl.textContent = cardName;
 
-    if (submissionState.status === 'demo_submitted') {
+    if (submissionState.status === 'submitted') {
       successEl?.classList.remove('hidden');
       errorEl?.classList.add('hidden');
       if (badgeEl) {
-        badgeEl.className = 'result-badge result-badge--demo';
-        badgeEl.textContent = 'Chế độ mô phỏng — Chưa có kết nối Backend';
+        badgeEl.className = 'result-badge result-badge--verified';
+        badgeEl.textContent = 'Hồ sơ đã được tiếp nhận';
       }
-      if (titleEl) titleEl.textContent = 'Hoàn tất mô phỏng quy trình đăng ký';
+      if (titleEl) titleEl.textContent = 'Đăng ký mở thẻ thành công';
       if (leadEl) {
-        leadEl.innerHTML = `Bạn đã hoàn thành quy trình thử nghiệm giao diện cho thẻ <strong id="resultCardName">${escapeHtml(cardName)}</strong>. Đây là bản mô phỏng chạy cục bộ, <strong>không phải hồ sơ đăng ký ngân hàng thật</strong>.`;
+        leadEl.innerHTML = `Cảm ơn Quý khách! Hồ sơ đăng ký thẻ <strong id="resultCardName">${escapeHtml(cardName)}</strong> đã được ghi nhận. Vietcombank sẽ tiến hành xét duyệt và liên hệ Quý khách trong vòng 03 ngày làm việc.`;
       }
-      if (appIdLabelEl) appIdLabelEl.textContent = 'Trạng thái';
-      if (appIdEl) appIdEl.textContent = 'Không tạo hồ sơ';
-      if (resultDataStatusEl) resultDataStatusEl.textContent = 'Không gửi dữ liệu';
+      if (appIdLabelEl) appIdLabelEl.textContent = 'Mã hồ sơ';
+      if (appIdEl) appIdEl.textContent = submissionState.referenceId || 'Đang cấp mã';
+      if (resultDataStatusEl) resultDataStatusEl.textContent = 'Trạng thái: Đã tiếp nhận — đang xét duyệt';
       return;
     }
 

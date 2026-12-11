@@ -45,7 +45,7 @@ const NEWS_DATA = [
       <p>API chuẩn quốc tế kết nối với 50+ đối tác: điện tử, viễn thông, bảo hiểm, đầu tư, thương mại điện tử. Thanh toán một chạm, nạp ví điện tử, trả góp 0% ngay trên ứng dụng.</p>
     `,
     category: 'news',
-    thumbnail: '/assets/images/news/news-digibank-5.svg',
+    thumbnail: '/assets/images/banners/Desk_AVA_GD-hoan-doi-ngoai-te.avif',
     author: 'Ban Quản trị VCB Digibank',
     status: 'published',
     publishedAt: '2025-02-20T09:30:00.000Z'
@@ -103,7 +103,7 @@ const NEWS_DATA = [
       <p>Từ 21 tuổi, thu nhập từ 50 triệu VNĐ/tháng, lịch sử tín dụng tốt. Hồ sơ được xét duyệt ưu tiên trong 24h.</p>
     `,
     category: 'promotion',
-    thumbnail: '/assets/images/news/news-visa-infinite-launch.svg',
+    thumbnail: '/assets/images/banners/Tablet_Hero-banner_thi-truong-von.avif',
     author: 'Phòng Thẻ & Thanh toán',
     status: 'published',
     publishedAt: '2025-04-01T08:00:00.000Z'
@@ -160,7 +160,7 @@ const NEWS_DATA = [
       <p>Thanh toán bằng thẻ Visa/Mastercard Vietcombank trên website/app Trip.com. Mã ưu đãi tự động áp dụng khi chọn thanh toán thẻ VCB. Chương trình có hiệu lực đến 31/12/2025.</p>
     `,
     category: 'promotion',
-    thumbnail: '/assets/images/news/promo-tripcom.svg',
+    thumbnail: '/assets/images/banners/TABLET_DOC_Mang-luoi.avif',
     author: 'Phòng Thẻ & Thanh toán',
     status: 'published',
     publishedAt: '2025-05-15T10:00:00.000Z'
@@ -185,7 +185,7 @@ const NEWS_DATA = [
       <p>Thêm thẻ VCB vào Apple Wallet, chọn Apple Pay tại quầy thanh toán Phúc Long. Ưu đãi tự động áp dụng. Không giới hạn thẻ Visa/Mastercard/Debit/Prepaid VCB.</p>
     `,
     category: 'promotion',
-    thumbnail: '/assets/images/news/promo-applepay-phuclong.svg',
+    thumbnail: '/assets/images/Ava_ApplePay-PL.png',
     author: 'Phòng Thẻ & Thanh toán',
     status: 'published',
     publishedAt: '2025-06-01T08:00:00.000Z'

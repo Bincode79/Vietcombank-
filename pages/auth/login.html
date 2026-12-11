@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Đăng nhập VCB Digibank - Ngân hàng số Vietcombank.">
   <title>Đăng nhập | VCB Digibank</title>
-  <link rel="stylesheet" href="../../style.css">
-  <link rel="stylesheet" href="../../assets/css/pages/app.mobile.css">
-  <link rel="shortcut icon" href="../../assets/images/brands/vietcombank-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../style.css?v=nav-pro-6">
+  <link rel="stylesheet" href="../../assets/css/pages/app.mobile.css?v=nav-pro-6">
+  <link rel="shortcut icon" href="../../assets/images/brands/vietcombank-mark.png" type="image/png">
 </head>
 <body class="login-page has-bottom-nav">
 
@@ -34,7 +34,7 @@
       <div class="container">
         <div class="main-nav__wrapper">
           <a href="../../index.html" class="main-nav__logo" aria-label="Vietcombank - Trang chủ">
-            <img src="../../assets/images/brands/vietcombank-logo.svg" alt="Vietcombank" width="128" height="44" class="brand-logo brand-logo--header">
+            <img src="../../assets/images/brands/vietcombank-logo.png" alt="Vietcombank" width="128" height="44" class="brand-logo brand-logo--header">
           </a>
 
           <ul class="main-nav__menu" role="menubar">
@@ -83,25 +83,24 @@
       <div class="login-card">
         <div class="login-card__brand">
           <div class="logo-wrapper">
-            <img src="../../assets/images/brands/vietcombank-logo.svg" alt="Vietcombank" class="logo brand-logo brand-logo--login">
+            <img src="../../assets/images/brands/vietcombank-logo.png" alt="Vietcombank" class="logo brand-logo brand-logo--login">
           </div>
         </div>
 
         <h1 id="loginTitle" class="page-title">VCB Digibank</h1>
-        <p class="page-subtitle">Đăng nhập demo — Không dùng thông tin thật</p>
-        <span class="demo-badge">DỮ LIỆU DEMO</span>
+        <p class="page-subtitle">Đăng nhập tài khoản VCB Digibank của bạn</p>
 
         <form id="loginForm" class="login-form" novalidate>
           <div class="form-group">
             <label for="user" class="form-label">
-              Tên đăng nhập demo / SĐT / Email <span class="required" aria-hidden="true">*</span>
+              Tên Đăng Nhập <span class="required" aria-hidden="true">*</span>
             </label>
             <input
               type="text"
               id="user"
               name="user"
               class="form-input"
-              placeholder="VD: demo.vcb hoặc 0901234567"
+              placeholder="Nhập tên đăng nhập, SĐT hoặc Email"
               required
               autocomplete="username"
               aria-required="true"
@@ -111,7 +110,7 @@
 
           <div class="form-group">
             <label for="pass" class="form-label">
-              Mật khẩu demo <span class="required" aria-hidden="true">*</span>
+              Mật khẩu <span class="required" aria-hidden="true">*</span>
             </label>
             <div class="password-input-wrapper">
               <input
@@ -119,7 +118,7 @@
                 id="pass"
                 name="pass"
                 class="form-input"
-                placeholder="VD: demo1234 (tối thiểu 4 ký tự)"
+                placeholder="Nhập mật khẩu"
                 required
                 minlength="4"
                 aria-required="true"
@@ -151,7 +150,6 @@
             </label>
             <a href="tel:1900545413" class="forgot-link">Cần hỗ trợ? 1900 54 54 13</a>
           </div>
-          <button type="button" class="btn btn--ghost btn--sm" id="fillDemoBtn">Điền thông tin demo</button>
           <button type="submit" class="btn btn--primary btn--lg btn-login" id="btnLogin">
             <span class="btn-text">Đăng nhập</span>
             <span class="btn-loading hidden"><span class="spinner" aria-hidden="true"></span> Đang xử lý...</span>
@@ -161,8 +159,7 @@
         </form>
 
         <div class="login-footer">
-          <p>Chưa có thẻ Vietcombank? <a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener">Mở thẻ ghi nợ trực tuyến</a></p>
-          <p>Hoặc <a href="https://www.vietcombank.com.vn" target="_blank" rel="noopener">đăng ký Visa Classic</a> miễn phí năm đầu.</p>
+          <p>Chưa có tài khoản? <a href="../cards/index.html">Đăng ký mở thẻ ngay</a></p>
         </div>
       </div>
 
@@ -188,7 +185,7 @@
         <rect x="3" y="14" width="7" height="7" rx="1"/>
         <rect x="14" y="14" width="7" height="7" rx="1"/>
       </svg>
-      <span>Sản phẩm thẻ</span>
+      <span>Thẻ</span>
     </a>
     <a href="../../index.html#newsSection" class="mobile-bottom-nav__link">
       <svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -198,7 +195,7 @@
       <span>Tin tức</span>
     </a>
     <a href="../tra-cuu/index.html" class="mobile-bottom-nav__link">
-      <svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-3.9-3.9"/></svg>
       <span>Tra cứu</span>
     </a>
   </nav>
@@ -209,7 +206,7 @@
       <div class="footer__grid">
         <div class="footer__col footer__col--brand">
           <a href="../../index.html" class="footer__logo" aria-label="Vietcombank - Trang chủ">
-            <img src="../../assets/images/brands/vietcombank-logo.svg" alt="Vietcombank" width="145" height="49" class="brand-logo brand-logo--footer">
+            <img src="../../assets/images/brands/vietcombank-logo-white.png" alt="Vietcombank" width="145" height="49" class="brand-logo brand-logo--footer">
           </a>
           <p class="footer__tagline">Ngân hàng TMCP Ngoại thương Việt Nam</p>
         </div>
@@ -231,25 +228,18 @@
       </div>
       <div class="footer__bottom">
         <div class="footer__app-links" aria-label="Tải ứng dụng VCB Digibank">
-          <a href="https://vcbdigibank.app.link/AIz0ReCRT7" class="btn btn--secondary btn--sm" target="_blank" rel="noopener" aria-label="Tải VCB Digibank trên App Store">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.42 2.2-1.11 2.99-.74.85-1.96 1.5-3.02 1.42-.13-1.07.42-2.2 1.08-2.93.74-.82 2.03-1.42 3.05-1.48zm4.09 15.77c-.56 1.28-.83 1.85-1.55 2.98-1 1.57-2.42 3.53-4.17 3.54-1.56.02-1.96-1.01-4.07-1-2.11.01-2.55 1.02-4.11 1.01-1.75-.02-3.09-1.78-4.09-3.35-2.8-4.4-3.09-9.56-1.37-12.3 1.22-1.96 3.16-3.1 4.98-3.1 1.85 0 3.01 1.02 4.54 1.02 1.48 0 2.38-1.02 4.52-1.02 1.62 0 3.33.88 4.55 2.4-4 2.19-3.35 7.9.24 9.22z"/></svg>
-            App Store
-          </a>
-          <a href="https://play.google.com/store/apps/details?id=com.vietcombank.digibank" class="btn btn--secondary btn--sm" target="_blank" rel="noopener" aria-label="Tải VCB Digibank trên Google Play">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814L13.792 12 3.609 22.186a.996.996 0 0 1-.61-.92V2.734c0-.388.24-.722.61-.92zM14.5 11.293l2.512-1.21 2.432 1.396c.773.443.773 1.56 0 2.003l-2.432 1.396L14.5 12.707 16.802 12 14.5 11.293zm-9.198-8.9L16.1 8.99l-1.6 1.6-9.198-8.197zM14.5 13.41l1.6 1.6-10.8 6.197L14.5 13.41z"/></svg>
-            Google Play
-          </a>
+          <a href="https://vcbdigibank.app.link/AIz0ReCRT7" class="store-badge" target="_blank" rel="noopener" aria-label="Tải VCB Digibank trên App Store"><img src="../../assets/images/Apple-Store-Footer.svg" width="135" height="40" alt="Tải trên App Store"></a>
+          <a href="https://play.google.com/store/apps/details?id=com.vietcombank.digibank" class="store-badge" target="_blank" rel="noopener" aria-label="Tải VCB Digibank trên Google Play"><img src="../../assets/images/Google-Play-Footer.svg" width="135" height="40" alt="Tải trên Google Play"></a>
         </div>
-        <p class="footer__disclaimer">⚠ Đây là <strong>dự án mô phỏng độc lập</strong> phục vụ mục đích học tập — <strong>không phải website chính thức của Vietcombank</strong>. Mọi thông tin, biểu phí và ưu đãi chỉ mang tính minh họa.</p>
         <div class="footer__legal">
           <p><strong>Địa chỉ tham chiếu:</strong> 198 Trần Quang Khải, Hoàn Kiếm, Hà Nội.</p>
         </div>
-        <p class="footer__copyright">© 2026 — Bản demo giao diện, phi thương mại. Thương hiệu &amp; logo thuộc về Vietcombank.</p>
+        <p class="footer__copyright">© 2026 — Giao diện tham khảo, phi thương mại. Thương hiệu &amp; logo thuộc về Vietcombank.</p>
       </div>
     </div>
   </footer>
-  <script src="../../script.js"></script>
-  <script src="../../assets/js/api-client.js"></script>
+  <script src="../../script.js?v=suggest-fix-1"></script>
+  <script src="../../assets/js/api-client.js?v=audit-fix-1"></script>
   <script>
     (function() {
       'use strict';
@@ -259,7 +249,7 @@
       // Check if already logged in -> redirect (honor safe ?next= paths)
       if (window.VCB && window.VCB.api && window.VCB.api.isLoggedIn && window.VCB.api.isLoggedIn()) {
         var next = new URLSearchParams(window.location.search).get('next');
-        var target = (next && next.charAt(0) === '/' && next.charAt(1) !== '/') ? next : '/dashboard.html';
+        var target = (next && next.charAt(0) === '/' && next.charAt(1) !== '/') ? next : '../dashboard.html';
         window.location.href = target;
       }
     })();

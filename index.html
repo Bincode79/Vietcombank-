@@ -9,16 +9,16 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam">
   <meta property="og:description" content="Ngân hàng thương mại cổ phần Ngoại thương Việt Nam - Dịch vụ ngân hàng số toàn diện">
-  <meta property="og:image" content="assets/images/vcb-logo.jpg">
+  <meta property="og:image" content="assets/images/brands/vietcombank-logo.png">
   <meta property="og:url" content="http://localhost:8000/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam">
   <title>Vietcombank | Ngân hàng TMCP Ngoại thương Việt Nam</title>
 
   <!-- Local CSS -->
-  <link rel="stylesheet" href="style.css?v=hero-overlay-2">
-  <link rel="stylesheet" href="assets/css/pages/home.mobile.css?v=floating-chat">
-  <link rel="shortcut icon" href="assets/images/brands/vietcombank-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=nav-pro-6">
+  <link rel="stylesheet" href="assets/css/pages/home.mobile.css?v=guide-attach-1">
+  <link rel="shortcut icon" href="assets/images/brands/vietcombank-mark.png" type="image/svg+xml">
 
   <!-- Local Data -->
   <script src="assets/data/cards.js"></script>
@@ -52,7 +52,7 @@
             </button>
             <ul class="language-selector__options" role="listbox" aria-label="Danh sách ngôn ngữ">
               <li role="option" aria-selected="true"><a href="#" data-lang="vi"><img src="assets/images/VIE.svg" alt="VI" width="24" height="16" loading="lazy"> Tiếng Việt</a></li>
-              <li role="option" aria-selected="false" aria-disabled="true" title="English — sắp ra mắt"><a href="#" data-lang="en"><img src="assets/images/ENG.svg" alt="EN" width="24" height="16" loading="lazy"> English (sắp ra mắt)</a></li>
+              <li role="option" aria-selected="false" aria-disabled="true" title="English — sắp ra mắt"><span class="language-selector__disabled" data-lang="en" aria-disabled="true"><img src="assets/images/ENG.svg" alt="" width="24" height="16" loading="lazy"> English (sắp ra mắt)</span></li>
             </ul>
           </div>
           <a href="pages/auth/login.html" class="btn btn--ghost btn--sm">Đăng nhập</a>
@@ -67,7 +67,7 @@
         <div class="main-nav__wrapper">
           <!-- Logo -->
           <a href="index.html" class="main-nav__logo" aria-label="Vietcombank - Trang chủ">
-            <img src="assets/images/brands/vietcombank-logo.svg" alt="Vietcombank" width="120" height="41" class="brand-logo brand-logo--header">
+            <img src="assets/images/brands/vietcombank-logo.png" alt="Vietcombank" width="120" height="41" class="brand-logo brand-logo--header">
           </a>
 
           <!-- Desktop Menu -->
@@ -110,7 +110,7 @@
         <li><span class="footer__link-inert mobile-menu__link">Hỗ trợ</span></li>
         <li class="mobile-menu__divider"></li>
         <li><a href="pages/auth/login.html" class="mobile-menu__link mobile-menu__link--cta">Đăng nhập</a></li>
-        <li><a href="pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link mobile-menu__link--primary">Mở thẻ ngay</a></li>
+        <li><a href="pages/cards/dang-ky-the/visa-classic.html" class="mobile-menu__link mobile-menu__link--primary">Tạo tài khoản</a></li>
       </ul>
     </div>
     <div class="mobile-menu__overlay" id="mobileMenuOverlay" hidden></div>
@@ -136,15 +136,39 @@
               <a href="#cardsSection" class="btn btn--outline btn--lg">Khám phá thẻ</a>
             </div>
           </div>
+          <div class="hero__slide">
+            <picture>
+              <source srcset="assets/images/banners/DIGIADS-16_9.avif" type="image/avif">
+              <img src="assets/images/banners/DIGIADS-16_9.webp" alt="VCB Digibank — ngân hàng số" class="hero__image" loading="lazy" decoding="async">
+            </picture>
+            <div class="hero__content">
+              <h2 class="hero__title">VCB Digibank – <span class="hero__title-accent">Ngân hàng số cho mọi giao dịch</span></h2>
+              <p class="hero__subtitle">Đăng nhập FaceID, chuyển tiền và quản lý thẻ ngay trên điện thoại</p>
+              <a href="pages/news/tin-tuc/digibank-5.0.html" class="btn btn--outline btn--lg">Khám phá Digibank</a>
+            </div>
+          </div>
+          <div class="hero__slide">
+            <picture>
+              <source srcset="assets/images/banners/Desk_AVA_GDNT-giao-ngay.avif" type="image/avif">
+              <img src="assets/images/banners/Desk_AVA_GDNT-giao-ngay.webp" alt="Giao dịch ngoại tệ kỳ hạn" class="hero__image" loading="lazy" decoding="async">
+            </picture>
+            <div class="hero__content">
+              <h2 class="hero__title">Giao dịch ngoại tệ – <span class="hero__title-accent">Kỳ hạn linh hoạt, tỷ giá cạnh tranh</span></h2>
+              <p class="hero__subtitle">Chủ động tỷ giá với các gói kỳ hạn đa dạng cho doanh nghiệp và cá nhân</p>
+              <a href="pages/news/index.html" class="btn btn--outline btn--lg">Xem tin tức &amp; ưu đãi</a>
+            </div>
+          </div>
         </div>
         <div class="hero__controls">
-          <button class="hero__prev" aria-label="Slide trước" disabled>
+          <button class="hero__prev" aria-label="Slide trước">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
           <div class="hero__dots" role="tablist" aria-label="Chọn slide">
-            <button role="tab" aria-selected="true" aria-label="Slide 1" data-slide="0"></button>
+            <button role="tab" aria-selected="true" aria-label="Slide 1" data-slide="0" class="active"></button>
+            <button role="tab" aria-selected="false" aria-label="Slide 2" data-slide="1"></button>
+            <button role="tab" aria-selected="false" aria-label="Slide 3" data-slide="2"></button>
           </div>
           <button class="hero__next" aria-label="Slide sau">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -390,7 +414,7 @@
         <!-- Column 1: Brand & Contact -->
         <div class="footer__col footer__col--brand">
           <a href="index.html" class="footer__logo" aria-label="Vietcombank - Trang chủ">
-            <img src="assets/images/VCB_color.svg" alt="Vietcombank" width="128" height="44" class="footer-color-logo" loading="lazy">
+            <img src="assets/images/brands/vietcombank-logo-white.png" alt="Vietcombank" width="128" height="44" class="footer-color-logo" loading="lazy">
           </a>
           <p class="footer__tagline">Ngân hàng TMCP Ngoại thương Việt Nam</p>
           <div class="footer__contact">
@@ -459,13 +483,36 @@
        ========================================= -->
   <div id="modalContainer"></div>
 
-  <button class="guide-launch" popovertarget="pageGuide" aria-label="Mở chat hướng dẫn">
+  <button class="guide-launch" popovertarget="pageGuide" aria-label="Mở chat hỗ trợ">
+    <span class="guide-launch__label" aria-hidden="true">Hỗ trợ</span>
     <img src="assets/images/chat-assistant.png" width="60" height="44" alt="" draggable="false">
   </button>
   <section id="pageGuide" popover aria-labelledby="guideTitle">
-    <header class="guide-head">
+    <div class="guide-gate" id="guideGate">
+      <div class="guide-gate__card">
+        <button type="button" class="guide-gate__close" id="guideGateClose" aria-label="Đóng chat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <img class="guide-gate__logo" src="assets/images/brands/vietcombank-mark.png" alt="Vietcombank" width="56" height="56" draggable="false">
+        <h2 class="guide-gate__title">Trợ lý ảo Vietcombank</h2>
+        <p class="guide-gate__desc">Vui lòng điền thông tin trước khi bắt đầu chat để chúng tôi có thể hỗ trợ bạn tốt hơn.</p>
+        <form id="guideGateForm" novalidate>
+          <div class="guide-gate__field">
+            <label for="guideName">Họ &amp; Tên</label>
+            <input type="text" id="guideName" class="form-input" placeholder="Nguyễn Văn An" autocomplete="name" required>
+          </div>
+          <div class="guide-gate__field">
+            <label for="guidePhone">Số điện thoại</label>
+            <input type="tel" id="guidePhone" class="form-input" placeholder="0912 345 678" inputmode="numeric" autocomplete="tel" required>
+          </div>
+          <p class="guide-gate__error" id="guideGateError" role="alert" hidden></p>
+          <button type="submit" class="guide-gate__submit">Bắt đầu</button>
+        </form>
+      </div>
+    </div>
+    <header class="guide-head" id="guideHead" hidden>
       <span class="guide-head__avatar" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <img src="assets/images/brands/vietcombank-mark.png" alt="" width="36" height="36" draggable="false">
       </span>
       <span class="guide-head__text">
         <h2 id="guideTitle">Vietcombank</h2>
@@ -475,7 +522,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </header>
-    <div class="guide-body" id="guideBody">
+    <div class="guide-body" id="guideBody" hidden>
       <div class="guide-thread" id="guideThread" aria-live="polite">
         <div class="guide-msg guide-msg--bot">
           <p>Xin chào 👋 Tôi là trợ lý ảo của Vietcombank. Chọn chủ đề bên dưới để tôi tư vấn, hoặc gõ câu hỏi của bạn.</p>
@@ -491,32 +538,191 @@
         <button type="button" data-guide="support">☎️ Hỗ trợ &amp; liên hệ</button>
       </div>
     </div>
-    <form class="guide-composer" id="guideComposer">
-      <input type="text" id="guideInput" class="guide-input" placeholder="Nhập câu hỏi của bạn…" autocomplete="off" aria-label="Câu hỏi của bạn">
-      <button type="submit" class="guide-send" aria-label="Gửi câu hỏi">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-      </button>
+    <form class="guide-composer" id="guideComposer" hidden>
+      <div class="guide-attach-preview" id="guideAttachPreview" hidden>
+        <img id="guideAttachThumb" alt="">
+        <span id="guideAttachName"></span>
+        <button type="button" class="guide-attach-remove" id="guideAttachRemove" aria-label="Gỡ tệp đính kèm">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="guide-composer__row">
+        <button type="button" class="guide-attach" id="guideAttachBtn" aria-label="Đính kèm ảnh hoặc tệp" title="Chụp ảnh / tải lên">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <input type="text" id="guideInput" class="guide-input" placeholder="Nhập câu hỏi của bạn…" autocomplete="off" aria-label="Câu hỏi của bạn">
+        <button type="submit" class="guide-send" aria-label="Gửi câu hỏi">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </div>
+      <input type="file" id="guideFileImage" accept="image/*" capture="environment" hidden aria-hidden="true">
+      <input type="file" id="guideFileAny" hidden aria-hidden="true">
     </form>
   </section>
 
   <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
-    <a href="index.html" class="mobile-bottom-nav__link is-active" aria-current="page"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Trang chủ</span></a>
-    <a href="#cardsSection" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sản phẩm thẻ</span></a>
-    <a href="pages/cards/dang-ky-the/visa-classic.html" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Đăng ký thẻ</span></a>
-    <a href="#newsSection" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Tin tức</span></a>
-    <a href="pages/tra-cuu/" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Tra cứu</span></a>
+    <a href="index.html" class="mobile-bottom-nav__link is-active" aria-current="page"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3.5l9 7"/><path d="M5.5 9.8V20A1.5 1.5 0 0 0 7 21.5h10A1.5 1.5 0 0 0 18.5 20V9.8"/><path d="M9.6 21.5v-5.2h4.8v5.2"/></svg><span>Trang chủ</span></a>
+    <a href="#cardsSection" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg><span>Thẻ</span></a>
+    <a href="pages/cards/dang-ky-the/visa-classic.html" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.6h19"/><path d="M17.2 14.6v3M15.7 16.1h3"/></svg><span>Đăng ký thẻ</span></a>
+    <a href="#newsSection" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H6A1.5 1.5 0 0 0 4.5 4v16A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 2.5V8h5.5"/><path d="M8.8 13h6.4M8.8 16.6h4"/></svg><span>Tin tức</span></a>
+    <a href="pages/tra-cuu/" class="mobile-bottom-nav__link"><svg class="mobile-bottom-nav__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-3.9-3.9"/></svg><span>Tra cứu</span></a>
   </nav>
 
   <!-- =========================================
        LOCAL JAVASCRIPT
        ========================================= -->
   <script src="assets/js/api-client.js"></script>
-  <script src="script.js"></script>
-  <script src="assets/js/cards.js"></script>
-  <script src="assets/js/news.js"></script>
+  <script src="script.js?v=suggest-fix-1"></script>
+  <script src="assets/js/cards.js?v=suggest-fix-1"></script>
+  <script src="assets/js/news.js?v=suggest-fix-1"></script>
   <script>
     const guide = document.getElementById('pageGuide');
+    // ---- Cổng thông tin: phải điền Họ tên + SĐT trước khi chat ----
+    const guideGate = document.getElementById('guideGate');
+    const guideHead = document.getElementById('guideHead');
+    const guideGateForm = document.getElementById('guideGateForm');
+    const guideGateError = document.getElementById('guideGateError');
+    let guideUser = null;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('guideUser') || 'null');
+      if (saved && saved.name && saved.phone) {
+        guideUser = saved;
+        guideGate.hidden = true;
+        guideHead.hidden = false;
+        document.getElementById('guideBody').hidden = false;
+        document.getElementById('guideComposer').hidden = false;
+      }
+    } catch {}
+    function startGuideChat(e) {
+      e.preventDefault();
+      const name = document.getElementById('guideName').value.trim();
+      const phone = document.getElementById('guidePhone').value.trim();
+      const phoneDigits = phone.replace(/[\s.\-]/g, '');
+      if (name.length < 2) {
+        guideGateError.textContent = 'Vui lòng nhập họ và tên.';
+        guideGateError.hidden = false;
+        document.getElementById('guideName').focus();
+        return;
+      }
+      if (!/^0\d{9,10}$/.test(phoneDigits)) {
+        guideGateError.textContent = 'Số điện thoại không hợp lệ (10-11 số, bắt đầu bằng 0).';
+        guideGateError.hidden = false;
+        document.getElementById('guidePhone').focus();
+        return;
+      }
+      guideGateError.hidden = true;
+      guideUser = { name, phone: phoneDigits };
+      sessionStorage.setItem('guideUser', JSON.stringify(guideUser));
+      guideGate.hidden = true;
+      guideHead.hidden = false;
+      document.getElementById('guideBody').hidden = false;
+      document.getElementById('guideComposer').hidden = false;
+      appendMessage('Xin chào ' + name + ' 👋 Rất vui được hỗ trợ bạn. Bạn cần tôi tư vấn về vấn đề gì?', 'bot');
+      const input = document.getElementById('guideInput');
+      if (input && matchMedia('(hover: hover)').matches) input.focus();
+    }
+    guideGateForm.addEventListener('submit', startGuideChat);
+    document.getElementById('guidePhone').addEventListener('input', function() {
+      this.value = this.value.replace(/[^0-9\s.\-]/g, '');
+      guideGateError.hidden = true;
+    });
+    // ---- Đính kèm ảnh / tệp ----
+    const attachBtn = document.getElementById('guideAttachBtn');
+    const attachPreview = document.getElementById('guideAttachPreview');
+    const attachThumb = document.getElementById('guideAttachThumb');
+    const attachName = document.getElementById('guideAttachName');
+    const fileImageInput = document.getElementById('guideFileImage');
+    const fileAnyInput = document.getElementById('guideFileAny');
+    let pendingFile = null;
+    let attachMenu = null;
+    function closeAttachMenu() {
+      attachMenu?.remove();
+      attachMenu = null;
+    }
+    function setPendingFile(file) {
+      pendingFile = file;
+      if (!file) {
+        attachPreview.hidden = true;
+        attachThumb.removeAttribute('src');
+        attachName.textContent = '';
+        return;
+      }
+      attachPreview.hidden = false;
+      if (file.type.startsWith('image/')) {
+        attachThumb.hidden = false;
+        attachThumb.src = URL.createObjectURL(file);
+        attachName.textContent = 'Ảnh: ' + file.name;
+      } else {
+        attachThumb.hidden = true;
+        const kb = Math.max(1, Math.round(file.size / 1024));
+        attachName.textContent = file.name + ' (' + (kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB') + ')';
+      }
+    }
+    document.getElementById('guideAttachRemove').addEventListener('click', () => setPendingFile(null));
+    attachBtn.addEventListener('click', () => {
+      if (attachMenu) { closeAttachMenu(); return; }
+      attachMenu = document.createElement('div');
+      attachMenu.className = 'guide-attach-menu';
+      attachMenu.setAttribute('role', 'menu');
+      const options = [
+        { icon: '📷', label: 'Chụp ảnh', act: () => fileImageInput.click() },
+        { icon: '🖼️', label: 'Tải ảnh lên', act: () => { fileAnyInput.accept = 'image/*'; fileAnyInput.click(); } },
+        { icon: '📎', label: 'Tải tệp lên', act: () => { fileAnyInput.accept = ''; fileAnyInput.click(); } }
+      ];
+      for (const opt of options) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'menuitem');
+        b.textContent = opt.icon + ' ' + opt.label;
+        b.addEventListener('click', () => { closeAttachMenu(); opt.act(); });
+        attachMenu.append(b);
+      }
+      document.getElementById('guideComposer').append(attachMenu);
+      setTimeout(() => document.addEventListener('click', function away(e) {
+        if (!attachMenu?.contains(e.target)) { closeAttachMenu(); document.removeEventListener('click', away); }
+      }), 0);
+    });
+    fileImageInput.addEventListener('change', () => { if (fileImageInput.files[0]) setPendingFile(fileImageInput.files[0]); fileImageInput.value = ''; });
+    fileAnyInput.addEventListener('change', () => { if (fileAnyInput.files[0]) setPendingFile(fileAnyInput.files[0]); fileAnyInput.value = ''; });
+    function appendFileMessage(file) {
+      const msg = document.createElement('div');
+      msg.className = 'guide-msg guide-msg--user';
+      if (file.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.className = 'guide-msg__img';
+        img.src = URL.createObjectURL(file);
+        img.alt = file.name || 'Ảnh đính kèm';
+        msg.append(img);
+      } else {
+        const chip = document.createElement('span');
+        chip.className = 'guide-msg__file';
+        chip.textContent = '📎 ' + file.name;
+        msg.append(chip);
+      }
+      guideThread.append(msg);
+      scrollThreadToBottom();
+    }
+    // Nút đóng chat: gọi hidePopover trực tiếp (phòng khi popovertarget không hoạt động)
+    document.querySelectorAll('.guide-close, .guide-gate__close').forEach(btn => btn.addEventListener('click', () => {
+      if (typeof guide.hidePopover === 'function') guide.hidePopover();
+      else guide.removeAttribute('popover');
+    }));
+    // Chạm vào vùng mờ (backdrop) ngoài khung chat cũng đóng được
+    document.addEventListener('click', e => {
+      if (!guide.matches(':popover-open')) return;
+      if (guide.contains(e.target) || e.target.closest('.guide-launch')) return;
+      if (typeof guide.hidePopover === 'function') guide.hidePopover();
+    });
     const launcher = document.querySelector('.guide-launch');
+    try {
+      if (sessionStorage.getItem('guideOpenedOnce') === '1') launcher.classList.add('is-opened');
+    } catch {}
+    guide.addEventListener('toggle', e => {
+      if (e.newState === 'open') {
+        launcher.classList.add('is-opened');
+        try { sessionStorage.setItem('guideOpenedOnce', '1'); } catch {}
+      }
+    });
     let drag;
     let suppressClick = false;
     function placeLauncher(x, y) {
@@ -698,9 +904,23 @@
       event.preventDefault();
       const input = document.getElementById('guideInput');
       const text = input.value.trim();
+      if (!text && !pendingFile) return;
+      if (pendingFile) {
+        appendFileMessage(pendingFile);
+        setPendingFile(null);
+        if (!text) {
+          input.value = '';
+          guideTyping.hidden = false;
+          scrollThreadToBottom();
+          setTimeout(() => {
+            guideTyping.hidden = true;
+            appendMessage('Cảm ơn bạn đã gửi tài liệu. Chuyên viên của chúng tôi sẽ xem xét và phản hồi qua số điện thoại bạn đã cung cấp.', 'bot');
+          }, 900);
+          return;
+        }
+      }
+      if (text) { appendMessage(text, 'user'); input.value = ''; }
       if (!text) return;
-      appendMessage(text, 'user');
-      input.value = '';
       const key = matchTopic(text);
       const info = key ? GUIDE_TOPICS[key] : null;
       guideTyping.hidden = false;

@@ -16,7 +16,7 @@ export async function getCardOpsCases(req, res) {
     const db = await getDb();
 
     let query = `
-      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id
+      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.customer_note as note
       FROM card_ops_cases coc
       JOIN card_applications ca ON coc.application_id = ca.id
       WHERE 1=1
@@ -45,7 +45,7 @@ export async function getCardOpsCases(req, res) {
       coc.priority DESC, coc.created_at ASC`;
 
     // Get total count
-    const countQuery = query.replace('SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id', 'SELECT COUNT(*) as count');
+    const countQuery = query.replace('SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.customer_note as note', 'SELECT COUNT(*) as count');
     const total = (await db.get(countQuery, ...params)).count;
 
     // Pagination
@@ -114,7 +114,7 @@ export async function getCardOpsCaseById(req, res) {
     const db = await getDb();
 
     const caseData = await db.get(`
-      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id
+      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.customer_note as note
       FROM card_ops_cases coc
       JOIN card_applications ca ON coc.application_id = ca.id
       WHERE coc.id = ?
@@ -211,7 +211,12 @@ export async function updateCardOpsCase(req, res) {
       else if (newStatus === 'under_review') appStatus = 'under_review';
       else appStatus = 'submitted';
 
-      await db.run('UPDATE card_applications SET status = ?, reviewed_at = ?, reviewed_by = ?, review_notes = ? WHERE id = ?', appStatus, now, req.currentUser.id, note || '', existingCase.application_id);
+      await db.run('UPDATE card_applications SET status = ?, reviewed_at = ?, reviewed_by = ? WHERE id = ?', appStatus, now, req.currentUser.id, existingCase.application_id);
+    }
+
+    // Ghi chú cho khách hàng lưu độc lập, kể cả khi không đổi trạng thái
+    if (typeof note === 'string') {
+      await db.run('UPDATE card_applications SET customer_note = ? WHERE id = ?', note, existingCase.application_id);
     }
 
     // Add log entry
@@ -223,7 +228,7 @@ export async function updateCardOpsCase(req, res) {
 
     // Get updated case
     const updatedCase = await db.get(`
-      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id
+      SELECT coc.*, ca.card_product_name, ca.reference_id as app_reference_id, ca.branch_code, ca.customer_note as note
       FROM card_ops_cases coc
       JOIN card_applications ca ON coc.application_id = ca.id
       WHERE coc.id = ?
