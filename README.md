@@ -27,8 +27,8 @@ Sau đó truy cập:
 /Users/user/Vietcombank/
 ├── index.html                  # Trang chủ (Hero, Thẻ, Tin tức & Ưu đãi, Footer)
 ├── dashboard.html              # Dashboard VCB Digital 8 phân mục tương tác
-├── script.js                   # Điều hướng mobile, slider, login demo, dashboard logic
-├── style.css                   # Stylesheet dùng chung (bao gồm Card Ops & @media print)
+├── assets/js/runtime.js + main.js + dashboard.js  # Tiện ích dùng chung + logic trang chủ/nội dung + VCB Digibank
+├── assets/css/{base,cards,modal-news,dashboard,registration,content,login,cardops,bem,mobile}.css  # Stylesheet dùng chung tách theo khối (đợt 24)
 ├── assets/
 │   ├── data/
 │   │   ├── cards.js            # Dữ liệu 8 sản phẩm thẻ (CARDS_DATA)

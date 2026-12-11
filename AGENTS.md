@@ -33,9 +33,9 @@ npm run dev            # node --watch, hoặc: npm start
 ## Cấu trúc thư mục
 
 - `index.html` — trang chủ (hero slider, carousel thẻ, tin tức, footer).
-- `dashboard.html` — VCB Digibank sau đăng nhập (8 phân mục). Cần đăng nhập; guard trong `script.js` redirect về login khi chưa có phiên.
-- `script.js` — logic dùng chung trang chủ + dashboard: điều hướng mobile, hero slider, guard đăng nhập, toàn bộ dashboard (`dashState`, `loadDashboardData`, `renderDashboardState`, chế độ offline `seedOfflineDashboardData()`).
-- `style.css` — stylesheet dùng chung ở gốc (~8000 dòng, gồm cả Card Ops và print). Kiểm tra `<link>` trước khi sửa file CSS. Mọi `?v=` của CSS/JS dùng chung một version `20261211` trên toàn repo (đợt 21) — đổi asset thì tăng số này ở mọi trang.
+- `dashboard.html` — VCB Digibank sau đăng nhập (8 phân mục). Cần đăng nhập; guard trong `assets/js/dashboard.js` redirect về login khi chưa có phiên.
+- `assets/js/runtime.js` (tiện ích dùng chung `siteUrl`/`escapeHtml`/`showToast` cho mọi trang) + `assets/js/main.js` (logic trang chủ và trang nội dung: điều hướng mobile, hero slider, tìm kiếm, form đăng nhập) + `assets/js/dashboard.js` (toàn bộ VCB Digibank: `dashState`, `loadDashboardData`, `renderDashboardState`, chế độ offline `seedOfflineDashboardData()`). Cả ba phải nạp theo đúng thứ tự này; `main.js`/`dashboard.js` lấy tiện ích từ `window.__VCB_RUNTIME`. File `script.js` gốc đã tách và xóa ở đợt 24.
+- `assets/css/{base,cards,modal-news,dashboard,registration,content,login,cardops,bem,mobile}.css` — stylesheet dùng chung, tách từ `style.css` gốc theo khối chức năng ở đợt 24 (thứ tự link: base → cards → modal-news → dashboard → registration → content → login → cardops → bem → mobile; ghép nối đúng thứ tự này cho ra đúng nội dung file gốc). Mọi trang nạp đủ 10 file theo đúng thứ tự; kiểm tra `<link>` trước khi sửa file CSS. Mọi `?v=` của CSS/JS dùng chung một version `20261211` trên toàn repo (đợt 21) — đổi asset thì tăng số này ở mọi trang.
 - `assets/css/pages/*.mobile.css` — CSS mobile theo nhóm trang (`home.`, `app.`, `content.`, `cardops.mobile.css`).
 - `assets/js/` — `api-client.js` (client API, lưu token/user ở localStorage `vcb_access_token`, `vcb_refresh_token`, `vcb_current_user`/`vcb_user`), `cards.js`, `news.js`, `lookup.js`, `registration.js`.
 - `assets/data/cards.js`, `assets/data/news.js` — dữ liệu mẫu `CARDS_DATA`, `NEWS_DATA` dùng bởi carousel và trang danh mục.
@@ -48,11 +48,11 @@ npm run dev            # node --watch, hoặc: npm start
 
 ## Quy ước
 
-- Frontend thuần: không thêm framework, bundler hay CDN. JS mới đặt đúng chỗ theo trang (dùng chung vào `script.js` hoặc `assets/js/<module>.js`, dữ liệu mẫu vào `assets/data/`).
+- Frontend thuần: không thêm framework, bundler hay CDN. JS mới đặt đúng chỗ theo trang (dùng chung vào `assets/js/main.js` hoặc thêm module mới trong `assets/js/`, dữ liệu mẫu vào `assets/data/`).
 - Đường dẫn tài nguyên phải tương đối theo vị trí trang (trang trong `pages/` dùng `../../`). Đã từng vỡ vì thừa `../`, thiếu đổi `?v=` trùng và path tuyệt đối `/...` khi deploy dưới subpath — kiểm tra `<script src>`/`<link>` sau khi thêm trang.
-- URL API lấy từ `window.VCB_API_BASE` nếu có, mặc định `http://localhost:3000/api` (trong `assets/js/api-client.js` và `script.js`). CORS backend mặc định cho phép `localhost:8000` và `127.0.0.1:8000`.
+- URL API lấy từ `window.VCB_API_BASE` nếu có, mặc định `http://localhost:3000/api` (trong `assets/js/api-client.js` và `assets/js/dashboard.js`). CORS backend mặc định cho phép `localhost:8000` và `127.0.0.1:8000`.
 - Chế độ offline là thiết kế chính thức: khi backend không phản hồi, trang chủ/cards/news dùng mock data cục bộ và dashboard dùng `seedOfflineDashboardData()`. Loader phụ fail-soft bằng `console.info`, không được làm vỡ trang hay hiện panel lỗi trống. Guard đăng nhập vẫn phải giữ nguyên.
-- Màu thương hiệu là **xanh lá VCB**, giữ nguyên theo logo trong repo: `--vcb-primary: #006838`, neo tối `--vcb-primary-dark: #004F2E` (định nghĩa ở đầu `style.css`). Không đổi sang xanh dương — premise đó đã bị đính chính sai trong `UI_REVIEW_PLAN.md` đợt 4. Ưu tiên dùng token `var(--vcb-...)` thay vì hex cứng.
+- Màu thương hiệu là **xanh lá VCB**, giữ nguyên theo logo trong repo: `--vcb-primary: #006838`, neo tối `--vcb-primary-dark: #004F2E` (định nghĩa ở đầu `assets/css/base.css`). Không đổi sang xanh dương — premise đó đã bị đính chính sai trong `UI_REVIEW_PLAN.md` đợt 4. Ưu tiên dùng token `var(--vcb-...)` thay vì hex cứng.
 - Ngôn ngữ UI: tiếng Việt. Chuẩn `lang="vi-VN"`. Trang nội bộ (`dashboard`, `card-ops`, `tra-cuu`, `legal`) dùng `noindex,nofollow`.
 - Toàn bộ chữ "Demo" và các disclaimer "mô phỏng/thử nghiệm/minh họa" đã được gỡ khỏi UI (11-12-2026) để giao diện như ứng dụng thật; footer chỉ còn "© 2026 Vietcombank". Identifier nội bộ (`demo.vcb`, `demo1234`, class `demo-badge` trong CSS) giữ nguyên vì là cơ chế đăng nhập/lưu phiên, không hiển thị. Không thêm lại nhãn demo/mô phỏng lên UI.
 - Logo: file trong `assets/images/brands/` có ghi nguồn/giấy phép ở `assets/images/brands/README.md`; chỉ dùng cho demo cục bộ.

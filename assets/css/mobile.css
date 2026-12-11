@@ -1,0 +1,690 @@
+/* =========================================
+   MOBILE-FIRST LAYER (320–768px)
+   ========================================= */
+
+/* Mobile Design Tokens */
+@media (max-width: 768px) {
+  :root {
+    /* Mobile spacing scale */
+    --m-space-1: 4px;
+    --m-space-2: 8px;
+    --m-space-3: 12px;
+    --m-space-4: 16px;
+    --m-space-5: 20px;
+    --m-space-6: 24px;
+    --m-space-8: 32px;
+
+    /* Mobile font scale */
+    --m-font-xs: 12px;
+    --m-font-sm: 13px;
+    --m-font-base: 14px;
+    --m-font-md: 15px;
+    --m-font-lg: 16px;
+    --m-font-xl: 18px;
+    --m-font-2xl: 20px;
+    --m-font-3xl: 24px;
+
+    /* Touch target size (Apple HIG: 44pt minimum) */
+    --m-touch: 44px;
+
+    /* Safe area insets for notched devices */
+    --m-safe-top: env(safe-area-inset-top, 0px);
+    --m-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --m-safe-left: env(safe-area-inset-left, 0px);
+    --m-safe-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* ===== TABLET & MOBILE (≤768px) ===== */
+@media (max-width: 768px) {
+  /* --- Compact Header --- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .main-nav__wrapper {
+    padding: 8px 0;
+  }
+
+  .main-nav__logo img {
+    height: 32px;
+  }
+
+  .main-nav__toggle {
+    display: inline-flex;
+    width: var(--m-touch);
+    height: var(--m-touch);
+  }
+
+  .top-bar {
+    font-size: 12px;
+    padding: 4px 0;
+  }
+
+  .hotline {
+    font-size: 12px;
+  }
+
+  /* --- Condensed Footer --- */
+.site-footer {
+    padding: 32px 0 calc(72px + var(--m-safe-bottom));
+}
+
+  .footer__grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .footer__title {
+    font-size: 14px;
+  }
+
+  .footer__links a {
+    font-size: 12px;
+  }
+
+  .footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .footer__links-inline {
+    gap: 12px;
+  }
+
+  /* --- Full-width Primary Buttons --- */
+  .btn--primary,
+  .btn-primary,
+  .btn-login {
+    width: 100%;
+    min-height: var(--m-touch);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* --- Form Inputs (iOS zoom prevention) --- */
+  .form-input,
+  .form-select,
+  .form-textarea,
+  .login-form .form-input,
+  .card-ops-body .form-input,
+  .card-ops-body .form-select,
+  .cards-inline-search input,
+  .tier-select {
+    min-height: var(--m-touch);
+    font-size: 16px; /* Prevents iOS auto-zoom on focus */
+  }
+
+  /* --- Tables: Horizontal Scroll Wrapper --- */
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .table-responsive::-webkit-scrollbar {
+    display: none;
+  }
+
+  .table-responsive table {
+    min-width: 600px; /* Ensures table maintains layout on scroll */
+  }
+
+  /* Apply to existing table wrappers */
+  .table-wrapper,
+  .card-ops-table-wrap,
+  .transactions-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* --- Cards & Grids: Single Column --- */
+  .news-grid,
+  .cards-grid,
+  .accounts-grid,
+  .stats-grid,
+  .quick-actions-grid,
+  .support-grid,
+  .dash-grid-2,
+  .suggestion-bar__wrapper,
+  .card-ops-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-item {
+    flex: 0 0 100%;
+  }
+
+  /* --- Chips/Filter Bars: Horizontal Scroll --- */
+  .cards-filter,
+  .news-tabs,
+  .tier-pills,
+  .card-ops-pills,
+  .dash-quick-list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cards-filter::-webkit-scrollbar,
+  .news-tabs::-webkit-scrollbar,
+  .tier-pills::-webkit-scrollbar,
+  .card-ops-pills::-webkit-scrollbar,
+  .dash-quick-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-tab,
+  .news-tab,
+  .tier-pill,
+  .filter-pill,
+  .dash-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* --- Existing horizontal scroll containers --- */
+  .suggestion-bar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .suggestion-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .suggestion-bar__item,
+  .suggestion-item {
+    flex-shrink: 0;
+  }
+
+  /* --- Mobile Bottom Navigation Component (professional) --- */
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.96));
+    border-top: 1px solid rgba(0, 104, 56, 0.12);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px calc(8px + var(--m-safe-left)) calc(6px + var(--m-safe-bottom)) calc(8px + var(--m-safe-right));
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.10);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  }
+
+  .mobile-bottom-nav__item,
+  .mobile-bottom-nav__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 7px 2px 6px;
+    background: transparent;
+    border: none;
+    color: #667085;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    text-decoration: none;
+    border-radius: 16px;
+    transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-bottom-nav__item > span:not(.mobile-bottom-nav__icon),
+  .mobile-bottom-nav__link > span:not(.mobile-bottom-nav__icon) {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-bottom-nav__item:active,
+  .mobile-bottom-nav__link:active {
+    transform: scale(0.92);
+  }
+
+  .mobile-bottom-nav__item:hover,
+  .mobile-bottom-nav__link:hover {
+    color: var(--vcb-primary);
+  }
+
+  .mobile-bottom-nav__item.active,
+  .mobile-bottom-nav__item.is-active,
+  .mobile-bottom-nav__link.is-active,
+  .mobile-bottom-nav__link[aria-current="page"] {
+    color: var(--vcb-primary-dark, #004F2E);
+    background: rgb(var(--vcb-primary-rgb) / 0.10);
+    font-weight: 700;
+  }
+
+  .mobile-bottom-nav__item.is-active .mobile-bottom-nav__icon,
+  .mobile-bottom-nav__item.active .mobile-bottom-nav__icon,
+  .mobile-bottom-nav__link.is-active .mobile-bottom-nav__icon,
+  .mobile-bottom-nav__link[aria-current="page"] .mobile-bottom-nav__icon {
+    stroke-width: 2.4;
+  }
+
+  .mobile-bottom-nav__icon {
+    stroke-width: 1.9;
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  /* Glyph spans used by current markup (<span aria-hidden>⌂</span>) */
+  .mobile-bottom-nav__link > span[aria-hidden="true"] {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* --- Demo Badge (variant) --- */
+  .demo-badge--mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--vcb-warning-bg);
+    border: 1px solid var(--vcb-warning-border);
+    color: var(--vcb-warning-text);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  /* --- Admin Shell Theme Override (for card-ops page) --- */
+  .admin-shell {
+    --vcb-primary: #006838;
+    --vcb-primary-dark: #004F2E;
+    --vcb-accent: #A1C038;
+    --vcb-surface: #fff;
+    --vcb-bg: #F4F7FB;
+    --vcb-text: #1f2937;
+    --vcb-muted: #6b7280;
+    --vcb-border: #e5e7eb;
+  }
+
+  .admin-shell .site-header {
+    background: var(--vcb-primary);
+    color: var(--vcb-surface);
+  }
+
+  .admin-shell .site-footer {
+    background: var(--vcb-primary-dark);
+  }
+
+  .admin-shell .main-nav__link {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .admin-shell .main-nav__link:hover {
+    color: var(--vcb-surface);
+  }
+}
+
+/* ===== SMALL MOBILE (≤480px) ===== */
+@media (max-width: 480px) {
+  /* --- Further Compaction --- */
+  body {
+    font-size: 14px; /* Base font reduction */
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: 0.9em; /* Slight heading reduction */
+  }
+
+  .section {
+    padding: 32px 0;
+  }
+
+  .section-header {
+    margin-bottom: 20px;
+  }
+
+  .section-title,
+  .section__title {
+    font-size: 20px;
+  }
+
+  .section-subtitle,
+  .section__subtitle {
+    font-size: 13px;
+  }
+
+  /* --- Sticky Bottom Padding (only with bottom-nav) --- */
+  body.has-bottom-nav {
+    padding-bottom: calc(72px + var(--m-safe-bottom));
+  }
+
+  /* --- Further input compaction --- */
+  .form-input,
+  .form-select,
+  .form-textarea {
+    padding: 10px 12px;
+  }
+
+  /* --- Card and panel padding reduction --- */
+  .card-inner,
+  .account-card,
+  .stat-card,
+  .dash-panel,
+  .card-ops-card {
+    padding: 16px;
+  }
+
+  .registration-form {
+    padding: 20px 16px;
+  }
+
+  /* --- Button padding reduction --- */
+  .btn {
+    padding: 10px 16px;
+  }
+
+  .btn--lg {
+    padding: 12px 20px;
+  }
+}
+
+/* ===== OVERFLOW FIXES (apply at all mobile sizes) ===== */
+@media (max-width: 768px) {
+  /* --- Long Account Numbers --- */
+  .account-number,
+  .card-ops-id,
+  .card-ops-mono {
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+
+  /* --- Code/Pre Blocks --- */
+  code,
+  pre,
+  .card-ops-log-item__text {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  /* --- Flex Children Min-Width Fix --- */
+  .card-item,
+  .suggestion-item,
+  .news-item,
+  .quick-action,
+  .stat-card,
+  .account-card,
+  .nav-link,
+  .form-row > *,
+  .user-detail,
+  .confirmation-dl dd {
+    min-width: 0;
+  }
+
+  /* --- Images --- */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .card-visual img,
+  .news-image img,
+  .card-summary__visual img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* --- Prevent text overflow in tables --- */
+  .transactions-table td,
+  .card-ops-body .table-cell {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .transactions-table td.text-right,
+  .card-ops-body .table-cell:last-child {
+    max-width: none;
+  }
+}
+
+/* ===== GUARD: Ensure rules don't affect ≥769px viewports ===== */
+@media (min-width: 769px) {
+  /* Reset any mobile-specific adjustments that might leak */
+  :root {
+    --m-space-1: unset;
+    --m-space-2: unset;
+    --m-space-3: unset;
+    --m-space-4: unset;
+    --m-space-5: unset;
+    --m-space-6: unset;
+    --m-space-8: unset;
+    --m-font-xs: unset;
+    --m-font-sm: unset;
+    --m-font-base: unset;
+    --m-font-md: unset;
+    --m-font-lg: unset;
+    --m-font-xl: unset;
+    --m-font-2xl: unset;
+    --m-font-3xl: unset;
+    --m-touch: unset;
+    --m-safe-top: unset;
+    --m-safe-bottom: unset;
+    --m-safe-left: unset;
+    --m-safe-right: unset;
+  }
+
+  .mobile-bottom-nav {
+    display: none;
+  }
+
+  body.has-bottom-nav {
+    padding-bottom: 0;
+  }
+}
+
+/* =========================================
+   MOBILE-FIRST LAYER COMPLETENESS (320–768px)
+   ========================================= */
+
+/* Exact required section marker */
+/* ===== MOBILE-FIRST LAYER (320–768px) ===== */
+
+/* --- .demo-badge: amber "DỮ LIỆU DEMO" pill on mobile (pages use .demo-badge) --- */
+@media (max-width: 768px) {
+  .demo-badge {
+    background: var(--vcb-warning-bg);
+    border: 1px solid var(--vcb-warning-border);
+    color: var(--vcb-warning-text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+  }
+}
+
+/* --- .card-ops-summary-grid: single column at ≤768px --- */
+@media (max-width: 768px) {
+  .card-ops-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Form inputs: min-height 44px, font-size 16px (iOS zoom prevention) --- */
+@media (max-width: 768px) {
+  .search-box__input,
+  .card-ops-search__input {
+    min-height: var(--m-touch);
+    font-size: 16px;
+  }
+}
+
+/* Admin header stays on the light surface at every breakpoint so the
+   (dark) brand logo and header meta remain legible on mobile. */
+
+/* Consistent, undistorted local brand mark sizing across site surfaces. */
+.brand-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.main-nav__logo img.brand-logo--header,
+img.brand-logo--header,
+img.header-logo-img.brand-logo--header {
+  width: 120px;
+  height: auto;
+  max-height: 41px;
+}
+
+img.brand-logo--footer {
+  width: 150px;
+  height: auto;
+}
+
+img.brand-logo--login {
+  width: min(100%, 145px);
+  height: auto;
+  margin-inline: auto;
+}
+
+@media (max-width: 600px) {
+  .main-nav__logo img.brand-logo--header,
+  img.brand-logo--header,
+  img.header-logo-img.brand-logo--header {
+    width: 108px;
+    max-height: 37px;
+  }
+
+  img.brand-logo--footer { width: 132px; }
+  img.brand-logo--login { width: min(100%, 132px); }
+}
+
+/* ---------- TYPOGRAPHY & IMAGE REFINEMENTS ---------- */
+button, input, select, textarea { font-family: inherit; }
+h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.01em; font-weight: 700; }
+h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem); }
+h2 { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.875rem); }
+h3 { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); }
+p { line-height: 1.65; }
+[class*="amount"], [class*="balance"], [class*="fee"], [class*="price"], .mono { font-variant-numeric: tabular-nums; }
+
+img { max-width: 100%; height: auto; }
+img[src*="/cards/"], img[src*="/news/"] { display: block; }
+img[src*="/news/"] { background: var(--vcb-surface-alt); object-fit: cover; }
+img[src*="/cards/"] { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: transparent; }
+img[src*="/cards/"][src$=".svg"] { border-radius: 12px; filter: drop-shadow(0 6px 14px rgb(var(--vcb-primary-rgb) / 0.18)); }
+img[src*="/news/"] { aspect-ratio: 16 / 9; width: 100%; }
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--vcb-primary);
+  outline-offset: 2px;
+  box-shadow: var(--vcb-focus);
+}
+::selection { background: var(--vcb-accent); color: var(--vcb-primary-dark); }
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within, html { scroll-behavior: auto; }
+  a, button, input, select, textarea { transition-duration: 0s !important; }
+}
+
+/* Real Vietcombank card photos: neutral stage so dark cards stay legible */
+.card-visual:has(img[src$=".png"]) { background: linear-gradient(135deg, var(--vcb-primary-tint) 0%, var(--vcb-primary-tint) 100%); }
+.card-visual img[src$=".png"] { padding: 4px 0; }
+.card-visual:has(img[src$=".png"]) .card-network { display: none; }
+
+/* =========================================================
+   MOBILE SIZING - shared across all pages (<= 768px)
+   Touch targets >= 36-44px, readable type, VCB-style footer
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Touch targets */
+  .hotline { min-height: 36px; }
+  .section__view-all { min-height: 36px; display: inline-flex; align-items: center; }
+  .breadcrumb__list li a { display: inline-flex; align-items: center; min-height: 36px; }
+  .tag { display: inline-flex; align-items: center; min-height: 36px; padding-left: 14px; padding-right: 14px; }
+  .carousel-dot { position: relative; }
+  .carousel-dot::after { content: ''; position: absolute; inset: -14px -4px; }
+
+  /* Readable type */
+  .demo-badge { font-size: 10px; }
+  .fee-label { font-size: 12px; }
+  body .mobile-bottom-nav a, body .mobile-bottom-nav a span, body .mobile-bottom-nav__link { font-size: 10.5px; }
+  .forgot-link { display: inline-flex; align-items: center; min-height: 36px; }
+
+  /* VCB footer on every page */
+  .site-footer { padding-top: 28px; }
+  .footer__logo img, .brand-logo--footer { width: 128px; height: auto; filter: brightness(0) invert(1); }
+  .footer__contact a { display: inline-flex; align-items: center; min-height: 32px; }
+  .footer__social-link { width: 44px; height: 44px; border-radius: 10px; }
+  .footer__links { gap: 0; }
+  .footer__links a { display: flex; align-items: center; min-height: 40px; font-size: 13px; }
+  .footer__links-inline a { display: inline-flex; align-items: center; min-height: 40px; }
+  .footer__app-links .btn { min-height: 44px; }
+  .footer__bottom { font-size: 12px; line-height: 1.5; }
+}
+
+/* Sticky header must not sit inside an overflow scroll container */
+html { overflow-x: clip; }
+body { overflow-x: clip; overflow-y: visible; }
+@media (max-width: 992px) {
+  /* Hotline / language / login live inside the hamburger menu on small screens */
+  .top-bar { display: none; }
+  #header.site-header { position: sticky; top: 0; z-index: 1100; }
+}
+
+/* Extras injected into the mobile menu (hotline + language) */
+.mobile-menu__extras { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--vcb-border); display: flex; flex-direction: column; gap: 10px; }
+.mobile-menu__hotline { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 10px; background: var(--vcb-primary-tint); color: var(--vcb-primary); font-weight: 700; font-size: 14px; text-decoration: none; }
+.mobile-menu__hotline svg { flex: 0 0 auto; width: 18px; height: 18px; }
+.mobile-menu__lang { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mobile-menu__lang button { min-height: 36px; border: 1px solid var(--vcb-border-strong); border-radius: 8px; background: var(--vcb-surface); color: var(--vcb-text); font: inherit; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; padding: 4px 6px; }
+.mobile-menu__lang button img { width: 18px; height: auto; }
+.mobile-menu__lang button[aria-pressed="true"] { border-color: var(--vcb-primary); background: var(--vcb-primary-tint); color: var(--vcb-primary); }
+
+/* Type dropdown only exists for small screens */
+.tier-select--type, .tier-label--type { display: none; }
+
+/* Filter toggle is a small-screen control */
+.cards-filter-toggle { display: none; }
+
+.cards-quick-btn { display: none; }
+
+.card-actions .card-cta--more { display: none; }
+
+/* Card highlight stats (replace fee + promo row) */
+.card-meta .card-stat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--vcb-surface-alt); }
+.card-stat__label { font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--vcb-muted); text-transform: uppercase; }
+.card-stat__value { font-size: 15px; font-weight: 700; color: var(--vcb-primary); }
+
+/* ===== Cards list: desktop only — 3 rows x 3 cards grid.
+   On mobile (<=768px) the carousel in home.mobile.css takes over. ===== */
+@media (min-width: 769px) {
+  #cardsSection .cards-carousel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; overflow: visible; scroll-snap-type: none; padding: 0 0 10px; align-items: stretch; }
+  #cardsSection .cards-carousel .card-item { flex: none; min-width: 0; }
+  #cardsSection .carousel-prev, #cardsSection .carousel-next, #cardsSection .carousel-dots { display: none !important; }
+}
