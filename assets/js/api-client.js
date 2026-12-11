@@ -111,7 +111,7 @@
     } catch (error) {
       if (error.message === 'SESSION_EXPIRED') { throw error; }
       if (!_offlineWarned) {
-        console.warn('VCB API Client: backend không phản hồi (' + API_BASE_URL + '). Sử dụng dữ liệu mô phỏng cục bộ.');
+        console.warn('VCB API Client: backend không phản hồi (' + API_BASE_URL + '). Sử dụng dữ liệu cục bộ.');
         _offlineWarned = true;
       }
       throw error;

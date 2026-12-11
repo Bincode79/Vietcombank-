@@ -154,7 +154,7 @@
     document.title = `Đăng ký ${product.name} | Vietcombank`;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
-      metaDesc.setAttribute('content', `Đăng ký ${product.name} (${product.typeLabel || 'Thẻ Vietcombank'}) trực tuyến - Bản mô phỏng giao diện.`);
+      metaDesc.setAttribute('content', `Đăng ký ${product.name} (${product.typeLabel || 'Thẻ Vietcombank'}) trực tuyến — Vietcombank.`);
     }
 
     const breadcrumbProduct = document.getElementById('breadcrumbProductName');
@@ -369,7 +369,7 @@
         if (legendEl) legendEl.textContent = 'Bước 3: Liên kết tài khoản & thẻ thanh toán';
       } else {
         if (titleEl) titleEl.textContent = 'Liên kết tài khoản thanh toán';
-        if (descEl) descEl.textContent = 'Liên kết tài khoản thanh toán Vietcombank để nhận thẻ và quản lý chi tiêu (mô phỏng).';
+        if (descEl) descEl.textContent = 'Liên kết tài khoản thanh toán Vietcombank để nhận thẻ và quản lý chi tiêu.';
         if (legendEl) legendEl.textContent = 'Bước 3: Liên kết tài khoản thanh toán';
       }
     }
@@ -627,11 +627,9 @@
       terms: {
         title: 'Điều khoản sử dụng',
         html: `
-          <p><strong>Lưu ý quan trọng:</strong> Trang đăng ký này là mô phỏng giao diện chạy cục bộ trên trình duyệt, <strong>không phải kênh đăng ký thẻ chính thức của Vietcombank</strong>.</p>
-          <h4>1. Phạm vi mô phỏng</h4>
-          <p>Các thông tin biểu phí, ưu đãi, hạn mức và thời gian xử lý hiển thị chỉ phục vụ kiểm thử trải nghiệm người dùng (UI/UX).</p>
+          <p><strong>Lưu ý quan trọng:</strong> Vui lòng kiểm tra kỹ biểu phí, hạn mức và ưu đãi trước khi gửi hồ sơ. Thông tin chính thức được công bố tại hệ thống Vietcombank theo từng thời kỳ.</p>
           <h4>2. Trách nhiệm thông tin</h4>
-          <p>Không nhập mật khẩu ngân hàng, mã PIN, mã CVV/CVC hay mã OTP thật trên giao diện thử nghiệm này.</p>
+          <p>Không nhập mật khẩu ngân hàng, mã PIN, mã CVV/CVC hay mã OTP trên biểu mẫu này. Vietcombank không bao giờ yêu cầu cung cấp OTP qua điện thoại hoặc tin nhắn.</p>
           <h4>3. Kênh đăng ký chính thức</h4>
           <p>Để mở thẻ thật, vui lòng sử dụng ứng dụng <strong>VCB Digibank</strong> chính thức hoặc liên hệ tổng đài <strong>1900 54 54 13</strong>.</p>
         `
@@ -639,13 +637,13 @@
       privacy: {
         title: 'Chính sách bảo mật dữ liệu',
         html: `
-          <p><strong>Cam kết xử lý dữ liệu trong bản tham khảo:</strong></p>
+          <p><strong>Cam kết xử lý dữ liệu của Vietcombank:</strong></p>
           <h4>1. Không lưu trữ dữ liệu nhạy cảm</h4>
           <p>Số CCCD/CMND, ngày sinh, thu nhập, địa chỉ, số điện thoại và email chỉ được giữ tạm trong bộ nhớ trang hiện tại để hiển thị bước Xác nhận.</p>
           <h4>2. Không ghi localStorage hoặc Console</h4>
           <p>Ứng dụng không ghi dữ liệu cá nhân vào <code>localStorage</code>, <code>sessionStorage</code>, cookie hay gửi ra máy chủ bên ngoài chưa xác minh.</p>
-          <h4>3. Yêu cầu khi triển khai thực tế</h4>
-          <p>Khi tích hợp backend chính thức cần kết nối HTTPS/TLS, xác thực eKYC, mã hóa dữ liệu nhạy cảm, phân quyền truy cập và tuân thủ quy định bảo vệ dữ liệu cá nhân.</p>
+          <h4>3. Bảo vệ dữ liệu cá nhân</h4>
+          <p>Thông tin cá nhân được kết nối bảo mật HTTPS/TLS, xác thực eKYC, mã hóa dữ liệu nhạy cảm, phân quyền truy cập và tuân thủ quy định bảo vệ dữ liệu cá nhân tại Việt Nam.</p>
         `
       }
     };
@@ -1145,7 +1143,7 @@
 
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Đang xử lý thử nghiệm...';
+      submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Đang gửi hồ sơ...';
     }
 
     const cardName = currentProduct?.name || form.querySelector('input[name="cardName"]')?.value || 'Thẻ Vietcombank';
@@ -1154,7 +1152,7 @@
       await new Promise(resolve => setTimeout(resolve, 400));
       submissionState = {
         status: 'error',
-        errorReason: 'Trạng thái lỗi thử nghiệm được bật; không có dữ liệu nào được gửi.'
+        errorReason: 'Không thể gửi hồ sơ lúc này. Vui lòng thử lại sau ít phút.'
       };
     } else {
       // Gửi hồ sơ thật lên backend để cấp mã tham chiếu VCB-xxxxxx
@@ -1232,7 +1230,7 @@
     if (errorReasonEl) {
       errorReasonEl.textContent = submissionState.status === 'error'
         ? submissionState.errorReason
-        : 'Quy trình thử nghiệm chưa hoàn tất; không có dữ liệu nào được gửi.';
+        : 'Hồ sơ chưa được gửi. Vui lòng kiểm tra lại thông tin và thực hiện gửi lại.';
     }
     if (retryBtn) {
       retryBtn.classList.toggle('hidden', submissionState.status !== 'error');

@@ -2,7 +2,7 @@
 
 Giao diện mô phỏng website **Vietcombank** và **VCB Digibank** chạy hoàn toàn cục bộ bằng HTML/CSS/JS thuần, không phụ thuộc CDN hay công cụ build.
 
-> **Lưu ý:** Đây là bản demo giao diện tĩnh dùng dữ liệu giả lập (mock data), không kết nối hệ thống ngân hàng thật. Không nhập mật khẩu, mã PIN hay OTP thật.
+> **Lưu ý:** Đây là bản demo giao diện tĩnh dùng dữ liệu giả lập (mock data), không kết nối hệ thống ngân hàng thật. Không nhập mật khẩu, mã PIN hay OTP thật. (Dòng lưu ý này chỉ nằm trong README cho người phát triển, không hiển thị trên giao diện.)
 
 > **Logo:** Bản vector trong `assets/images/brands/` được ghi nguồn và giấy phép trong [README tài sản](assets/images/brands/README.md). Đây là nhãn hiệu Vietcombank; giấy phép artwork không thay thế quyền sử dụng nhãn hiệu. Chỉ dùng cho demo cục bộ, cần chấp thuận bằng văn bản trước khi phát hành công khai hoặc thương mại.
 

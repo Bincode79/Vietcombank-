@@ -678,7 +678,7 @@
       }
     }
 
-    // Offline demo data: the dashboard is fully usable from local mock
+    // Offline data: the dashboard is fully usable from local data
     // data when the backend on :3000 is not running (same mode as the
     // home page, cards and news). Values mirror the static dashboard
     // markup so the overview never renders zeros or a blank error panel.
@@ -820,10 +820,10 @@
         loadPaymentBillers();
         loadNotifications();
       } catch (error) {
-        // Backend unreachable (demo runs static-only): keep the full
+        // Backend unreachable (static-only run): keep the full
         // dashboard usable from local mock data instead of blanking the
         // overview panel. Secondary loaders already fail soft.
-        console.info('Dashboard: backend không phản hồi, dùng dữ liệu mô phỏng cục bộ.');
+        console.info('Dashboard: backend không phản hồi, dùng dữ liệu cục bộ.');
         seedOfflineDashboardData();
         renderDashboardState();
         loadSavingsData();
