@@ -169,3 +169,9 @@ Cổng kiểm tra mỗi đợt: 6 route không lỗi console (trừ warning back
 - Ô `#idIssuePlace` ở cả 9 trang đăng ký đổi từ text tự do sang `<select>` với 3 cơ quan cấp: Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư; Cục Cảnh sát quản lý hành chính về trật tự xã hội; Bộ Công an. Bỏ bắt buộc và dấu `*`, thêm `name` + gợi ý; trước đây ô thiếu `name` nên FormData không đọc được giá trị.
 - Kiểm tra chỉ chấp nhận giá trị trong danh sách; bước xác nhận vẫn hiện "Ngày cấp / Nơi cấp", và nơi cấp được nối vào `employmentInfo` khi gửi hồ sơ. Script `?v=format5`.
 - Kiểm chứng: Jest 28/28; trình duyệt thấy select 4 mục (gồm placeholder), chọn "Bộ Công an" hợp lệ không báo lỗi, không tràn ngang.
+
+## Đợt 15 — Build kiểm tra toàn dự án (11-12-2026)
+
+- `./build.sh` chạy sạch (backend đã có `node_modules` và `.env`); `node --check` toàn bộ backend + frontend JS đạt.
+- `cd backend && npm test`: 4 suites, 28/28 test pass.
+- Trình duyệt headless qua các trang chính: trang chủ, đăng nhập, 2 trang đăng ký thẻ mở bình thường, không tràn ngang; dashboard/Admin/Card Ops khi chưa đăng nhập vẫn chuyển về trang đăng nhập đúng thiết kế. Các trường mới (Ngày sinh DD/MM/YYYY, Giới tính, Nơi cấp CCCD dạng select 3 cơ quan, Thu nhập và Hạn mức mong muốn tự thêm dấu nghìn) đều hiện diện trên trang đăng ký.
