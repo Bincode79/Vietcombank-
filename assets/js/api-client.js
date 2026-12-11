@@ -544,6 +544,27 @@
     async getAuditLogs(params = {}) {
       const query = new URLSearchParams(params).toString();
       return apiFetch(`/admin/audit-logs${query ? '?' + query : ''}`);
+    },
+
+    async getAccounts(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/admin/accounts${query ? '?' + query : ''}`);
+    },
+
+    async getAccount(accountId) {
+      return apiFetch(`/admin/accounts/${accountId}`);
+    },
+
+    async updateAccountStatus(accountId, status) {
+      return apiFetch(`/admin/accounts/${accountId}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status })
+      });
+    },
+
+    async getTransactions(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/admin/transactions${query ? '?' + query : ''}`);
     }
   };
 

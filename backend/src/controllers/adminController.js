@@ -353,6 +353,212 @@ export async function broadcastNotification(req, res) {
   }
 }
 
+function withAccountLabels(row) {
+  return row ? {
+    ...row,
+    typeLabel: ACCOUNT_TYPE_LABELS[row.account_type] || row.account_type,
+    statusLabel: ACCOUNT_STATUS_LABELS[row.status] || row.status
+  } : row;
+}
+
+function accountSelect() {
+  return `SELECT a.id, a.user_id, a.account_number, a.account_type, a.currency, a.balance,
+    a.available_balance, a.interest_rate, a.status, a.opened_at, a.closed_at, a.updated_at,
+    u.username, u.full_name, u.email, u.phone
+    FROM accounts a JOIN users u ON u.id = a.user_id`;
+}
+
+export async function listAccounts(req, res) {
+  try {
+    const db = await getDb();
+    const { page, limit, offset } = parsePaging(req.query);
+    const where = [];
+    const params = [];
+
+    if (req.query.search) {
+      const term = `%${String(req.query.search).trim()}%`;
+      where.push('(a.account_number LIKE ? OR u.username LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)');
+      params.push(term, term, term, term, term);
+    }
+    if (req.query.type && ['checking', 'savings', 'credit', 'investment'].includes(req.query.type)) {
+      where.push('a.account_type = ?');
+      params.push(req.query.type);
+    }
+    if (req.query.status && ['active', 'frozen', 'closed'].includes(req.query.status)) {
+      where.push('a.status = ?');
+      params.push(req.query.status);
+    }
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const joinClause = `FROM accounts a JOIN users u ON u.id = a.user_id ${clause}`;
+    const total = (await db.get(`SELECT COUNT(*) AS count ${joinClause}`, ...params)).count;
+    const rows = await db.all(`${accountSelect()} ${clause} ORDER BY a.opened_at DESC LIMIT ? OFFSET ?`, ...params, limit, offset);
+    res.json({
+      success: true,
+      data: { accounts: rows.map(withAccountLabels), pagination: paginationRes(res, page, limit, total) }
+    });
+  } catch (error) {
+    console.error('Admin list accounts error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
+  }
+}
+
+export async function getAccountDetail(req, res) {
+  try {
+    const db = await getDb();
+    const account = await db.get(`${accountSelect()} WHERE a.id = ?`, req.params.accountId);
+    if (!account) {
+      return res.status(404).json({ success: false, error: 'ACCOUNT_NOT_FOUND', message: 'Không tìm thấy tài khoản' });
+    }
+    const [recent, counts] = await Promise.all([
+      db.all(`SELECT * FROM transactions WHERE account_id = ? ORDER BY created_at DESC LIMIT 10`, account.id),
+      db.get(`SELECT COUNT(*) AS tx_count, COALESCE(SUM(CASE WHEN type IN ('credit','transfer_in','refund','interest') THEN amount ELSE 0 END), 0) AS total_in,
+        COALESCE(SUM(CASE WHEN type IN ('debit','transfer_out','payment','fee') THEN amount ELSE 0 END), 0) AS total_out
+        FROM transactions WHERE account_id = ?`, account.id)
+    ]);
+    res.json({
+      success: true,
+      data: {
+        account: withAccountLabels(account),
+        recentTransactions: recent,
+        summary: {
+          transactionCount: counts?.tx_count || 0,
+          totalIn: counts?.total_in || 0,
+          totalOut: counts?.total_out || 0
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Admin account detail error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
+  }
+}
+
+export async function updateAccountStatus(req, res) {
+  try {
+    const db = await getDb();
+    const { accountId } = req.params;
+    const { status } = req.body || {};
+    const account = await db.get('SELECT * FROM accounts WHERE id = ?', accountId);
+    if (!account) {
+      return res.status(404).json({ success: false, error: 'ACCOUNT_NOT_FOUND', message: 'Không tìm thấy tài khoản' });
+    }
+    if (account.status === status) {
+      return res.status(400).json({ success: false, error: 'NO_CHANGES', message: 'Tài khoản đang ở trạng thái này' });
+    }
+    if (account.status === 'closed') {
+      return res.status(400).json({ success: false, error: 'ACCOUNT_CLOSED', message: 'Tài khoản đã đóng không thể đổi trạng thái' });
+    }
+    if (status === 'closed') {
+      const balance = Number(account.balance) || 0;
+      if (balance > 0) {
+        const savingsPeers = await db.get(
+          "SELECT COUNT(*) AS c FROM accounts WHERE user_id = ? AND status != 'closed' AND id != ? AND account_type = 'savings'",
+          account.user_id, accountId
+        );
+        if (!savingsPeers || !savingsPeers.c) {
+          return res.status(400).json({
+            success: false,
+            error: 'BALANCE_NOT_ZERO',
+            message: 'Tài khoản còn số dư, không thể đóng. Hãy tất toán về tài khoản tiết kiệm khác của khách trước.'
+          });
+        }
+        const peer = await db.get(
+          "SELECT * FROM accounts WHERE user_id = ? AND status != 'closed' AND id != ? AND account_type = 'savings' ORDER BY opened_at ASC LIMIT 1",
+          account.user_id, accountId
+        );
+        const now = new Date().toISOString();
+        await db.run('UPDATE accounts SET balance = balance - ?, available_balance = available_balance - ?, updated_at = datetime(\'now\') WHERE id = ?', balance, balance, accountId);
+        await db.run('UPDATE accounts SET balance = balance + ?, available_balance = available_balance + ?, updated_at = datetime(\'now\') WHERE id = ?', balance, balance, peer.id);
+        await db.run(
+          `INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, status, created_at)
+           VALUES (?, ?, 'debit', ?, ?, 0, ?, 'completed', ?)`,
+          randomUUID(), accountId, balance, account.currency || 'VND',
+          `Đóng tài khoản: hoàn số dư về tài khoản tiết kiệm ${peer.account_number}`.slice(0, 500), now
+        );
+        const peerBalance = (await db.get('SELECT balance FROM accounts WHERE id = ?', peer.id))?.balance || 0;
+        await db.run(
+          `INSERT INTO transactions (id, account_id, type, amount, currency, balance_after, description, status, created_at)
+           VALUES (?, ?, 'credit', ?, ?, ?, ?, 'completed', ?)`,
+          randomUUID(), peer.id, balance, peer.currency || 'VND', peerBalance,
+          `Nhận hoàn số dư khi đóng tài khoản ${account.account_number}`.slice(0, 500), now
+        );
+      }
+      await db.run("UPDATE accounts SET status = 'closed', closed_at = datetime('now'), updated_at = datetime('now') WHERE id = ?", accountId);
+      await logAdminAction(req, 'account.close', 'account', accountId, `Đóng tài khoản ${account.account_number}`);
+    } else if (status === 'frozen') {
+      await db.run("UPDATE accounts SET status = 'frozen', updated_at = datetime('now') WHERE id = ?", accountId);
+      await logAdminAction(req, 'account.freeze', 'account', accountId, `Phong tỏa tài khoản ${account.account_number}`);
+    } else {
+      await db.run("UPDATE accounts SET status = 'active', updated_at = datetime('now') WHERE id = ?", accountId);
+      await logAdminAction(req, 'account.unfreeze', 'account', accountId, `Mở phong tỏa tài khoản ${account.account_number}`);
+    }
+    const updated = await db.get(`${accountSelect()} WHERE a.id = ?`, accountId);
+    res.json({ success: true, message: 'Đã cập nhật trạng thái tài khoản', data: { account: withAccountLabels(updated) } });
+  } catch (error) {
+    console.error('Admin update account status error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
+  }
+}
+
+const TX_IN_TYPES = ['credit', 'transfer_in', 'refund', 'interest'];
+
+export async function listTransactions(req, res) {
+  try {
+    const db = await getDb();
+    const { page, limit, offset } = parsePaging(req.query);
+    const where = [];
+    const params = [];
+
+    if (req.query.search) {
+      const term = `%${String(req.query.search).trim()}%`;
+      where.push('(t.description LIKE ? OR a.account_number LIKE ? OR u.username LIKE ? OR u.full_name LIKE ? OR t.counterparty_account LIKE ? OR t.counterparty_name LIKE ?)');
+      params.push(term, term, term, term, term, term);
+    }
+    if (req.query.type && ['debit', 'credit', 'transfer_in', 'transfer_out', 'payment', 'refund', 'fee', 'interest'].includes(req.query.type)) {
+      where.push('t.type = ?');
+      params.push(req.query.type);
+    }
+    if (req.query.accountId) {
+      where.push('t.account_id = ?');
+      params.push(String(req.query.accountId));
+    }
+    if (req.query.fromDate) {
+      where.push('date(t.created_at) >= date(?)');
+      params.push(String(req.query.fromDate));
+    }
+    if (req.query.toDate) {
+      where.push('date(t.created_at) <= date(?)');
+      params.push(String(req.query.toDate));
+    }
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const fromClause = `FROM transactions t JOIN accounts a ON a.id = t.account_id JOIN users u ON u.id = a.user_id ${clause}`;
+    const total = (await db.get(`SELECT COUNT(*) AS count ${fromClause}`, ...params)).count;
+    const rows = await db.all(
+      `SELECT t.*, a.account_number, a.account_type, u.username, u.full_name
+       ${fromClause} ORDER BY t.created_at DESC, t.rowid DESC LIMIT ? OFFSET ?`,
+      ...params, limit, offset
+    );
+    const summary = await db.get(
+      `SELECT COUNT(*) AS count,
+         COALESCE(SUM(CASE WHEN t.type IN (${TX_IN_TYPES.map(() => '?').join(',')}) THEN t.amount ELSE 0 END), 0) AS total_in,
+         COALESCE(SUM(CASE WHEN t.type NOT IN (${TX_IN_TYPES.map(() => '?').join(',')}) THEN t.amount ELSE 0 END), 0) AS total_out
+       ${fromClause}`,
+      ...params, ...TX_IN_TYPES, ...TX_IN_TYPES
+    );
+    res.json({
+      success: true,
+      data: {
+        transactions: rows,
+        summary: { count: Number(summary?.count) || 0, totalIn: Number(summary?.total_in) || 0, totalOut: Number(summary?.total_out) || 0 },
+        pagination: paginationRes(res, page, limit, total)
+      }
+    });
+  } catch (error) {
+    console.error('Admin list transactions error:', error);
+    res.status(500).json({ success: false, error: 'SERVER_ERROR', message: 'Lỗi máy chủ' });
+  }
+}
+
 export async function listAuditLogs(req, res) {
   try {
     const db = await getDb();

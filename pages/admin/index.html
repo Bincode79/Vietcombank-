@@ -64,6 +64,8 @@
       <button type="button" role="tab" id="tab-loans" aria-controls="panel-loans" aria-selected="false" tabindex="-1" data-tab="loans">Khoản vay chờ duyệt <span class="admin-tab-count" id="count-loans" hidden></span></button>
       <button type="button" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1" data-tab="support">Hộp thư hỗ trợ <span class="admin-tab-count" id="count-support" hidden></span></button>
       <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1" data-tab="users">Người dùng <span class="admin-tab-count admin-tab-count--soft" id="count-users" hidden></span></button>
+      <button type="button" role="tab" id="tab-accounts" aria-controls="panel-accounts" aria-selected="false" tabindex="-1" data-tab="accounts">Tài khoản</button>
+      <button type="button" role="tab" id="tab-transactions" aria-controls="panel-transactions" aria-selected="false" tabindex="-1" data-tab="transactions">Giao dịch</button>
       <button type="button" role="tab" id="tab-news" aria-controls="panel-news" aria-selected="false" tabindex="-1" data-tab="news">Tin tức</button>
       <button type="button" role="tab" id="tab-broadcast" aria-controls="panel-broadcast" aria-selected="false" tabindex="-1" data-tab="broadcast">Thông báo hệ thống</button>
       <button type="button" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1" data-tab="audit">Nhật ký hoạt động</button>
@@ -199,6 +201,73 @@
         </div>
         <div id="user-pagination-bar" class="card-ops-pagination"></div>
         <div class="card-ops-case-cards admin-case-cards" id="users-cards-mobile" aria-label="Danh sách người dùng dạng thẻ"></div>
+      </section>
+    </section>
+
+    <!-- TÀI KHOẢN NGÂN HÀNG -->
+    <section id="panel-accounts" role="tabpanel" aria-labelledby="tab-accounts" tabindex="0" hidden>
+      <section class="card-ops-toolbar" aria-label="Tìm kiếm và lọc tài khoản">
+        <div class="card-ops-pills" id="account-type-pills" role="group" aria-label="Lọc theo loại tài khoản"></div>
+        <div class="card-ops-search">
+          <svg class="card-ops-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <label for="account-search-box" class="visually-hidden">Tìm kiếm tài khoản</label>
+          <input type="text" id="account-search-box" class="card-ops-search__input" placeholder="Tìm số tài khoản, tên đăng nhập, họ tên hoặc SĐT...">
+        </div>
+      </section>
+      <section class="card-ops-card" aria-labelledby="accountsTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="accountsTitle" class="card-ops-card__title">Danh sách tài khoản ngân hàng</h2>
+            <p class="card-ops-card__subtitle">Phong tỏa, mở phong tỏa hoặc đóng tài khoản (đóng tài khoản còn số dư sẽ hoàn về tài khoản tiết kiệm khác của khách)</p>
+          </div>
+          <span id="accounts-count" class="card-ops-count"></span>
+        </div>
+        <div class="card-ops-table-wrap">
+          <table class="card-ops-table">
+            <thead><tr class="table-header">
+              <th class="table-cell" scope="col">Số tài khoản</th><th class="table-cell" scope="col">Chủ tài khoản</th>
+              <th class="table-cell" scope="col">Loại</th><th class="table-cell" scope="col">Trạng thái</th>
+              <th class="table-cell text-right" scope="col">Số dư</th><th class="table-cell" scope="col">Mở ngày</th>
+              <th class="table-cell text-right" scope="col">Thao tác</th>
+            </tr></thead>
+            <tbody id="accounts-tbody"></tbody>
+          </table>
+        </div>
+        <div id="account-pagination-bar" class="card-ops-pagination"></div>
+        <div class="card-ops-case-cards admin-case-cards" id="accounts-cards-mobile" aria-label="Danh sách tài khoản dạng thẻ"></div>
+      </section>
+    </section>
+
+    <!-- GIAO DỊCH TOÀN HỆ THỐNG -->
+    <section id="panel-transactions" role="tabpanel" aria-labelledby="tab-transactions" tabindex="0" hidden>
+      <section class="card-ops-toolbar" aria-label="Tìm kiếm và lọc giao dịch">
+        <div class="card-ops-pills" id="tx-type-pills" role="group" aria-label="Lọc theo loại giao dịch"></div>
+        <div class="card-ops-search">
+          <svg class="card-ops-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <label for="tx-search-box" class="visually-hidden">Tìm kiếm giao dịch</label>
+          <input type="text" id="tx-search-box" class="card-ops-search__input" placeholder="Tìm nội dung, số tài khoản hoặc tên khách hàng...">
+        </div>
+      </section>
+      <section class="card-ops-card" aria-labelledby="transactionsTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="transactionsTitle" class="card-ops-card__title">Giao dịch toàn hệ thống</h2>
+            <p id="tx-summary" class="card-ops-card__subtitle">Tổng hợp theo bộ lọc</p>
+          </div>
+          <span id="transactions-count" class="card-ops-count"></span>
+        </div>
+        <div class="card-ops-table-wrap">
+          <table class="card-ops-table">
+            <thead><tr class="table-header">
+              <th class="table-cell" scope="col">Thời gian</th><th class="table-cell" scope="col">Tài khoản</th>
+              <th class="table-cell" scope="col">Loại</th><th class="table-cell" scope="col">Nội dung</th>
+              <th class="table-cell text-right" scope="col">Số tiền</th><th class="table-cell text-right" scope="col">Số dư sau</th>
+            </tr></thead>
+            <tbody id="transactions-tbody"></tbody>
+          </table>
+        </div>
+        <div id="tx-pagination-bar" class="card-ops-pagination"></div>
+        <div class="card-ops-case-cards admin-case-cards" id="transactions-cards-mobile" aria-label="Danh sách giao dịch dạng thẻ"></div>
       </section>
     </section>
 

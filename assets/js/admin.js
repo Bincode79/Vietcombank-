@@ -41,7 +41,7 @@
     });
     if (focus) tab.focus();
     var key = tab.dataset.tab;
-    if (!loaded[key]) { loaded[key]=true; ({cards:loadAllCards,loans:loadLoans,support:loadSupport,users:loadUsersTab,news:loadNewsTab,broadcast:loadBroadcastTab,audit:loadAuditTab}[key]||function(){})(); }
+    if (!loaded[key]) { loaded[key]=true; ({cards:loadAllCards,loans:loadLoans,support:loadSupport,users:loadUsersTab,accounts:loadAccountsTab,transactions:loadTransactionsTab,news:loadNewsTab,broadcast:loadBroadcastTab,audit:loadAuditTab}[key]||function(){})(); }
   }
   tabs.forEach(function(tab,i){
     tab.addEventListener('click',function(){activateTab(tab,false);});
@@ -358,7 +358,7 @@
   function renderUserPagination(){
     var bar=document.getElementById('user-pagination-bar');if(!bar)return;
     if(ust.totalPages<=1){bar.innerHTML='';return;}
-    var s=Math.max(1,ust.page-2),e=Math.min(ust.totalPages,s+4);s=Math.max(1,e-4),h='';
+    var s=Math.max(1,ust.page-2),e=Math.min(ust.totalPages,s+4),h='';s=Math.max(1,e-4);
     h='<span class="card-ops-count" style="margin-right:8px;">Trang '+ust.page+'/'+ust.totalPages+'</span>';
     h+='<button type="button" class="btn-secondary-card-ops" data-upg="'+(ust.page-1)+'"'+(ust.page<=1?' disabled':'')+'>‹ Trước</button>';
     for(var x=s;x<=e;x++)h+='<button type="button" class="btn-secondary-card-ops" data-upg="'+x+'"'+(x===ust.page?' disabled aria-current="page"':'')+'>'+x+'</button>';
@@ -462,6 +462,187 @@
   }
   function loadUsersTab(){renderRolePills();loadUsers();}
 
+  /* ---------- Accounts management ---------- */
+  var acct={type:'ALL',page:1,perPage:10,accounts:[],total:0,totalPages:1,timer:null};
+  var ACCOUNT_TYPES={checking:'Thanh toán',savings:'Tiết kiệm',credit:'Tín dụng',investment:'Đầu tư'};
+  var ACCOUNT_STATUS={active:{label:'Hoạt động',cls:'admin-badge--active'},frozen:{label:'Đang phong tỏa',cls:'admin-badge--locked'},closed:{label:'Đã đóng',cls:'admin-badge--inactive'}};
+  function accountStatusBadge(s){var m=ACCOUNT_STATUS[s]||ACCOUNT_STATUS.active;return'<span class="admin-badge '+m.cls+'">'+m.label+'</span>';}
+  function renderAccountTypePills(){
+    var c=document.getElementById('account-type-pills');if(!c)return;
+    var list=[{k:'ALL',l:'Tất cả'}].concat(Object.keys(ACCOUNT_TYPES).map(function(k){return{k:k,l:ACCOUNT_TYPES[k]};}));
+    c.innerHTML=list.map(function(p){return'<button type="button" aria-pressed="'+(acct.type===p.k)+'" data-at="'+esc(p.k)+'" class="filter-pill '+(acct.type===p.k?'active':'')+'">'+esc(p.l)+'</button>';}).join('');
+    c.querySelectorAll('[data-at]').forEach(function(b){b.addEventListener('click',function(){acct.type=b.dataset.at;acct.page=1;renderAccountTypePills();loadAccounts();});});
+  }
+  function renderAccountPagination(){
+    var bar=document.getElementById('account-pagination-bar');if(!bar)return;
+    if(acct.totalPages<=1){bar.innerHTML='';return;}
+    var s=Math.max(1,acct.page-2),e=Math.min(acct.totalPages,s+4),h='';s=Math.max(1,e-4);
+    h='<span class="card-ops-count" style="margin-right:8px;">Trang '+acct.page+'/'+acct.totalPages+'</span>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-acpg="'+(acct.page-1)+'"'+(acct.page<=1?' disabled':'')+'>‹ Trước</button>';
+    for(var x=s;x<=e;x++)h+='<button type="button" class="btn-secondary-card-ops" data-acpg="'+x+'"'+(x===acct.page?' disabled aria-current="page"':'')+'>'+x+'</button>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-acpg="'+(acct.page+1)+'"'+(acct.page>=acct.totalPages?' disabled':'')+'>Sau ›</button>';
+    bar.innerHTML=h;
+    bar.querySelectorAll('[data-acpg]').forEach(function(b){b.addEventListener('click',function(){var p=parseInt(b.dataset.acpg,10);if(p>=1&&p<=acct.totalPages){acct.page=p;loadAccounts();}});});
+  }
+  function accountActions(a){
+    if(a.status==='closed')return'<span class="admin-row-actions"><span class="card-ops-customer-meta">Tài khoản đã đóng</span></span>';
+    var toggle=a.status==='active'
+      ?'<button type="button" class="btn-danger-card-ops" data-account-freeze="'+esc(a.id)+'">Phong tỏa</button>'
+      :'<button type="button" class="btn-card-ops" data-account-unfreeze="'+esc(a.id)+'">Mở phong tỏa</button>';
+    return'<span class="admin-row-actions">'
+      +toggle
+      +'<button type="button" class="btn-secondary-card-ops" data-account-close="'+esc(a.id)+'">Đóng tài khoản</button></span>';
+  }
+  function renderAccounts(){
+    var tb=document.getElementById('accounts-tbody'),mw=document.getElementById('accounts-cards-mobile'),cnt=document.getElementById('accounts-count');
+    if(cnt)cnt.textContent=acct.total+' tài khoản';
+    if(!acct.accounts.length){
+      if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Không tìm thấy tài khoản phù hợp.</td></tr>';
+      if(mw)mw.innerHTML='<div class="card-ops-case-card card-ops-empty">Không tìm thấy tài khoản phù hợp.</div>';
+      renderAccountPagination();return;
+    }
+    tb.innerHTML=acct.accounts.map(function(a){
+      return'<tr class="table-row"><td class="table-cell card-ops-mono">'+esc(a.account_number||'—')+'</td>'
+        +'<td class="table-cell"><p class="card-ops-customer-name">'+esc(a.full_name||'—')+'</p><p class="card-ops-customer-meta">@'+esc(a.username||'')+'</p></td>'
+        +'<td class="table-cell">'+esc(a.typeLabel||ACCOUNT_TYPES[a.account_type]||a.account_type||'—')+'</td>'
+        +'<td class="table-cell">'+accountStatusBadge(a.status)+'</td>'
+        +'<td class="table-cell text-right admin-mono">'+fmtMoney(a.balance)+'</td>'
+        +'<td class="table-cell card-ops-mono">'+esc(fmtDate(a.opened_at))+'</td>'
+        +'<td class="table-cell text-right">'+accountActions(a)+'</td></tr>';
+    }).join('');
+    mw.innerHTML=acct.accounts.map(function(a){
+      return'<article class="card-ops-case-card"><div class="card-ops-case-card__header"><span class="card-ops-case-card__id card-ops-mono">'+esc(a.account_number||'—')+'</span><span>'+accountStatusBadge(a.status)+'</span></div>'
+        +'<div class="card-ops-case-card__body">'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Chủ tài khoản</span><span class="card-ops-case-card__value">'+esc(a.full_name||'—')+' (@'+esc(a.username||'')+')</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Loại</span><span class="card-ops-case-card__value">'+esc(a.typeLabel||ACCOUNT_TYPES[a.account_type]||a.account_type||'—')+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Số dư</span><span class="card-ops-case-card__value">'+fmtMoney(a.balance)+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Mở ngày</span><span class="card-ops-case-card__value">'+esc(fmtDate(a.opened_at))+'</span></div></div>'
+        +'<div class="card-ops-case-card__footer">'+accountActions(a)+'</div></article>';
+    }).join('');
+    bindAccountActions();renderAccountPagination();
+  }
+  function bindAccountActions(){
+    function act(attr,next,confirmText,doneMsg){
+      document.querySelectorAll('#panel-accounts [data-'+attr+']').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var id=btn.dataset[attr.replace(/-([a-z])/g,function(_,c){return c.toUpperCase();})];
+          var a=acct.accounts.find(function(x){return String(x.id)===String(id);});if(!a)return;
+          if(!window.confirm(confirmText(a)))return;
+          btn.disabled=true;
+          api.admin.updateAccountStatus(id,next).then(function(){setStatus(doneMsg(a));loadAccounts();}).catch(function(err){setStatus(err.message||'Cập nhật trạng thái thất bại.');btn.disabled=false;});
+        });
+      });
+    }
+    act('account-freeze','frozen',function(a){return 'Phong tỏa tài khoản '+a.account_number+' của '+((a.full_name||'')+' (@'+(a.username||'')+')')+'?';},function(){return 'Đã phong tỏa tài khoản.';});
+    act('account-unfreeze','active',function(a){return 'Mở phong tỏa tài khoản '+a.account_number+'?';},function(){return 'Đã mở phong tỏa tài khoản.';});
+    act('account-close','closed',function(a){return 'Đóng tài khoản '+a.account_number+'?'+(Number(a.balance)>0?' Số dư '+fmtMoney(a.balance)+' sẽ được hoàn về tài khoản tiết kiệm khác của khách.':'')+' Hành động này không thể hoàn tác.';},function(){return 'Đã đóng tài khoản.';});
+  }
+  function loadAccounts(){
+    var tb=document.getElementById('accounts-tbody');
+    if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Đang tải tài khoản...</td></tr>';
+    var params={page:acct.page,limit:acct.perPage};
+    if(acct.type!=='ALL')params.type=acct.type;
+    var q=document.getElementById('account-search-box').value.trim();if(q)params.search=q;
+    return api.admin.getAccounts(params).then(function(resp){
+      var payload=unwrap(resp)||{},pag=payload.pagination||{};
+      acct.accounts=Array.isArray(payload.accounts)?payload.accounts:pickArr(payload);
+      acct.total=Number(pag.total!=null?pag.total:acct.accounts.length)||acct.accounts.length;
+      acct.totalPages=Math.max(1,Number(pag.totalPages)||Math.ceil(acct.total/acct.perPage));
+      acct.page=Number(pag.page||acct.page)||acct.page;
+      renderAccounts();
+    }).catch(function(err){console.info('Admin accounts unavailable:',err);if(tb)tb.innerHTML='<tr><td colspan="7" class="card-ops-empty">Chưa tải được danh sách tài khoản. Hãy kiểm tra kết nối rồi mở lại tab.</td></tr>';renderAccountPagination();});
+  }
+  function loadAccountsTab(){
+    renderAccountTypePills();
+    var search=document.getElementById('account-search-box');
+    if(search&&!search.dataset.bound){
+      search.dataset.bound='1';
+      search.addEventListener('input',function(){clearTimeout(acct.timer);acct.timer=setTimeout(function(){acct.page=1;loadAccounts();},350);});
+    }
+    loadAccounts();
+  }
+
+  /* ---------- Transactions (system-wide) ---------- */
+  var txs={type:'ALL',page:1,perPage:10,transactions:[],total:0,totalPages:1,timer:null,summary:null};
+  var TX_TYPES={debit:'Ghi nợ',credit:'Ghi có',transfer_in:'Nhận chuyển khoản',transfer_out:'Chuyển khoản đi',payment:'Thanh toán',refund:'Hoàn tiền',fee:'Phí',interest:'Lãi'};
+  var TX_IN_TYPES=['credit','transfer_in','refund','interest'];
+  function txTypeLabel(t){return TX_TYPES[t]||t||'—';}
+  function renderTxTypePills(){
+    var c=document.getElementById('tx-type-pills');if(!c)return;
+    var list=[{k:'ALL',l:'Tất cả'}].concat(Object.keys(TX_TYPES).map(function(k){return{k:k,l:TX_TYPES[k]};}));
+    c.innerHTML=list.map(function(p){return'<button type="button" aria-pressed="'+(txs.type===p.k)+'" data-tt="'+esc(p.k)+'" class="filter-pill '+(txs.type===p.k?'active':'')+'">'+esc(p.l)+'</button>';}).join('');
+    c.querySelectorAll('[data-tt]').forEach(function(b){b.addEventListener('click',function(){txs.type=b.dataset.tt;txs.page=1;renderTxTypePills();loadTransactions();});});
+  }
+  function renderTxPagination(){
+    var bar=document.getElementById('tx-pagination-bar');if(!bar)return;
+    if(txs.totalPages<=1){bar.innerHTML='';return;}
+    var s=Math.max(1,txs.page-2),e=Math.min(txs.totalPages,s+4),h='';s=Math.max(1,e-4);
+    h='<span class="card-ops-count" style="margin-right:8px;">Trang '+txs.page+'/'+txs.totalPages+'</span>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-txpg="'+(txs.page-1)+'"'+(txs.page<=1?' disabled':'')+'>‹ Trước</button>';
+    for(var x=s;x<=e;x++)h+='<button type="button" class="btn-secondary-card-ops" data-txpg="'+x+'"'+(x===txs.page?' disabled aria-current="page"':'')+'>'+x+'</button>';
+    h+='<button type="button" class="btn-secondary-card-ops" data-txpg="'+(txs.page+1)+'"'+(txs.page>=txs.totalPages?' disabled':'')+'>Sau ›</button>';
+    bar.innerHTML=h;
+    bar.querySelectorAll('[data-txpg]').forEach(function(b){b.addEventListener('click',function(){var p=parseInt(b.dataset.txpg,10);if(p>=1&&p<=txs.totalPages){txs.page=p;loadTransactions();}});});
+  }
+  function txAmountHtml(t){
+    var incoming=TX_IN_TYPES.indexOf(t.type)>=0;
+    var sign=incoming?'+':'−';
+    return'<span class="tx-amount '+(incoming?'tx-amount--in':'tx-amount--out')+'">'+sign+fmtMoney(t.amount)+'</span>';
+  }
+  function renderTransactions(){
+    var tb=document.getElementById('transactions-tbody'),mw=document.getElementById('transactions-cards-mobile'),cnt=document.getElementById('transactions-count'),sum=document.getElementById('tx-summary');
+    if(cnt)cnt.textContent=txs.total+' giao dịch';
+    if(sum&&txs.summary)sum.textContent='Tổng vào '+fmtMoney(txs.summary.totalIn||0)+' · Tổng ra '+fmtMoney(txs.summary.totalOut||0)+' (theo bộ lọc)';
+    if(!txs.transactions.length){
+      if(tb)tb.innerHTML='<tr><td colspan="6" class="card-ops-empty">Không tìm thấy giao dịch phù hợp.</td></tr>';
+      if(mw)mw.innerHTML='<div class="card-ops-case-card card-ops-empty">Không tìm thấy giao dịch phù hợp.</div>';
+      renderTxPagination();return;
+    }
+    tb.innerHTML=txs.transactions.map(function(t){
+      return'<tr class="table-row"><td class="table-cell card-ops-mono">'+esc(fmtDate(t.created_at))+'</td>'
+        +'<td class="table-cell"><p class="card-ops-mono">'+esc(t.account_number||'—')+'</p><p class="card-ops-customer-meta">'+esc(t.full_name||'')+' (@'+esc(t.username||'')+')</p></td>'
+        +'<td class="table-cell">'+esc(txTypeLabel(t.type))+'</td>'
+        +'<td class="table-cell">'+esc(t.description||'—')+'</td>'
+        +'<td class="table-cell text-right">'+txAmountHtml(t)+'</td>'
+        +'<td class="table-cell text-right admin-mono">'+fmtMoney(t.balance_after)+'</td></tr>';
+    }).join('');
+    mw.innerHTML=txs.transactions.map(function(t){
+      return'<article class="card-ops-case-card"><div class="card-ops-case-card__header"><span class="card-ops-case-card__id">'+esc(txTypeLabel(t.type))+'</span><span class="card-ops-mono">'+esc(fmtDate(t.created_at))+'</span></div>'
+        +'<div class="card-ops-case-card__body">'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Tài khoản</span><span class="card-ops-case-card__value card-ops-mono">'+esc(t.account_number||'—')+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Khách hàng</span><span class="card-ops-case-card__value">'+esc(t.full_name||'—')+' (@'+esc(t.username||'')+')</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Nội dung</span><span class="card-ops-case-card__value">'+esc(t.description||'—')+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Số tiền</span><span class="card-ops-case-card__value">'+txAmountHtml(t)+'</span></div>'
+        +'<div class="card-ops-case-card__row"><span class="card-ops-case-card__label">Số dư sau</span><span class="card-ops-case-card__value">'+fmtMoney(t.balance_after)+'</span></div></div></article>';
+    }).join('');
+    renderTxPagination();
+  }
+  function loadTransactions(){
+    var tb=document.getElementById('transactions-tbody');
+    if(tb)tb.innerHTML='<tr><td colspan="6" class="card-ops-empty">Đang tải giao dịch...</td></tr>';
+    var params={page:txs.page,limit:txs.perPage};
+    if(txs.type!=='ALL')params.type=txs.type;
+    var q=document.getElementById('tx-search-box').value.trim();if(q)params.search=q;
+    return api.admin.getTransactions(params).then(function(resp){
+      var payload=unwrap(resp)||{},pag=payload.pagination||{};
+      txs.transactions=Array.isArray(payload.transactions)?payload.transactions:pickArr(payload);
+      txs.summary=payload.summary||null;
+      txs.total=Number(pag.total!=null?pag.total:txs.transactions.length)||txs.transactions.length;
+      txs.totalPages=Math.max(1,Number(pag.totalPages)||Math.ceil(txs.total/txs.perPage));
+      txs.page=Number(pag.page||txs.page)||txs.page;
+      renderTransactions();
+    }).catch(function(err){console.info('Admin transactions unavailable:',err);if(tb)tb.innerHTML='<tr><td colspan="6" class="card-ops-empty">Chưa tải được danh sách giao dịch. Hãy kiểm tra kết nối rồi mở lại tab.</td></tr>';renderTxPagination();});
+  }
+  function loadTransactionsTab(){
+    renderTxTypePills();
+    var search=document.getElementById('tx-search-box');
+    if(search&&!search.dataset.bound){
+      search.dataset.bound='1';
+      search.addEventListener('input',function(){clearTimeout(txs.timer);txs.timer=setTimeout(function(){txs.page=1;loadTransactions();},350);});
+    }
+    loadTransactions();
+  }
+
   /* ---------- News management ---------- */
   var nst={category:'ALL',page:1,perPage:10,articles:[],total:0,totalPages:1,timer:null};
   var ARTICLE_CATEGORIES={news:'Tin tức',promotion:'Ưu đãi',event:'Sự kiện'};
@@ -476,7 +657,7 @@
   function renderNewsPagination(){
     var bar=document.getElementById('news-pagination-bar');if(!bar)return;
     if(nst.totalPages<=1){bar.innerHTML='';return;}
-    var s=Math.max(1,nst.page-2),e=Math.min(nst.totalPages,s+4);s=Math.max(1,e-4),h='';
+    var s=Math.max(1,nst.page-2),e=Math.min(nst.totalPages,s+4),h='';s=Math.max(1,e-4);
     h='<span class="card-ops-count" style="margin-right:8px;">Trang '+nst.page+'/'+nst.totalPages+'</span>';
     h+='<button type="button" class="btn-secondary-card-ops" data-npg="'+(nst.page-1)+'"'+(nst.page<=1?' disabled':'')+'>‹ Trước</button>';
     for(var x=s;x<=e;x++)h+='<button type="button" class="btn-secondary-card-ops" data-npg="'+x+'"'+(x===nst.page?' disabled aria-current="page"':'')+'>'+x+'</button>';
@@ -631,7 +812,11 @@
     'article.create':'Tạo bài viết',
     'article.update':'Sửa bài viết',
     'article.delete':'Xóa bài viết',
-    'notification.broadcast':'Gửi thông báo hệ thống'
+    'notification.broadcast':'Gửi thông báo hệ thống',
+    'user.impersonate':'Đăng nhập thay người dùng',
+    'account.freeze':'Phong tỏa tài khoản',
+    'account.unfreeze':'Mở phong tỏa tài khoản',
+    'account.close':'Đóng tài khoản'
   };
   function auditActionLabel(a){return AUDIT_ACTIONS[a]||a||'—';}
   function renderAuditPills(){
@@ -643,7 +828,7 @@
   function renderAuditPagination(){
     var bar=document.getElementById('audit-pagination-bar');if(!bar)return;
     if(ast.totalPages<=1){bar.innerHTML='';return;}
-    var s=Math.max(1,ast.page-2),e=Math.min(ast.totalPages,s+4);s=Math.max(1,e-4),h='';
+    var s=Math.max(1,ast.page-2),e=Math.min(ast.totalPages,s+4),h='';s=Math.max(1,e-4);
     h='<span class="card-ops-count" style="margin-right:8px;">Trang '+ast.page+'/'+ast.totalPages+'</span>';
     h+='<button type="button" class="btn-secondary-card-ops" data-apg="'+(ast.page-1)+'"'+(ast.page<=1?' disabled':'')+'>‹ Trước</button>';
     for(var x=s;x<=e;x++)h+='<button type="button" class="btn-secondary-card-ops" data-apg="'+x+'"'+(x===ast.page?' disabled aria-current="page"':'')+'>'+x+'</button>';

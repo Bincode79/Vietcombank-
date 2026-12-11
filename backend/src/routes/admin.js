@@ -5,6 +5,10 @@ import {
   revokeUserSessions,
   impersonateUser,
   getUserDetail,
+  listAccounts,
+  getAccountDetail,
+  updateAccountStatus,
+  listTransactions,
   getAdminStats,
   broadcastNotification,
   listAuditLogs
@@ -29,6 +33,10 @@ router.post('/users/:userId/revoke-sessions', adminValidators.userId, revokeUser
 router.post('/users/:userId/impersonate', adminValidators.userId, impersonateUser);
 router.get('/users/:userId', adminValidators.userId, getUserDetail);
 router.post('/notifications/broadcast', adminValidators.broadcast, broadcastNotification);
+router.get('/accounts', adminValidators.listAccounts, listAccounts);
+router.get('/accounts/:accountId', adminValidators.accountId, getAccountDetail);
+router.put('/accounts/:accountId/status', adminValidators.updateAccountStatus, updateAccountStatus);
+router.get('/transactions', adminValidators.listTransactions, listTransactions);
 router.get('/audit-logs', adminValidators.listAuditLogs, listAuditLogs);
 router.get('/articles', adminValidators.listArticles, listAdminArticles);
 router.post('/articles', adminValidators.createArticle, createAdminArticle);

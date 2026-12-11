@@ -96,6 +96,9 @@
 .admin-badge--success{background:var(--vcb-success-bg);border-color:var(--vcb-success);color:var(--vcb-success)}
 .admin-badge--promotion{background:#fdf4ff;border-color:#f0abfc;color:#a21caf}
 .admin-row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.tx-amount{font-weight:700;white-space:nowrap}
+.tx-amount--in{color:var(--vcb-success)}
+.tx-amount--out{color:var(--vcb-danger-text)}
 @media (max-width:768px){
   .admin-form-grid{grid-template-columns:1fr}
   .admin-field input,.admin-field select,.admin-field textarea{font-size:16px;min-height:44px}

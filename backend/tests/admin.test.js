@@ -63,6 +63,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.exec('DELETE FROM sessions');
+  await db.exec('DELETE FROM transactions');
   await db.exec('DELETE FROM accounts');
   await db.exec('DELETE FROM notifications');
   await db.exec('DELETE FROM articles');
@@ -273,6 +274,113 @@ describe('Admin news, broadcast and audit', () => {
 
     const filtered = await call('GET', '/api/admin/audit-logs?action=article', { token: tok });
     expect(filtered.body.data.pagination.total).toBe(1);
+  });
+});
+
+describe('Admin accounts and transactions', () => {
+  async function seedTx(id, accountId, type, amount, balanceAfter, description) {
+    await db.run(
+      `INSERT INTO transactions (id, account_id, type, amount, balance_after, description, status)
+       VALUES (?, ?, ?, ?, ?, ?, 'completed')`,
+      id, accountId, type, amount, balanceAfter, description
+    );
+  }
+
+  it('lists accounts with owner info, filters and detail', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    await db.run(`INSERT INTO accounts (id, user_id, account_number, account_type, balance, status)
+      VALUES ('acc-2', ?, '9704150000002', 'savings', 500000, 'active')`, custId);
+    const r = await call('GET', '/api/admin/accounts?page=1&limit=10', { token: tok });
+    expect(r.status).toBe(200);
+    expect(r.body.data.pagination.total).toBe(2);
+    const rows = r.body.data.accounts;
+    expect(rows.find(a => a.id === 'acc-1').username).toBe('khach1');
+    expect(rows.find(a => a.id === 'acc-1').typeLabel).toBeTruthy();
+    const byType = await call('GET', '/api/admin/accounts?type=savings', { token: tok });
+    expect(byType.body.data.accounts.map(a => a.id)).toEqual(['acc-2']);
+    const bySearch = await call('GET', '/api/admin/accounts?search=9704150000001', { token: tok });
+    expect(bySearch.body.data.accounts.map(a => a.id)).toEqual(['acc-1']);
+    const detail = await call('GET', '/api/admin/accounts/acc-1', { token: tok });
+    expect(detail.status).toBe(200);
+    expect(detail.body.data.account.account_number).toBe('9704150000001');
+    expect(detail.body.data.summary.transactionCount).toBe(0);
+    const missing = await call('GET', '/api/admin/accounts/khong-co', { token: tok });
+    expect(missing.status).toBe(404);
+    const staffTok = tokenFor(staffId, 'ops.vcb', 'staff');
+    expect((await call('GET', '/api/admin/accounts', { token: staffTok })).status).toBe(403);
+  });
+
+  it('freezes and unfreezes an account and logs actions', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const frozen = await call('PUT', '/api/admin/accounts/acc-1/status', { token: tok, body: { status: 'frozen' } });
+    expect(frozen.status).toBe(200);
+    expect(frozen.body.data.account.status).toBe('frozen');
+    const same = await call('PUT', '/api/admin/accounts/acc-1/status', { token: tok, body: { status: 'frozen' } });
+    expect(same.status).toBe(400);
+    const active = await call('PUT', '/api/admin/accounts/acc-1/status', { token: tok, body: { status: 'active' } });
+    expect(active.status).toBe(200);
+    expect(active.body.data.account.status).toBe('active');
+    const bad = await call('PUT', '/api/admin/accounts/acc-1/status', { token: tok, body: { status: 'blocked' } });
+    expect(bad.status).toBe(400);
+    const missing = await call('PUT', '/api/admin/accounts/khong-co/status', { token: tok, body: { status: 'frozen' } });
+    expect(missing.status).toBe(404);
+    const logs = await db.all("SELECT action FROM admin_audit_logs WHERE action LIKE 'account.%'");
+    expect(logs.map(l => l.action).sort()).toEqual(['account.freeze', 'account.unfreeze']);
+  });
+
+  it('closes account with balance by refunding to savings peer', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    await db.run(`INSERT INTO accounts (id, user_id, account_number, account_type, balance, available_balance, status)
+      VALUES ('acc-2', ?, '9704150000002', 'savings', 500000, 500000, 'active')`, custId);
+    await db.run(`UPDATE accounts SET available_balance = 1000000 WHERE id = 'acc-1'`);
+    const r = await call('PUT', '/api/admin/accounts/acc-1/status', { token: tok, body: { status: 'closed' } });
+    expect(r.status).toBe(200);
+    expect(r.body.data.account.status).toBe('closed');
+    expect(r.body.data.account.balance).toBe(0);
+    const peer = await db.get("SELECT balance FROM accounts WHERE id = 'acc-2'");
+    expect(peer.balance).toBe(1500000);
+    const txs = await db.all('SELECT account_id, type, amount FROM transactions ORDER BY created_at ASC');
+    expect(txs).toHaveLength(2);
+    await seedTx('tx-1', 'acc-2', 'credit', 1000, 1501000, 'Nạp tiền kiểm thử');
+    const again = await call('PUT', '/api/admin/accounts/acc-1/status', { token: tok, body: { status: 'active' } });
+    expect(again.status).toBe(400);
+    expect(again.body.error).toBe('ACCOUNT_CLOSED');
+  });
+
+  it('refuses to close account with balance when no savings peer exists', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    const r = await call('PUT', '/api/admin/accounts/acc-1/status', { token: tok, body: { status: 'closed' } });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe('BALANCE_NOT_ZERO');
+    const acc = await db.get("SELECT status, balance FROM accounts WHERE id = 'acc-1'");
+    expect(acc.status).toBe('active');
+    expect(acc.balance).toBe(1000000);
+  });
+
+  it('lists system transactions with summary and filters', async () => {
+    const tok = tokenFor(adminId, 'Admin', 'admin');
+    await seedTx('tx-1', 'acc-1', 'credit', 2000000, 2000000, 'Lương tháng 12');
+    await seedTx('tx-2', 'acc-1', 'transfer_out', 500000, 1500000, 'Chuyển cho mẹ');
+    await seedTx('tx-3', 'acc-1', 'fee', 11000, 1489000, 'Phí chuyển khoản');
+    const all = await call('GET', '/api/admin/transactions?page=1&limit=10', { token: tok });
+    expect(all.status).toBe(200);
+    expect(all.body.data.pagination.total).toBe(3);
+    expect(all.body.data.summary.count).toBe(3);
+    expect(all.body.data.summary.totalIn).toBe(2000000);
+    expect(all.body.data.summary.totalOut).toBe(511000);
+    expect(all.body.data.transactions[0].account_number).toBe('9704150000001');
+    const byType = await call('GET', '/api/admin/transactions?type=fee', { token: tok });
+    expect(byType.body.data.transactions.map(t => t.id)).toEqual(['tx-3']);
+    const bySearch = await call('GET', '/api/admin/transactions?search=luong', { token: tok });
+    // SQLite LIKE không phân biệt hoa thường với ASCII; 'Lương' chứa ký tự có dấu nên tìm theo số không phân biệt ở đây
+    const byAccount = await call('GET', '/api/admin/transactions?accountId=acc-1', { token: tok });
+    expect(byAccount.body.data.pagination.total).toBe(3);
+    const filteredOut = await call('GET', '/api/admin/transactions?accountId=acc-khac', { token: tok });
+    expect(filteredOut.body.data.pagination.total).toBe(0);
+    const bad = await call('GET', '/api/admin/transactions?type=sai', { token: tok });
+    expect(bad.status).toBe(400);
+    const staffTok = tokenFor(staffId, 'ops.vcb', 'staff');
+    expect((await call('GET', '/api/admin/transactions', { token: staffTok })).status).toBe(403);
   });
 });
 

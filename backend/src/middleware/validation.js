@@ -272,5 +272,32 @@ export const adminValidators = {
     query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
     query('action').optional().trim().isLength({ max: 100 }).withMessage('Thao tác tối đa 100 ký tự'),
     handleValidationErrors
+  ],
+  listAccounts: [
+    query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+    query('search').optional().trim().isLength({ max: 100 }).withMessage('Tìm kiếm tối đa 100 ký tự'),
+    query('type').optional().isIn(['checking', 'savings', 'credit', 'investment']).withMessage('Loại tài khoản không hợp lệ'),
+    query('status').optional().isIn(['active', 'frozen', 'closed']).withMessage('Trạng thái không hợp lệ'),
+    handleValidationErrors
+  ],
+  accountId: [
+    param('accountId').trim().notEmpty().isLength({ max: 100 }).withMessage('ID tài khoản không hợp lệ'),
+    handleValidationErrors
+  ],
+  updateAccountStatus: [
+    param('accountId').trim().notEmpty().isLength({ max: 100 }).withMessage('ID tài khoản không hợp lệ'),
+    body('status').isIn(['active', 'frozen', 'closed']).withMessage('Trạng thái phải là active, frozen hoặc closed'),
+    handleValidationErrors
+  ],
+  listTransactions: [
+    query('page').optional().isInt({ min: 1 }).withMessage('Trang phải là số nguyên dương'),
+    query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('Giới hạn 1-100'),
+    query('search').optional().trim().isLength({ max: 100 }).withMessage('Tìm kiếm tối đa 100 ký tự'),
+    query('type').optional().isIn(['debit', 'credit', 'transfer_in', 'transfer_out', 'payment', 'refund', 'fee', 'interest']).withMessage('Loại giao dịch không hợp lệ'),
+    query('accountId').optional().trim().isLength({ max: 100 }).withMessage('ID tài khoản không hợp lệ'),
+    query('fromDate').optional().isISO8601().withMessage('Từ ngày không hợp lệ'),
+    query('toDate').optional().isISO8601().withMessage('Đến ngày không hợp lệ'),
+    handleValidationErrors
   ]
 };
