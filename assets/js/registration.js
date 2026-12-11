@@ -652,19 +652,33 @@
       const data = CONTENT[kind] || CONTENT.terms;
       titleEl.textContent = data.title;
       bodyEl.innerHTML = data.html;
+      modal._previouslyFocused = document.activeElement;
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      const firstBtn = modal.querySelector('[data-close-policy]');
+      if (firstBtn) firstBtn.focus({ preventScroll: true });
     }
 
     function closePolicy() {
       modal.classList.add('hidden');
       document.body.style.overflow = '';
+      if (modal._previouslyFocused && document.contains(modal._previouslyFocused)) {
+        modal._previouslyFocused.focus({ preventScroll: true });
+      }
     }
 
     document.querySelectorAll('[data-open-policy]').forEach(link => {
+      link.setAttribute('tabindex', '0');
+      link.setAttribute('role', 'button');
       link.addEventListener('click', function(e) {
         e.preventDefault();
         openPolicy(this.dataset.openPolicy);
+      });
+      link.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPolicy(this.dataset.openPolicy);
+        }
       });
     });
 
@@ -673,8 +687,22 @@
       if (e.target === modal) closePolicy();
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') {
         closePolicy();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(el => el.offsetParent !== null || el === document.activeElement);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     });
   }

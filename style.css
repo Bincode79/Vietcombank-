@@ -6899,6 +6899,14 @@ footer#footer {
   color: var(--vcb-text-secondary);
   cursor: default;
 }
+.footer__links-inline .footer__link-inert[data-open-policy] {
+  cursor: pointer;
+}
+.footer__links-inline .footer__link-inert[data-open-policy]:focus-visible {
+  outline: 2px solid var(--vcb-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
 /* Dashboard Interactive Panels */
 .dash-grid-2 {

@@ -525,21 +525,46 @@
 
     const closeBtns = modal.querySelectorAll('.modal-close, .modal-close-btn');
     const confirmBtn = modal.querySelector('[data-modal-confirm]');
+    const previouslyFocused = document.activeElement;
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function focusFirst() {
+      const target = modal.querySelector(focusableSelector);
+      if (target) target.focus({ preventScroll: true });
+    }
 
     function escHandler(e) {
       if (e.key === 'Escape') close();
     }
 
+    function trapHandler(e) {
+      if (e.key !== 'Tab') return;
+      const focusable = Array.from(modal.querySelectorAll(focusableSelector)).filter(el => el.offsetParent !== null || el === document.activeElement);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
     function close() {
       document.removeEventListener('keydown', escHandler);
+      document.removeEventListener('keydown', trapHandler);
       modal.classList.add('closing');
       setTimeout(() => modal.remove(), 200);
       document.body.style.overflow = '';
+      if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus({ preventScroll: true });
     }
 
     closeBtns.forEach(btn => btn.addEventListener('click', close));
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
     document.addEventListener('keydown', escHandler);
+    document.addEventListener('keydown', trapHandler);
 
     if (confirmBtn && typeof onConfirm === 'function') {
       confirmBtn.addEventListener('click', () => {
@@ -549,7 +574,20 @@
     }
 
     document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => modal.classList.add('open'));
+    // .modal-overlay is visibility:hidden until .open, and Chrome
+    // rejects focus() into a visibility-transitioning subtree for
+    // ~one transition frame window. Wait for the transition to end
+    // (300ms fallback) before focusing the first control.
+    modal.classList.add('open');
+    let focused = false;
+    const focusOnce = () => {
+      if (focused || !document.contains(modal)) return;
+      focused = true;
+      modal.removeEventListener('transitionend', focusOnce);
+      focusFirst();
+    };
+    modal.addEventListener('transitionend', focusOnce);
+    setTimeout(focusOnce, 300);
   }
 
   function setupCancelModal(modalId, cardId) {
