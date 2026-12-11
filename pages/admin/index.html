@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi-VN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Trung tâm quản trị nội bộ Vietcombank: tổng quan điều phối thẻ, phê duyệt khoản vay và hộp thư hỗ trợ.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Vietcombank - Quản Trị Hệ Thống</title>
+  <link rel="stylesheet" href="../../style.css?v=nav-pro-6">
+  <link rel="stylesheet" href="../../assets/css/pages/cardops.mobile.css">
+  <link rel="stylesheet" href="../../assets/css/pages/admin.css">
+  <link rel="shortcut icon" href="../../assets/images/brands/vietcombank-mark.png" type="image/png">
+</head>
+<body class="card-ops-body admin-shell admin-body">
+
+  <div class="card-ops-admin-banner" role="status" aria-live="polite">
+    <span class="card-ops-admin-banner__icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    </span>
+    <span class="card-ops-admin-banner__text">ADMIN — KHU VỰC QUẢN TRỊ NỘI BỘ</span>
+  </div>
+
+  <header class="card-ops-header">
+    <div class="card-ops-header__inner">
+      <div class="card-ops-brand">
+        <img class="brand-logo brand-logo--card-ops" src="../../assets/images/brands/vietcombank-logo.png" alt="Vietcombank" width="120" height="41">
+        <div>
+          <div class="card-ops-brand__title"><span class="card-ops-brand__badge">ADMIN</span></div>
+          <p class="card-ops-brand__sub">Trung tâm quản trị hệ thống</p>
+        </div>
+      </div>
+      <div class="card-ops-header__meta">
+        <a href="../../index.html" class="card-ops-header__link">Trang chủ</a>
+        <a href="../card-ops/index.html" class="card-ops-header__link">Điều phối thẻ</a>
+        <span>Hotline: <strong>1900 54 54 13</strong></span>
+        <span class="card-ops-operator" id="operator-badge">
+          <span class="card-ops-operator__dot" aria-hidden="true"></span>
+          <span id="operator-name">Đang tải...</span>
+        </span>
+        <button type="button" id="logoutBtn" class="card-ops-header__link card-ops-logout">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="access-denied" class="card-ops-card hidden" style="margin:48px auto;max-width:640px;text-align:center;padding:56px 32px;">
+    <h1 style="font-size:22px;margin-bottom:8px;">Bạn không có quyền truy cập</h1>
+    <p style="color:#64748b;margin-bottom:24px;">Trang quản trị chỉ dành cho quản trị viên (admin) của Vietcombank.</p>
+    <p id="denied-hint" style="color:#64748b;margin-bottom:24px;"></p>
+    <button type="button" id="deniedLogoutBtn" class="btn-card-ops">Đăng xuất</button>
+  </section>
+
+  <main class="card-ops-main admin-main" id="admin-main" hidden>
+    <div class="admin-head">
+      <div>
+        <h1 class="admin-title">Quản trị hệ thống</h1>
+        <p class="admin-subtitle">Tổng quan vận hành, điều phối hồ sơ thẻ, phê duyệt khoản vay và phản hồi yêu cầu khách hàng.</p>
+      </div>
+      <p class="admin-status" id="admin-status" role="status"></p>
+    </div>
+
+    <div class="admin-tabs" role="tablist" aria-label="Chức năng quản trị">
+      <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">Tổng quan</button>
+      <button type="button" role="tab" id="tab-cards" aria-controls="panel-cards" aria-selected="false" tabindex="-1" data-tab="cards">Hồ sơ thẻ <span class="admin-tab-count" id="count-cards" hidden></span></button>
+      <button type="button" role="tab" id="tab-loans" aria-controls="panel-loans" aria-selected="false" tabindex="-1" data-tab="loans">Khoản vay chờ duyệt <span class="admin-tab-count" id="count-loans" hidden></span></button>
+      <button type="button" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1" data-tab="support">Hộp thư hỗ trợ <span class="admin-tab-count" id="count-support" hidden></span></button>
+    </div>
+
+    <!-- TỔNG QUAN -->
+    <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+      <div class="admin-kpi-grid" id="overview-kpis" aria-label="Chỉ số vận hành">
+        <p class="card-ops-empty">Đang tải chỉ số...</p>
+      </div>
+      <div class="admin-card">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 class="card-ops-card__title">Việc cần xử lý</h2>
+            <p class="card-ops-card__subtitle">Các hàng đợi đang chờ quản trị viên và điều phối viên xử lý</p>
+          </div>
+        </div>
+        <ul class="admin-queue" id="overview-queue"></ul>
+      </div>
+    </section>
+
+    <!-- HỒ SƠ THẺ -->
+    <section id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" tabindex="0" hidden>
+      <section class="card-ops-kpi-grid" id="kpi-grid" aria-label="Thống kê trạng thái hồ sơ thẻ"></section>
+      <section class="card-ops-toolbar" aria-label="Bộ lọc và tìm kiếm hồ sơ">
+        <div class="card-ops-pills" id="status-filter-pills" role="group" aria-label="Lọc theo trạng thái"></div>
+        <div class="card-ops-search">
+          <svg class="card-ops-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <label for="search-box" class="visually-hidden">Tìm kiếm hồ sơ</label>
+          <input type="text" id="search-box" class="card-ops-search__input" placeholder="Tìm mã hồ sơ, tên, SĐT hoặc CCCD...">
+        </div>
+      </section>
+      <section class="card-ops-card" aria-labelledby="opsTableTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="opsTableTitle" class="card-ops-card__title">Danh sách hồ sơ cần điều phối</h2>
+            <p class="card-ops-card__subtitle">Chọn hồ sơ để chuyển trạng thái, yêu cầu bổ sung chứng từ hoặc ghi nhận kết quả</p>
+          </div>
+          <span id="result-count" class="card-ops-count"></span>
+        </div>
+        <div class="card-ops-table-wrap">
+          <table class="card-ops-table">
+            <thead><tr class="table-header">
+              <th class="table-cell" scope="col">Mã hồ sơ</th><th class="table-cell" scope="col">Khách hàng</th>
+              <th class="table-cell" scope="col">Sản phẩm thẻ</th><th class="table-cell" scope="col">Liên kết nguồn</th>
+              <th class="table-cell" scope="col">Trạng thái</th><th class="table-cell" scope="col">Cập nhật</th>
+              <th class="table-cell text-right" scope="col">Điều phối</th>
+            </tr></thead>
+            <tbody id="applications-tbody"></tbody>
+          </table>
+        </div>
+        <div id="pagination-bar" class="card-ops-pagination"></div>
+        <div class="card-ops-case-cards" id="case-cards-mobile" aria-label="Danh sách hồ sơ dạng thẻ"></div>
+      </section>
+    </section>
+
+    <!-- KHOẢN VAY -->
+    <section id="panel-loans" role="tabpanel" aria-labelledby="tab-loans" tabindex="0" hidden>
+      <section class="card-ops-card" aria-labelledby="loansTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="loansTitle" class="card-ops-card__title">Khoản vay đang chờ phê duyệt</h2>
+            <p class="card-ops-card__subtitle">Phê duyệt để kích hoạt khoản vay và giải ngân, hoặc từ chối hồ sơ</p>
+          </div>
+          <span id="loans-count" class="card-ops-count"></span>
+        </div>
+        <div class="card-ops-table-wrap">
+          <table class="card-ops-table">
+            <thead><tr class="table-header">
+              <th class="table-cell" scope="col">Khách hàng</th><th class="table-cell" scope="col">Sản phẩm vay</th>
+              <th class="table-cell text-right" scope="col">Số tiền vay</th><th class="table-cell" scope="col">Kỳ hạn</th>
+              <th class="table-cell text-right" scope="col">Thanh toán tháng</th><th class="table-cell" scope="col">Ngày gửi</th>
+              <th class="table-cell text-right" scope="col">Phê duyệt</th>
+            </tr></thead>
+            <tbody id="loans-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card-ops-case-cards admin-case-cards" id="loans-cards-mobile" aria-label="Danh sách khoản vay dạng thẻ"></div>
+      </section>
+    </section>
+
+    <!-- HỖ TRỢ -->
+    <section id="panel-support" role="tabpanel" aria-labelledby="tab-support" tabindex="0" hidden>
+      <section class="admin-card" aria-labelledby="supportTitle">
+        <div class="card-ops-card__head">
+          <div>
+            <h2 id="supportTitle" class="card-ops-card__title">Yêu cầu từ chat trang chủ</h2>
+            <p class="card-ops-card__subtitle">Phản hồi cho khách hàng bằng mẫu câu trả lời sẵn</p>
+          </div>
+          <button type="button" id="refreshSupport" class="btn-secondary-card-ops">Làm mới</button>
+        </div>
+        <ul id="supportItems" class="admin-support-list" aria-live="polite"></ul>
+      </section>
+    </section>
+  </main>
+
+  <!-- Drawer điều phối hồ sơ thẻ -->
+  <div id="orchestrate-drawer" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="modal-container" tabindex="-1">
+      <div>
+        <div class="modal-header">
+          <div>
+            <p class="card-ops-drawer__eyebrow">Điều phối trạng thái hồ sơ</p>
+            <h3 id="drawer-title"></h3>
+          </div>
+          <button type="button" id="closeDrawerXBtn" class="modal-close" aria-label="Đóng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div id="drawer-body" class="card-ops-drawer__body"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="closeDrawerBtn" class="btn-secondary-card-ops">Đóng</button>
+        <button type="button" id="saveOrchestrationBtn" class="btn-card-ops">Cập nhật trạng thái</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/js/api-client.js"></script>
+  <script src="../../assets/js/admin.js"></script>
+</body>
+</html>

@@ -413,6 +413,18 @@
         method: 'POST',
         body: JSON.stringify({ amount })
       });
+    },
+
+    async getPendingLoans(params = {}) {
+      const query = new URLSearchParams(params).toString();
+      return apiFetch(`/loans/pending${query ? '?' + query : ''}`);
+    },
+
+    async approveLoan(loanId, data) {
+      return apiFetch(`/loans/${loanId}/approve`, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
     }
   };
 
